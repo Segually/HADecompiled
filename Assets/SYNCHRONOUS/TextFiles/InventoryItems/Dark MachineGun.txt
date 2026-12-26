@@ -1,0 +1,61 @@
+Name_TRK = Karanlık Makineli Tüfek
+Name_GER = Dunkles Maschinengewehr
+Name_ARB = رشاش مظلم
+Name_KOR = 암흑 기관총
+Name_JAP = ダークマシンガン
+Name_POL = Mroczny karabin maszynowy
+Name_ITA = Mitragliatrice Oscura
+Name_IND = Senapan Mesin Kelam
+Name_VTN = Súng máy hắc ám
+Name_FRN = Mitrailleuse des Ténèbres
+Name_SPN = Ametralladora Oscura
+Name_POR = Metralhadora Sombria
+Name_TAI = ปืนกลมืด
+Description_ARB = سلاح أسود قاتم ذو تروس ملعونة وقوة طاردة
+Description_JAP = 呪われた歯車を組み込み、対象を追放する力を宿した漆黒の武器。
+Description_IND = Senjata hitam pekat dengan roda gigi terkutuk dan kekuatan pengusiran.
+Description_KOR = 저주받은 톱니와 추방의 힘이 깃든 칠흑의 기관총.
+Description_FRN = Arme d'un noir profond, aux engrenages maudits et dotée d'un pouvoir de bannissement.
+Description_ITA = Arma di nero pece con ingranaggi maledetti e una forza esiliatrice.
+Description_GER = Rabenschwarze Waffe mit verfluchten Zahnrädern und der Macht des Verbannens.
+Description_VTN = Vũ khí đen tuyền, mang bánh răng nguyền rủa và sức mạnh xua đuổi.
+Description_POR = Arma negra como breu, com engrenagens amaldiçoadas e poder de banimento.
+Description_POL = Smolisto czarna broń o przeklętych trybach i mocy wygnania.
+Description_TRK = Zifiri karanlık bir silah; lanetli dişlilerle donanmış ve düşmanları uzaklaştıran bir güce sahip.
+Description_TAI = อาวุธดำสนิทที่มาพร้อมเฟืองต้องคำสาปและพลังขับไล่
+Description_SPN = Arma de color negro azabache con engranajes malditos y una fuerza que destierra.
+Description = Pitch-black weapon with cursed gears and banishing force
+
+Crafting_ingredient_A = Dark Shard
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 90
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/MachineGun
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 54
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+Damage Base = 22
+
+Default Coloring = Weapon - Dark
+PaintLayout0_SolidColors = 0-2, 1-5, 2-6, 3-4, 
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+model3d_camDist = 2.4
+show_model3d = true
+model3d_fov = 40
+model3d_xRot = -70
+model3d_recenterX = -15
+model3d_recenterY = 6
+model3d_yRot = 20
+model3d_objRot = 3
+
+weapon_display_localPosition = 0.091,0,-0.176
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.754,0.754,0.754
+
+ParticleTransform0 = 0,0.286,-0.045:0,0,0,1:1,1,1:CONE:0.5:0.2

@@ -3,6 +3,15 @@ Name_POR = Lagoa
 Name_SPN = Estanque
 Name_RUS = Пруд
 Name_IND = Kolam
+Name_ARB = بركة
+Name_GER = Teich
+Name_JAP = 池
+Name_KOR = 연못
+Name_POL = Staw
+Name_TRK = Gölet
+Name_VTN = Ao
+Name_FRN = Étang
+Name_ITA = Laghetto
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Pond
@@ -12,3 +21,12 @@ tool_required_to_move = Drill
 
 not_obtainable = true
 
+model3d_camDist = 4.1
+show_model3d = true
+model3d_fov = 77.5
+model3d_yRot = 50
+model3d_xRot = -25
+model3d_recenterY = -21
+model3d_recenterX = -1
+
+model3d_override_glow_col = faint_white

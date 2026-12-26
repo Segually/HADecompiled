@@ -3,6 +3,15 @@ Name_POR = Veia de Fragmento Escuro Grande
 Name_SPN = Veta Grande de Fragmento Oscuro
 Name_RUS = Большая Жила Темного Осколка
 Name_IND = Urat Pecahan Gelap Besar
+Name_ARB = وريد كبير من شظايا الظلام
+Name_GER = Große dunkle Splitterader
+Name_JAP = 大型暗黒結晶鉱脈
+Name_KOR = 대형 암흑 파편 광맥
+Name_POL = Duża żyła ciemnych odłamków
+Name_TRK = Büyük Karanlık Parça Damarı
+Name_VTN = Tĩnh mạch mảnh vỡ hắc ám lớn
+Name_FRN = Grande veine d'éclats obscurs
+Name_ITA = Filone di grandi schegge oscure
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Dark Shard Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 50
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = faint_red

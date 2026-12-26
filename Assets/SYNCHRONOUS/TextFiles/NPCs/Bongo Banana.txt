@@ -1,12 +1,30 @@
-﻿Name_POR=Banana Bongô
+Name_POR=Banana Bongô
 Name_RUS=бонго банан
 Name_IND=Pisang Bongo
 Name_SPN=Plátano Bongo
 Name_TAI=บองโก บานาน่า
+Name_ARB=بونغو بانانا
+Name_GER=Bongo Banane
+Name_JAP=ボンゴ・バナナ
+Name_KOR=봉고 바나나
+Name_POL=Bongo Banan
+Name_TRK=Bongo Muz
+Name_VTN=Bongo Chuối
+Name_FRN=Bongo Banane
+Name_ITA=Bongo Banana
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Ey mon!
+otherspeak_ITA=Ehi, mon!
+otherspeak_FRN=Hé mon !
+otherspeak_VTN=Ê, mon!
+otherspeak_TRK=Selam mon!
+otherspeak_POL=Ej, mon!
+otherspeak_KOR=헤이, 몬!
+otherspeak_JAP=ヘイ、モン！
+otherspeak_GER=Ey, Mon!
+otherspeak_ARB=هاي مون!
 otherspeak_POR=Olá meu bom amigo!
 otherspeak_RUS=Привет мой добрый друг!
 otherspeak_IND=Halo teman baikku!
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Dis banana got da best stuff in da town mon!
+otherspeak_ITA=Sta banana ha le cose migliori della città, mon!
+otherspeak_FRN=Cette banane a les meilleurs trucs de la ville, mon !
+otherspeak_VTN=Chuối này có đồ ngon nhất trong thị trấn, mon!
+otherspeak_TRK=Bu muzda kasabadaki en iyi şeyler var, mon!
+otherspeak_POL=Ta banana ma najlepsze towary w mieście, mon!
+otherspeak_KOR=이 바나나한테는 이 동네에서 제일 좋은 물건만 있어, 몬!
+otherspeak_JAP=このバナナは街で一番いい品を持ってるぜ、モン！
+otherspeak_GER=Diese Banane hat die besten Sachen in der ganzen Stadt, Mon!
+otherspeak_ARB=هذا بونغو بانانا عنده أحسن الأشياء في المدينة، مون!
 otherspeak_POR=Eu tenho o melhor do melhor em toda a cidade!
 otherspeak_RUS=У меня самые лучшие вещи в городе!
 otherspeak_IND=Aku punya barang terbaik dari barang terbaik di seluruh kota!
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=COMPRA OGGETTI
+optionA_FRN=ACHETER
+optionA_VTN=MUA ĐỒ
+optionA_TRK=Eşyaları Satın Al
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを買う
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء عناصر
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE
+optionB_VTN=BÁN ĐỒ
+optionB_TRK=Eşyaları Sat
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売る
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع عناصر
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

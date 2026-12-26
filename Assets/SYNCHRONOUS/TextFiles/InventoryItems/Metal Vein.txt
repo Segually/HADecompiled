@@ -3,6 +3,15 @@ Name_POR = Veia de Metal
 Name_SPN = Veta de metal
 Name_RUS = Металлическая Жила
 Name_IND = Urat Logam
+Name_ARB = عرق معدني
+Name_GER = Metallader
+Name_JAP = 金属鉱脈
+Name_KOR = 금속 광맥
+Name_POL = Żyła metalu
+Name_TRK = Metal Damarı
+Name_VTN = Mạch kim loại
+Name_FRN = Filon métallique
+Name_ITA = Filone metallico
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Metal Vein
@@ -10,8 +19,19 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 3
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_camDist = 2.1
+show_model3d = true
+model3d_fov = 50
+model3d_yRot = 20
+model3d_recenterY = 13
+model3d_xRot = -110
+model3d_objRot = 6
+model3d_recenterX = 1
+
+model3d_override_glow_col = faint_red

@@ -8,7 +8,9 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: BuildGlowGreenCutout
-  m_Shader: {fileID: 4800000, guid: 270728e1f4b3597409235a0f7179abbb, type: 3}
+  m_Shader: {fileID: 4800000, guid: 9653da8d48a981543a29ea0f1012058f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
   - _ALPHAPREMULTIPLY_ON
@@ -21,6 +23,7 @@ Material:
   m_CustomRenderQueue: 1999
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:

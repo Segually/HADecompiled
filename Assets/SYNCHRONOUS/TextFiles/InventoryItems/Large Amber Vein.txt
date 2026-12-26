@@ -3,6 +3,15 @@ Name_POR = Grande Veia de Âmbar
 Name_SPN = Veta Grande de Ámbar
 Name_RUS = Большая Янтарная Жила
 Name_IND = Urat Amber Besar
+Name_ARB = وريد عنبر كبير
+Name_GER = Große Bernsteinader
+Name_JAP = 大きな琥珀脈
+Name_KOR = 대형 호박 광맥
+Name_POL = Duża żyła bursztynu
+Name_TRK = Büyük Kehribar Damarı
+Name_VTN = Mạch hổ phách lớn
+Name_FRN = Grande veine d'ambre
+Name_ITA = Grande filone d'ambra
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Amber Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = lt_orange

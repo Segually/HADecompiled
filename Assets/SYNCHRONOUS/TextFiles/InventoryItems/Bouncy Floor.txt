@@ -8,6 +8,24 @@ Name_POR = Chão Elástico
 Name_SPN = Suelo Elástico
 Name_RUS = Пружинистый Пол
 Name_IND = Lantai Lentur
+Name_ARB = أرضية قافزة
+Description_ARB = امشِ فوقها وستنطلق إلى الأعلى!
+Name_FRN = Sol rebondissant
+Description_FRN = Marchez dessus pour être propulsé vers le haut !
+Name_GER = Sprungboden
+Description_GER = Lauf darauf, und du wirst nach oben geschleudert!
+Name_ITA = Pavimento rimbalzante
+Description_ITA = Cammina sopra e verrai lanciato in alto!
+Name_JAP = 弾む床
+Description_JAP = 上を歩くと勢いよく上へ飛び上がる！
+Name_KOR = 튀는 바닥
+Description_KOR = 밟으면 위로 솟구쳐 올라요!
+Name_POL = Sprężysta podłoga
+Description_POL = Wejdź na nią i wystrzelisz w górę!
+Name_TRK = Zıplayan Zemin
+Description_TRK = Üzerine basınca yukarı fırlarsınız!
+Name_VTN = Sàn nảy
+Description_VTN = Bước lên sẽ phóng bạn lên cao!
 Description = Walk on it and you'll shoot upwards!
 
 Crafting_makes = 10
@@ -23,10 +41,10 @@ Max_stack = 10
 
 Vendor0 = Furniture
 Vendor1 = Traps
+Vendor2 = Custom Structures
 NumSell = 8 to 15
 
 is_flooring_obj = true
-flooring_model = Pathway-Models/Bouncy Floor
 
 show_model3d = true
 model3d_camDist = 4.7

@@ -1,0 +1,53 @@
+Name_JAP = メタルブーメラン
+Description_JAP = 頑丈な金属製のブーメラン。投げるとちゃんと手元に戻ってくる。
+Name_ARB = بوميرانغ معدني
+Description_ARB = بوميرانغ معدني متين يعود دائمًا إلى راميه.
+Name_GER = Metall-Bumerang
+Description_GER = Ein robuster Metall-Bumerang, der zuverlässig zurückkehrt.
+Name_POL = Metalowy bumerang
+Description_POL = Solidny, metalowy bumerang, który zawsze wraca.
+Name_KOR = 철제 부메랑
+Description_KOR = 튼튼한 철제 부메랑. 던지면 정확히 되돌아온다.
+Name_TRK = Metal Bumerang
+Description_TRK = Kendi yolunu bulan sağlam metal bumerang.
+Name_VTN = Boomerang kim loại
+Description_VTN = Một chiếc boomerang kim loại chắc chắn, luôn biết đường trở về.
+Name_ITA = Boomerang metallico
+Description_ITA = Un robusto boomerang metallico che torna sempre indietro.
+Name_FRN = Boomerang métallique
+Description_FRN = Un boomerang métallique robuste qui revient toujours.
+Name_IND = Bumerang Logam
+Description_IND = Bumerang logam yang kokoh dan selalu kembali ke pemiliknya.
+Name_POR = Bumerangue Metálico
+Description_POR = Um bumerangue metálico resistente que conhece o caminho de volta.
+Name_TAI = บูมเมอแรงเหล็ก
+Description_TAI = บูมเมอแรงเหล็กทนทาน รู้ทางกลับมาหาผู้ขว้างเสมอ
+Name_SPN = Bumerán metálico
+Description_SPN = Un resistente bumerán metálico que siempre regresa.
+Description = A sturdy metal boomerang that knows its way back
+
+Crafting_ingredient_A = Metal Bar
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 12
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Boomerang
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 6
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Boomerang = true
+Ranged_weapon_projectile_speed = 0.30
+Damage Base = 3
+
+Vendor0 = Ranged Weapons
+NumSell = 1 to 3
+
+CopyPaintLayout = Titanium Boomerang
+Default Coloring = Weapon - Metal
+
+show_model3d = true
+Copy3dModelPosition = Titanium Boomerang
+model3d_camDist = 2.1
+
+weapon_display_copy = Titanium Boomerang

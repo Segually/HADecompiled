@@ -1,0 +1,51 @@
+Name_GER = Goldene Armbrust
+Description_GER = Eine prächtige goldene Armbrust, die rasiermesserscharfe Bolzen verschießt.
+Name_POL = Złota kusza
+Description_POL = Okazała złota kusza, która wystrzeliwuje bełty ostre jak brzytwa.
+Name_KOR = 황금 석궁
+Description_KOR = 칼날처럼 날카로운 볼트를 발사하는 웅장한 황금 석궁.
+Name_JAP = 黄金のクロスボウ
+Description_JAP = 刃のように鋭い矢を放つ豪華な黄金のクロスボウ
+Name_VTN = Nỏ Vàng Tráng Lệ
+Description_VTN = Một cây nỏ vàng tráng lệ, bắn ra những mũi tên sắc như lưỡi dao.
+Name_FRN = Arbalète d'or
+Description_FRN = Une majestueuse arbalète d'or qui décoche des carreaux aussi tranchants qu'un rasoir.
+Name_TRK = Altın Arbalet
+Description_TRK = Görkemli bir altın arbalet; ustura gibi keskin oklar fırlatır.
+Name_SPN = Ballesta Dorada
+Description_SPN = Una majestuosa ballesta dorada que dispara virotes afilados como navajas.
+Name_POR = Besta Dourada
+Description_POR = Uma imponente besta dourada que dispara virotes afiados como navalhas.
+Name_ITA = Balestra dorata
+Description_ITA = Una imponente balestra dorata che scaglia dardi affilati come rasoi.
+Name_IND = Balestra Emas Megah
+Description_IND = Sebuah balestra emas megah yang menembakkan anak panah setajam pisau.
+Name_ARB = النشاب الذهبي
+Description_ARB = نشّاب ذهبي فاخر يطلق نِبالًا حادّةً كالشفرات.
+Name_TAI = หน้าไม้ทองคำ
+Description_TAI = หน้าไม้ทองคำอันงดงามที่ยิงลูกศรคมกริบ
+Description = A grand golden crossbow that fires razor-sharp bolts
+
+Crafting_ingredient_A = Gold Bar
+Crafting_ingredient_A_count = 5
+Craft_required_lvl = 24
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Crossbow
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 18
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 7
+
+CopyPaintLayout = Uranium Crossbow
+Default Coloring = Weapon - Gold
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Uranium Crossbow
+
+weapon_display_copy = Uranium Crossbow

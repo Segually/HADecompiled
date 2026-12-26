@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!74 &7400000
 AnimationClip:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -130,7 +130,8 @@ AnimationClip:
       m_RotationOrder: 4
     path: +1 GENE POINT
   m_FloatCurves:
-  - curve:
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -167,7 +168,9 @@ AnimationClip:
     path:
     classID: 225
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -204,7 +207,9 @@ AnimationClip:
     path: +1 GENE POINT
     classID: 1
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -232,7 +237,9 @@ AnimationClip:
     path: Gene Points can unlock new powers
     classID: 1
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -296,7 +303,9 @@ AnimationClip:
     path: +1 GENE POINT
     classID: 224
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -324,7 +333,9 @@ AnimationClip:
     path: Gene Point
     classID: 1
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -379,7 +390,9 @@ AnimationClip:
     path: Gene Point/white
     classID: 225
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -425,7 +438,9 @@ AnimationClip:
     path: Gene Points can unlock new powers
     classID: 225
     script: {fileID: 0}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -462,7 +477,9 @@ AnimationClip:
     path:
     classID: 114
     script: {fileID: 11500000, guid: b81a9cf93749b4f0a979a3c1272436bf, type: 3}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -508,7 +525,9 @@ AnimationClip:
     path:
     classID: 114
     script: {fileID: 11500000, guid: b81a9cf93749b4f0a979a3c1272436bf, type: 3}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -563,7 +582,9 @@ AnimationClip:
     path:
     classID: 114
     script: {fileID: 11500000, guid: b81a9cf93749b4f0a979a3c1272436bf, type: 3}
-  - curve:
+    flags: 16
+  - serializedVersion: 2
+    curve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
@@ -609,6 +630,7 @@ AnimationClip:
     path:
     classID: 114
     script: {fileID: 11500000, guid: b81a9cf93749b4f0a979a3c1272436bf, type: 3}
+    flags: 16
   m_PPtrCurves: []
   m_SampleRate: 60
   m_WrapMode: 0

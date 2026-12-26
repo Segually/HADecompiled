@@ -3,6 +3,15 @@ Name_POR = Mob - Ratrata
 Name_SPN = Enjambre - Ratrroedor
 Name_RUS = Моб - Крысотаракан
 Name_IND = Makhluk - Tikustos
+Name_ARB = وحش - صرصور جرذي
+Name_GER = Ratten-Kakerlake
+Name_JAP = ラットローチ
+Name_KOR = 쥐바퀴벌레
+Name_POL = Mob - Szczur-karaluch
+Name_TRK = Düşman - Sıçan Hamamböceği
+Name_VTN = Quái vật - Chuột gián
+Name_FRN = Monstre - Rat-cafard
+Name_ITA = Mostro - Ratto-scarafaggio
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,5 +21,6 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob ratroach

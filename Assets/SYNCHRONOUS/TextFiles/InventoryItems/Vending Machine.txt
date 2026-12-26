@@ -8,6 +8,24 @@ Name_POR = Máquina de Vendas
 Name_SPN = Máquina Expendedora
 Name_RUS = Торговый автомат
 Name_IND = Mesin Penjual Otomatis
+Name_ARB = آلة البيع
+Description_ARB = تبيع أغراضك تلقائيًا!
+Name_FRN = Distributeur automatique
+Description_FRN = Vendez vos objets automatiquement !
+Name_GER = Verkaufsautomat
+Description_GER = Verkauft automatisch deine Gegenstände!
+Name_ITA = Distributore automatico
+Description_ITA = Vendi i tuoi oggetti automaticamente!
+Name_JAP = 自販機
+Description_JAP = アイテムを自動で売却する！
+Name_KOR = 자판기
+Description_KOR = 아이템을 자동으로 판매하세요!
+Name_POL = Automat
+Description_POL = Sprzedawaj swoje przedmioty automatycznie!
+Name_TRK = Otomat
+Description_TRK = Eşyalarınızı otomatik olarak sat!
+Name_VTN = Máy bán hàng
+Description_VTN = Tự động bán đồ của bạn!
 Description = Sell your items, automatically!
 
 Crafting_ingredient_A = Metal Bar
@@ -17,8 +35,6 @@ Crafting_ingredient_B_count = 2
 Type = Place_in_world
 World_obj_path = Buildables/Vending Machine
 World_geometry = 1_by_1
-
-IAP_required = recipe_online
 
 Market Cost = CALCULATE
 Vendor0 = OnlineItems

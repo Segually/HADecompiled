@@ -3,11 +3,58 @@ Name_TAI = หนังสติ๊ก โลหะ
 Name_SPN = Honda de metal
 Name_RUS = Металлическая рогатка
 Name_IND = Ketapel Logam
+Name_ARB = مقلاع معدني
+Name_GER = Metallschleuder
+Name_JAP = 金属製パチンコ
+Name_KOR = 철제 새총
+Name_POL = Metalowa proca
+Name_TRK = Metal Sapan
+Name_VTN = Ná sắt
+Name_FRN = Fronde métallique
+Name_ITA = Fionda metallica
+Description_TRK = Taşları orta güçle fırlatan temel metal sapan.
+Description_ARB = مقلاع معدني بسيط يطلق الحجارة بقوة متوسطة.
+Description_GER = Einfache Metallschleuder, die Steine mit mittlerer Wucht schleudert.
+Description_KOR = 돌멩이를 적당한 힘으로 발사하는 기본 철제 새총.
+Description_VTN = Ná kim loại cơ bản, bắn đá với lực vừa phải.
+Description_JAP = 石を中程度の威力で発射する、基本的なスリングショット。
+Description_FRN = Fronde basique en métal qui lance des pierres avec une force modérée
+Description_IND = Ketapel besi sederhana yang menembakkan batu dengan kekuatan sedang.
+Description_ITA = Fionda di metallo semplice che scaglia pietre con forza moderata.
+Description_POR = Estilingue metálico básico que lança pedras com força moderada.
+Description_SPN = Honda metálica básica que dispara piedras con fuerza moderada.
+Description_POL = Podstawowa metalowa proca wystrzeliwująca kamienie z umiarkowaną siłą.
+Description_TAI = หนังสติ๊กโลหะพื้นฐาน ใช้ยิงก้อนหินด้วยแรงปานกลาง
+Description = Basic metal slingshot that fires stones with moderate force
+
+Crafting_ingredient_A = Metal Bar
+Crafting_ingredient_A_count = 2
+Craft_required_lvl = 6
 Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Slingshot
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 2
+
+Vendor0 = Ranged Weapons
+NumSell = 2 to 3
 
 Default Coloring = Weapon - Metal
 
-not_obtainable = true
+show_model3d = true
+model3d_camDist = 1
+model3d_fov = 52.5
+model3d_xRot = -105
+model3d_objRot = 6
+model3d_yRot = 35
+model3d_recenterY = 11
+model3d_recenterX = 2
+PaintLayout1_SolidColors = 0-4, 
+PaintLayout0_SolidColors = 0-2, 1-5, 2-6, 
+ParticleTransform0 = 0,0.24,-0.163:-0.7071068,0,0,0.7071068:1,1,1:CONE:0.15:0.1
 
-PaintLayout0_SolidColors = 0-2, 1-5, 2-6, 3-4, 
-PaintLayout0_Trimmed = 0-1, 1-3, 2-2, 3-3, 
+weapon_display_localPosition = 0,-0.085,0.178
+weapon_display_localRotation = -102,0,0
+weapon_display_localScale = 1,1,1

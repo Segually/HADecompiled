@@ -1,13 +1,31 @@
-Description_TAI = ดาบคู่ที่เต็มไปด้วยเปลวไฟ มีความสามารถในการจุดไฟใส่ศัตรู
 Name_TAI = ดาบ คู่ แม็กมา
-Description_POR = Espadas gêmeas envoltas em chamas, capazes de incendiar inimigos.
-Description_SPN = Espadas gemelas envueltas en llamas, capaces de prender fuego a los enemigos.
-Description_RUS = Пылающие двойные мечи, способные поджигать врагов.
-Description_IND = Pedang kembar yang diliputi api, mampu membakar musuh.
 Name_POR = Espada Gêmea de Magma
 Name_SPN = Espada Doble de Magma
 Name_RUS = Магмовый Двухмеч
 Name_IND = Pedang Ganda Magma
+Name_ARB = سيفا الحمم
+Name_FRN = Double-épée de magma
+Name_GER = Magma-Doppelschwert
+Name_ITA = Spade Gemelle di Magma
+Name_JAP = マグマ双剣
+Name_KOR = 마그마 쌍검
+Name_POL = Podwójne Miecze Magmy
+Name_TRK = Lav İkiz Kılıçlar
+Name_VTN = Song kiếm Dung Nham
+Description_TAI = ดาบคู่ที่เต็มไปด้วยเปลวไฟ มีความสามารถในการจุดไฟใส่ศัตรู
+Description_POR = Espadas gêmeas envoltas em chamas, capazes de incendiar inimigos.
+Description_SPN = Espadas gemelas envueltas en llamas, capaces de prender fuego a los enemigos.
+Description_RUS = Пылающие двойные мечи, способные поджигать врагов.
+Description_IND = Pedang kembar yang diliputi api, mampu membakar musuh.
+Description_ARB = سيفان مغموران باللهب، قادران على إشعال الأعداء.
+Description_FRN = Deux lames enveloppées de flammes, capables d'enflammer les ennemis.
+Description_GER = Zwillingsschwerter in Flammen gehüllt, die Gegner entzünden können.
+Description_ITA = Spade gemelle avvolte dalle fiamme, in grado di incendiare i nemici.
+Description_JAP = 炎に包まれた双剣。敵を燃やすことができる。
+Description_KOR = 불꽃에 휩싸인 쌍검. 적을 점화시킬 수 있다.
+Description_POL = Bliźniacze miecze spowite płomieniami, zdolne podpalać wrogów.
+Description_TRK = Alevlere bürünmüş ikiz kılıçlar, düşmanları tutuşturabilir.
+Description_VTN = Đôi kiếm ngập trong lửa, có thể thiêu đốt kẻ địch.
 Overwrite_name = Magma TwinSword
 Description = Twin swords engulfed in flames, capable of igniting enemies
 
@@ -24,7 +42,7 @@ Vendor0 = Weapons
 
 Damage Base = 18
 Damage Perk = perk_ignite
-Damage Perk Odds = 0.5
+Damage Perk Odds = 0.25
 
 CopyPaintLayout = Uranium DoubleSword
 Default Coloring = Weapon - Magma

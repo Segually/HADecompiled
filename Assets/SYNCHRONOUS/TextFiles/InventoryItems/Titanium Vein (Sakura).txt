@@ -3,6 +3,15 @@ Name_POR = Veia de Titânio (Sakura)
 Name_SPN = Veta de Titanio (Sakura)
 Name_RUS = Титановая жила (Сакура)
 Name_IND = Urat Titanium (Sakura)
+Name_ARB = وريد التيتانيوم (ساكورا)
+Name_GER = Titanader (Sakura)
+Name_JAP = チタン鉱脈（桜）
+Name_KOR = 티타늄 광맥 (사쿠라)
+Name_POL = Żyła tytanu (Sakura)
+Name_TRK = Titanyum Damarı (Sakura)
+Name_VTN = Mạch Titan (Sakura)
+Name_FRN = Filon de titane (Sakura)
+Name_ITA = Filone di titanio (Sakura)
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Titanium Vein (Sakura)
@@ -10,8 +19,12 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 4
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = blue

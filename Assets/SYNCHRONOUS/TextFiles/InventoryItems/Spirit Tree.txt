@@ -3,12 +3,21 @@ Name_POR = Árvore Espiritual
 Name_SPN = Árbol Espiritual
 Name_RUS = Древо Духа
 Name_IND = Pohon Roh
+Name_ARB = شجرة الأرواح
+Name_GER = Geisterbaum
+Name_JAP = 精霊樹
+Name_KOR = 정령나무
+Name_POL = Drzewo Duchów
+Name_TRK = Ruh Ağacı
+Name_VTN = Cây Linh
+Name_FRN = Arbre des Esprits
+Name_ITA = Albero degli Spiriti
 
+Inventory_sprite_path = item spirit tree
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spirit Tree
 World_geometry = 2_by_2
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only

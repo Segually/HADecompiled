@@ -3,11 +3,24 @@ Name_POR = Lagoa de Sakura
 Name_SPN = Estanque de Sakura
 Name_RUS = Пруд Сакуры
 Name_IND = Kolam Sakura
+Name_ARB = بركة ساكورا
+Name_GER = Sakura-Teich
+Name_JAP = 桜池
+Name_KOR = 벚꽃 연못
+Name_POL = Staw Sakury
+Name_TRK = Sakura Göleti
+Name_VTN = Ao Anh Đào
+Name_FRN = Étang Sakura
+Name_ITA = Laghetto dei Sakura
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Sakura Pond
 World_geometry = 5_by_5
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Pond
+
+model3d_override_glow_col = faint_white

@@ -3,6 +3,15 @@ Name_POR = Entrada da Caverna do Oceano
 Name_SPN = Entrada a la Cueva del Océano
 Name_RUS = Вход в океанскую пещеру
 Name_IND = Pintu Masuk Gua Laut
+Name_ARB = مدخل كهف المحيط
+Name_GER = Eingang zur Ozeanhöhle
+Name_JAP = 海の洞窟入口
+Name_KOR = 바다 동굴 입구
+Name_POL = Wejście do morskiej jaskini
+Name_TRK = Okyanus Mağarası Girişi
+Name_VTN = Cửa Hang Biển
+Name_FRN = Entrée de la grotte marine
+Name_ITA = Ingresso Grotta Marina
 
 Type = Place_in_world
 World_obj_path = Buildables/Ocean Cave Entrance
@@ -10,5 +19,8 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Grass Cave Entrance
+model3d_override_glow_col = faint_white

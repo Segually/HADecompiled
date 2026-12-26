@@ -3,6 +3,15 @@ Name_POR = Mob - Minúsculo
 Name_SPN = Enemigo - Pequeño
 Name_RUS = Моб - Крошечный
 Name_IND = Mob - Kecil
+Name_ARB = وحش صغير
+Name_GER = Winziger Gegner
+Name_JAP = 小型モブ
+Name_KOR = 소형 몹
+Name_POL = Stwór - mały
+Name_TRK = Canavar - Minik
+Name_VTN = Quái vật nhỏ
+Name_FRN = Monstre - Minuscule
+Name_ITA = Nemico - Minuscolo
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,8 +21,9 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob tiny 1
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn

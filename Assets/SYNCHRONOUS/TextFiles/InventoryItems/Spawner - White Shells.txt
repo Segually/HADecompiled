@@ -3,6 +3,15 @@ Name_POR = Gerador - Conchas Brancas
 Name_SPN = Generador - Conchas Blancas
 Name_RUS = Спавнер - Белые Ракушки
 Name_IND = Spawner - Cangkang Putih
+Name_ARB = مولد الأصداف البيضاء
+Name_GER = Spawner - Weiße Muscheln
+Name_JAP = 白い貝殻スポナー
+Name_KOR = 흰 조개 생성기
+Name_POL = Generator - Białe muszle
+Name_TRK = Üretici - Beyaz Kabuklar
+Name_VTN = Máy sinh - Vỏ trắng
+Name_FRN = Générateur de coquilles blanches
+Name_ITA = Generatore - Conchiglie Bianche
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - White Shells
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item seashell white
+item_display_str = Spawner

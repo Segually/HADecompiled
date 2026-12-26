@@ -23,19 +23,23 @@ Shader "Custom/SpriteDiffuseZAlways"
 		}
 
 		Cull Off
+		Lighting Off
+		ZWrite Off
 		ZTest Always
 		Blend One OneMinusSrcAlpha
 
 		CGPROGRAM
-		#pragma surface surf Lambert vertex:vert nofog nolightmap nodynlightmap keepalpha noinstancing
+		#pragma surface surf Lambert vertex:vert finalcolor:applyFog nofog nolightmap nodynlightmap keepalpha noinstancing
 		#pragma multi_compile_local _ PIXELSNAP_ON
 		#pragma multi_compile _ ETC1_EXTERNAL_ALPHA
 		#include "UnitySprites.cginc"
+		#include "HAFog.cginc"
 
 		struct Input
 		{
 			float2 uv_MainTex;
 			fixed4 color;
+			float eyeDistance;
 		};
 
 		void vert (inout appdata_full v, out Input o)
@@ -48,6 +52,7 @@ Shader "Custom/SpriteDiffuseZAlways"
 
 			UNITY_INITIALIZE_OUTPUT(Input, o);
 			o.color = v.color * _Color * _RendererColor;
+			o.eyeDistance = HAEyeDistance(v.vertex);
 		}
 
 		void surf (Input IN, inout SurfaceOutput o)
@@ -55,6 +60,11 @@ Shader "Custom/SpriteDiffuseZAlways"
 			fixed4 c = SampleSpriteTexture (IN.uv_MainTex) * IN.color;
 			o.Albedo = c.rgb * c.a;
 			o.Alpha = c.a;
+		}
+
+		void applyFog (Input IN, SurfaceOutput o, inout fixed4 color)
+		{
+			color.rgb = lerp(unity_FogColor.rgb * color.a, color.rgb, HAFogFactor(IN.eyeDistance));
 		}
 		ENDCG
 	}

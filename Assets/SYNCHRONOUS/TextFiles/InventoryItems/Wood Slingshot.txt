@@ -1,0 +1,50 @@
+Name_ARB = مقلاع خشبي
+Description_ARB = مقلاع بدائي يطلق حجارة صغيرة.
+Name_GER = Holzschleuder
+Description_GER = Eine primitive Schleuder, die kleine Steine abfeuert.
+Name_KOR = 나무 새총
+Description_KOR = 작은 돌을 발사하는 원시적인 새총.
+Name_JAP = 木製スリングショット
+Description_JAP = 小石を飛ばす原始的なスリングショット。
+Name_ITA = Fionda di legno
+Description_ITA = Una fionda primitiva che scaglia piccoli sassi.
+Name_TRK = Ahşap Sapan
+Description_TRK = Küçük taşlar fırlatan ilkel bir sapan.
+Name_VTN = Ná gỗ
+Description_VTN = Một ná thô sơ, dùng để bắn những viên đá nhỏ.
+Name_POR = Estilingue de Madeira
+Description_POR = Um estilingue primitivo que dispara pequenas pedras.
+Name_TAI = หนังสติ๊กไม้
+Description_TAI = หนังสติ๊กไม้แบบเรียบง่าย ใช้ยิงก้อนกรวดเล็กๆ
+Name_POL = Drewniana proca
+Description_POL = Prymitywna proca, która wystrzeliwuje małe kamyki.
+Name_IND = Ketapel Kayu
+Description_IND = Ketapel kayu sederhana yang melontarkan batu kecil.
+Name_FRN = Lance-pierre en bois
+Description_FRN = Un lance-pierre rudimentaire qui lance de petits cailloux.
+Name_SPN = Honda de madera
+Description_SPN = Una honda primitiva que lanza pequeñas piedras.
+Description = A primitive slingshot that fires small stones.
+
+Crafting_ingredient_A = Stick
+Crafting_ingredient_A_count = 3
+Crafting_ingredient_B = Stone Ore
+Crafting_ingredient_B_count = 1
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Slingshot
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 1
+
+CopyPaintLayout = Metal Slingshot
+Default Coloring = Debug - Wood DK
+
+Vendor0 = Ranged Weapons
+NumSell = 2 to 3
+
+show_model3d = true
+Copy3dModelPosition = Metal Slingshot
+
+weapon_display_copy = Metal Slingshot

@@ -3,6 +3,15 @@ Name_POR = Mob - Gigante
 Name_SPN = Enemigo - Gigante
 Name_RUS = Моб - Великан
 Name_IND = Gerombolan - Raksasa
+Name_ARB = وحش - عملاق
+Name_GER = Gegner - Riese
+Name_JAP = 巨人
+Name_KOR = 몹 - 거인
+Name_POL = Potwór - Olbrzym
+Name_TRK = Canavar - Dev
+Name_VTN = Quái vật - Khổng lồ
+Name_FRN = Monstre - Géant
+Name_ITA = Nemico - Gigante
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,8 +21,9 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob giant 1
 
 Pollinator Regen Level = 7
 Pollinator Regen RespawnId = mob_spawn

@@ -3,6 +3,15 @@ Name_POR = Veia de Pedra Grande
 Name_SPN = Vena de Piedra Grande
 Name_RUS = Большая жила камня
 Name_IND = Vena Batu Besar
+Name_ARB = عرق صخري كبير
+Name_GER = Große Steinader
+Name_JAP = 巨大石脈
+Name_KOR = 대형 돌 광맥
+Name_POL = Duża żyła kamienia
+Name_TRK = Büyük Taş Damarı
+Name_VTN = Mạch đá lớn
+Name_FRN = Grand filon de pierre
+Name_ITA = Grande filone di pietra
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Stone Vein
@@ -10,8 +19,18 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn
+model3d_camDist = 4.7
+show_model3d = true
+model3d_fov = 42.5
+model3d_xRot = -55
+model3d_yRot = 5
+model3d_objRot = 21
+model3d_camHeight = 0.2
+model3d_recenterY = 15
+model3d_recenterX = 5
+
+model3d_override_glow_col = faint_white

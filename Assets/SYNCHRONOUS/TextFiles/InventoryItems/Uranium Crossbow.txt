@@ -3,11 +3,62 @@ Name_TAI = หน้าไม้ ยูเรเนียม
 Name_SPN = Ballesta de uranio
 Name_RUS = Урановый арбалет
 Name_IND = Busur Silang Uranium
+Name_ARB = نشاب اليورانيوم
+Name_GER = Uranarmbrust
+Name_JAP = ウランクロスボウ
+Name_KOR = 우라늄 석궁
+Name_POL = Uranowa kusza
+Name_TRK = Uranyumlu Arbalet
+Name_VTN = Nỏ uranium
+Name_FRN = Arbalète d'uranium
+Name_ITA = Balestra d'uranio
+Description_GER = Eine schwere Armbrust, die mächtige energetisierte Bolzen abfeuert.
+Description_KOR = 강력한 에너지 화살을 발사하는 무거운 석궁
+Description_TRK = Güçlü, enerji yüklü oklar ateşleyen ağır arbalet.
+Description_FRN = Une lourde arbalète qui tire des traits puissants chargés d'énergie.
+Description_POL = Ciężka kusza, która wystrzeliwuje potężne, naładowane bełty.
+Description_JAP = 強力なエネルギーを帯びたボルトを発射する重装クロスボウ。
+Description_POR = Uma besta pesada que dispara virotes energizados e potentes.
+Description_ITA = Una balestra pesante che spara potenti dardi energetici.
+Description_VTN = Nỏ nặng bắn mũi tên năng lượng mạnh mẽ.
+Description_IND = Besta berat yang menembakkan proyektil bertenaga kuat.
+Description_SPN = Ballesta pesada que dispara virotes energizados de gran potencia.
+Description_TAI = ครอสโบว์หนักที่ยิงลูกศรประจุพลังงานอันทรงพลัง
+Description_ARB = نشّاب ثقيل يطلق نبالًا قوية ومشحونة بالطاقة
+Description = A heavy crossbow that fires powerful energized bolts
+
+Crafting_ingredient_A = Uranium Bar
+Crafting_ingredient_A_count = 5
+Craft_required_lvl = 30
 Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Crossbow
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 18
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 8
 
 Default Coloring = Weapon - Uranium
 
-not_obtainable = true
+Vendor0 = Ranged Weapons
+NumSell = 1
 
 PaintLayout0_SolidColors = 0-5, 1-1, 2-2, 
 PaintLayout1_SolidColors = 0-6, 1-4,
+
+show_model3d = true
+model3d_fov = 45
+model3d_camDist = 1.7
+model3d_yRot = 40
+model3d_xRot = -100
+model3d_objRot = 2
+model3d_recenterX = -9
+model3d_recenterY = -4
+
+weapon_display_localPosition = 0,-0.121,-0.174
+weapon_display_localRotation = 0,0,0
+weapon_display_localScale = 0.80,0.80,0.80
+ParticleTransform0 = -0.559,0.154,0.33:0,0.4848096,0,0.8746197:1,1,1:CONE:0.45:0.05
+ParticleTransform1 = 0.574,0.154,0.33:0,-0.4893768,0,0.8720725:1,1,1:CONE:0.45:0.05

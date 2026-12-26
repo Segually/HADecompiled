@@ -3,6 +3,15 @@ Name_POR = Veia Grande de Prata
 Name_SPN = Veta Grande de Plata
 Name_RUS = Большая серебряная жила
 Name_IND = Urat Perak Besar
+Name_ARB = وريد فضي كبير
+Name_GER = Große Silberader
+Name_JAP = 大銀脈
+Name_KOR = 큰 은맥
+Name_POL = Duża żyła srebra
+Name_TRK = Büyük Gümüş Damar
+Name_VTN = Mạch bạc lớn
+Name_FRN = Grande veine d'argent
+Name_ITA = Grande filone d'argento
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Silver Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 12
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = faint_white

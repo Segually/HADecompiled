@@ -3,6 +3,15 @@ Name_POR = Estalagmite de Neve Grande
 Name_SPN = Estalagmita de Nieve Grande
 Name_RUS = Большой снежный сталагмит
 Name_IND = Stalaktit Salju Besar
+Name_ARB = عمود ثلجي كبير
+Name_GER = Großer Schneestalagmit
+Name_JAP = 大きな雪の石筍
+Name_KOR = 대형 눈석순
+Name_POL = Duży śnieżny stalagmit
+Name_TRK = Büyük Kar Stalagmiti
+Name_VTN = Măng đá tuyết lớn
+Name_FRN = Grande stalagmite de neige
+Name_ITA = Grande stalagmite di neve
 
 Inventory_sprite_path = item bonsai tree
 Type = Place_in_world
@@ -11,5 +20,8 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Large Black Stalagmite
+model3d_override_glow_col = faint_white

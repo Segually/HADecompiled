@@ -3,6 +3,15 @@ Name_POR = Veio de Prata
 Name_SPN = Veta de plata
 Name_RUS = Серебряная Жила
 Name_IND = Urat Perak
+Name_ARB = وريد الفضة
+Name_GER = Silberader
+Name_JAP = 銀脈
+Name_KOR = 은맥
+Name_POL = Żyła srebra
+Name_TRK = Gümüş Damarı
+Name_VTN = Mạch Bạc
+Name_FRN = Filon d'argent
+Name_ITA = Filone d'argento
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Silver Vein
@@ -10,8 +19,13 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 12
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = faint_white

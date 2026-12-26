@@ -3,10 +3,28 @@ Name_RUS=Шуба
 Name_IND=Shooba
 Name_SPN=Shooba
 Name_TAI=ชูบา
+Name_ARB=شوبا
+Name_GER=Shooba
+Name_JAP=シューバ
+Name_KOR=슈바
+Name_POL=Shooba
+Name_TRK=Shooba
+Name_VTN=Shooba
+Name_FRN=Shooba
+Name_ITA=Shooba
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Greetings, weary traveller!
+otherspeak_ITA=Salve, viaggiatore stanco!
+otherspeak_FRN=Salutations, voyageur las !
+otherspeak_VTN=Xin chào, lữ khách mệt mỏi!
+otherspeak_TRK=Hoş geldin, yorgun gezgin!
+otherspeak_POL=Witaj, zmęczony podróżniku!
+otherspeak_KOR=안녕하십니까, 지친 여행자여!
+otherspeak_JAP=やあ、疲れた旅人よ！
+otherspeak_GER=Sei gegrüßt, müder Reisender!
+otherspeak_ARB=تحياتي، أيها المسافر المتعب!
 otherspeak_POR=Saudações, viajante cansado!
 otherspeak_RUS=Привет, усталый путник!
 otherspeak_IND=Salam, wisatawan yang lelah!
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Behold my many wares and trinkets
+otherspeak_ITA=Ecco le mie numerose merci e cianfrusaglie!
+otherspeak_FRN=Voici mes nombreuses marchandises et babioles.
+otherspeak_VTN=Hãy xem những món hàng và đồ vật linh tinh của ta
+otherspeak_TRK=İşte çok çeşitli mallarım ve süs eşyalarım.
+otherspeak_POL=Oto moje liczne towary i drobiazgi.
+otherspeak_KOR=내가 가진 수많은 물품과 장신구들을 보시오.
+otherspeak_JAP=さあ、私の豊富な品々と小物をご覧あれ。
+otherspeak_GER=Betrachte meine zahlreichen Waren und Kleinigkeiten.
+otherspeak_ARB=انظر إلى بضاعتي المتنوعة من السلع والتحف الصغيرة!
 otherspeak_POR=Veja minhas muitas mercadorias e bugigangas
 otherspeak_RUS=Взгляни на мои многочисленные товары и безделушки
 otherspeak_IND=Lihatlah banyak barang dagangan dan pernak-pernik saya
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYALARI SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを購入する
+optionA_GER=ARTIKEL KAUFEN
+optionA_ARB=شراء أغراض
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYALARI SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売却する
+optionB_GER=ARTIKEL VERKAUFEN
+optionB_ARB=بيع أغراض
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

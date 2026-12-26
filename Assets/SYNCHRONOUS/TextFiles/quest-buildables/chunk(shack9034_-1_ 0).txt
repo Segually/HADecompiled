@@ -1,0 +1,26 @@
+*auto_version=23*
+
+[4,0] = Tall Stone Wall (rot 0)
+
+[4,1] = Tall Stone Wall (rot 0)
+
+[4,2] = Tall Stone Wall (rot 0)
+
+[4,3] = Red Torch (rot 0)
+
+[5,1] = Sign (rot 3)
+	sign_text = *string* King Wing shall fall to The Storm. Praise Shindeon!
+	paint = *string* Basic Black
+
+[9,4] = Crate (rot 3)
+	basket_id = *long* 9051
+	password = *string* DEV_LOCKED
+
+[8,4] = Armor Display (rot 0)
+	basket_id = *long* 9085
+	password = *string* DEV_LOCKED
+	hat = *string* Storm Wizard Hat
+	body = *string* Storm Robes
+	creature_A = *string* human
+	creature_B = *string* human
+

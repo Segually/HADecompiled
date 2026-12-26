@@ -3,6 +3,15 @@ Name_POR = Grande Veia de Safira
 Name_SPN = Veta Grande de Zafiro
 Name_RUS = Крупная сапфировая жила
 Name_IND = Urat Safir Besar
+Name_ARB = عرق كبير من الياقوت الأزرق
+Name_GER = Große Saphirader
+Name_JAP = 大サファイア鉱脈
+Name_KOR = 대형 사파이어 광맥
+Name_POL = Duża żyła szafirów
+Name_TRK = Büyük Safir Damarı
+Name_VTN = Mạch Ngọc Lam Lớn
+Name_FRN = Grand filon de saphir
+Name_ITA = Grande vena di zaffiro
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Sapphire Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = blue

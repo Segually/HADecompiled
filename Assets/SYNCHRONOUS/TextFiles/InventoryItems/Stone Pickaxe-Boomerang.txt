@@ -1,0 +1,56 @@
+Name_POL = Kamienny kilof-bumerang
+Description_POL = Pozwala wydobywać metal — z dystansu!
+Name_TRK = Taş Kazma-Bumerang
+Description_TRK = Metalleri uzaktan kazmanızı sağlar!
+Name_FRN = Pioche-boomerang en pierre
+Description_FRN = Permet de miner du métal — à distance !
+Name_ARB = فأس حجرية-بوميرانغ
+Description_ARB = يتيح لك تعدين المعادن عن بُعد!
+Name_GER = Steinspitzhacke-Bumerang
+Description_GER = Ermöglicht es dir, Metall aus der Ferne abzubauen!
+Name_VTN = Cuốc đá Boomerang
+Description_VTN = Cho phép bạn khai thác kim loại từ xa!
+Name_KOR = 돌 부메랑 곡괭이
+Description_KOR = 원거리에서 금속을 채굴할 수 있다!
+Name_JAP = 石のつるはしブーメラン
+Description_JAP = 離れた場所から金属を採掘できる！
+Name_ITA = Piccozza boomerang di pietra
+Description_ITA = Ti permette di estrarre metalli... da lontano!
+Name_POR = Picareta-Bumerangue de Pedra
+Description_POR = Permite minerar metal à distância!
+Name_IND = Pahat Batu-Bumerang
+Description_IND = Memungkinkanmu menambang logam dari jarak jauh!
+Name_TAI = จอบหิน-บูมเมอแรง
+Description_TAI = ช่วยให้ขุดแร่โลหะจากระยะไกลได้!
+Name_SPN = Pico búmeran de piedra
+Description_SPN = Te permite minar metal… ¡a distancia!
+Description = Allows you to mine metal - from a distance!
+
+Crafting_ingredient_A = Stone Pick
+Crafting_ingredient_A_count = 2
+Craft_required_lvl = 12
+Type = Holdable
+World_obj_path = Equipment/holdables/Stone Boomerang-Pick
+Market Cost = CALCULATE
+
+Vendor0 = Farm Tools
+Vendor1 = Mining Tools
+NumSell = 1
+
+Ranged Weapon = true
+Boomerang = true
+Ranged_weapon_projectile_speed = 0.30
+
+show_model3d = true
+model3d_override_glow_col = lt_orange
+model3d_camDist = 1.7
+model3d_fov = 42.5
+model3d_xRot = -35
+model3d_recenterX = 13
+model3d_objRot = 1
+model3d_yRot = 10
+model3d_recenterY = -6
+
+weapon_display_localPosition = -0.042,0,-0.159
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.74,0.74,0.74

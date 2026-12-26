@@ -3,6 +3,15 @@ Name_POR = Mob - Grande
 Name_SPN = Enjambre - Grande
 Name_RUS = Моб - Большой
 Name_IND = Gerombolan - Besar
+Name_ARB = وحش كبير
+Name_GER = Großer Mob
+Name_JAP = 大型モブ
+Name_KOR = 대형 몹
+Name_POL = Duży mob
+Name_TRK = Büyük Düşman
+Name_VTN = Quái lớn
+Name_FRN = Gros monstre
+Name_ITA = Mob - Grande
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,8 +21,9 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob big
 
 Pollinator Regen Level = 5
 Pollinator Regen RespawnId = mob_spawn

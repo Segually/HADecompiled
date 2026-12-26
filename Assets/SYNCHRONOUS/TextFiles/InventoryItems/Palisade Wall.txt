@@ -8,6 +8,24 @@ Name_POR = Muralha de Paliçada
 Name_SPN = Muro de Palizada
 Name_RUS = Палисадная стена
 Name_IND = Dinding Palisade
+Name_ARB = سور خشبي
+Description_ARB = يبقي الأشياء في الخارج.
+Name_FRN = Palissade
+Description_FRN = Empêche les intrus d'entrer.
+Name_GER = Palisade
+Description_GER = Hält Dinge draußen.
+Name_ITA = Palizzata
+Description_ITA = Tiene fuori le cose.
+Name_JAP = パリセード柵
+Description_JAP = 外からの侵入を防ぐ。
+Name_KOR = 말뚝 울타리
+Description_KOR = 침입을 막는다.
+Name_POL = Palisada
+Description_POL = Trzyma intruzów na zewnątrz.
+Name_TRK = Kazıklı Duvar
+Description_TRK = İçeri girmelerini engeller.
+Name_VTN = Tường cọc
+Description_VTN = Ngăn mọi thứ xâm nhập.
 Description = Keeps things out.
 
 Inventory_sprite_path = item wood wall
@@ -22,6 +40,7 @@ Craft_required_lvl = 6
 Market Cost = CALCULATE
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 12 to 22
 
 is_wall_obj = true

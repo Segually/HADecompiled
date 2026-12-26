@@ -8,6 +8,24 @@ Name_POR = Caminho de Paralelepípedos
 Name_SPN = Camino de Adoquines
 Name_RUS = Дорожка из брусчатки
 Name_IND = Jalan Setapak Batu Kumpai
+Name_ARB = ممشى حجري
+Description_ARB = للمشي عليه.
+Name_FRN = Chemin pavé
+Description_FRN = Pour marcher dessus.
+Name_GER = Kopfsteinpflaster
+Description_GER = Zum Begehen.
+Name_ITA = Sentiero lastricato
+Description_ITA = Per camminarci sopra.
+Name_JAP = 石畳の小道
+Description_JAP = 歩くための道。
+Name_KOR = 자갈길
+Description_KOR = 걸어 다니기 위한 길.
+Name_POL = Brukowana ścieżka
+Description_POL = Do chodzenia.
+Name_TRK = Arnavut Kaldırımı
+Description_TRK = Üzerinde yürümek içindir.
+Name_VTN = Đường lát đá
+Description_VTN = Dùng để đi lại.
 Description = For walking on.
 
 Crafting_ingredient_A = Stone Ore
@@ -22,10 +40,10 @@ Market Cost = CALCULATE
 Max_stack = 10
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 15 to 25
 
 is_flooring_obj = true
-flooring_model = Pathway-Models/Cobblestone Path
 
 show_model3d = true
 model3d_camDist = 4

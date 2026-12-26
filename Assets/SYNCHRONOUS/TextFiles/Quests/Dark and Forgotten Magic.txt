@@ -1,14 +1,32 @@
-﻿questname_POR = Magia Negra e Esquecida
+questname_POR = Magia Negra e Esquecida
 questname_RUS = Темная и забытая магия
 questname_IND = Sihir Gelap dan Terlupakan
 questname_SPN = Magia Oscura y Olvidada
 questname_TAI = เวทมนตร์ที่มืดมิดและถูกลืม
+questname_ARB = السحر المظلم المنسي
+questname_GER = Dunkle und vergessene Magie
+questname_JAP = 暗く忘れられた魔法
+questname_KOR = 어둡고 잊혀진 마법
+questname_POL = Ciemna i zapomniana magia
+questname_TRK = Karanlık ve Unutulmuş Büyü
+questname_VTN = Ma thuật đen tối bị lãng quên
+questname_FRN = Magie sombre et oubliée
+questname_ITA = Magia Oscura e Dimenticata
 Complete_text = I destroyed the Storm Wizards! Yandi is safe again.
 Complete_text_POR = Eu destruí os Magos da Tempestade! Yandi está segura de novo.
 Complete_text_RUS = Я уничтожила Волшебников Шторма! Янди снова в безопасности.
 Complete_text_IND = Aku menghancurkan Penyihir Badai! Yandi aman lagi.
 Complete_text_SPN = ¡Destruí a los Magos de la Tormenta! Yandi está a salvo otra vez.
 Complete_text_TAI = ฉันทําลายพ่อมดพายุ! ยานดีปลอดภัยอีกครั้ง
+Complete_text_ARB = لقد دمرت سحرة العاصفة! ياندي آمنة مرة أخرى.
+Complete_text_GER = Ich habe die Sturmzauberer zerstört! Yandi ist wieder in Sicherheit.
+Complete_text_JAP = ストームウィザードを倒した！Yandiは再び安全だ。
+Complete_text_KOR = 나는 폭풍 마법사들을 처치했다! Yandi는 다시 안전해졌다.
+Complete_text_POL = Zniszczyłem Czarodziejów Burzy! Yandi znów jest bezpieczna.
+Complete_text_TRK = Fırtına Büyücülerini yok ettim! Yandi tekrar güvende.
+Complete_text_VTN = Tôi đã tiêu diệt những Pháp Sư Bão! Yandi đã an toàn trở lại.
+Complete_text_FRN = J'ai détruit les Sorciers de la Tempête ! Yandi est à nouveau en sécurité.
+Complete_text_ITA = Ho distrutto gli Stregoni della Tempesta! Yandi è di nuovo al sicuro.
 Reward0_item = Key
 Reward0_count = 1
 Reward0_key_name = VA_chest
@@ -17,6 +35,15 @@ Repeat_hours = 40
 
 [step 0]
 Hint = I should talk to 'Vitamin Ape' in Yandi
+Hint_ITA = Dovrei parlare con 'Vitamin Ape' a Yandi.
+Hint_FRN = Je dois parler à 'Vitamin Ape' à Yandi.
+Hint_VTN = Tôi nên nói chuyện với 'Vitamin Ape' ở Yandi.
+Hint_TRK = Yandi'de 'Vitamin Ape' ile konuşmalıyım.
+Hint_POL = Powinienem porozmawiać z 'Vitamin Ape' w Yandi.
+Hint_KOR = Yandi에 있는 'Vitamin Ape'에게 말을 걸어야 한다.
+Hint_JAP = Yandiにいる'Vitamin Ape'に話しかけるべきだ。
+Hint_GER = Ich sollte mit 'Vitamin Ape' in Yandi sprechen.
+Hint_ARB = يجب أن أتحدث إلى 'Vitamin Ape' في ياندي
 Hint_POR = Eu deveria falar com 'Macaco de Vitamina' em Yandi
 Hint_RUS = Я должен поговорить с "Витамин обезьяна" в Янди
 Hint_IND = Saya harus berbicara dengan 'Vitamin Kera' di Yandi
@@ -25,6 +52,15 @@ Hint_TAI = ฉันควรคุยกับ 'วิตามินเอเ�
 
 [step 1]
 Hint = Vitamin ape is taking me to Yandeon's spirit. I should speak to Yandeon when I find him.
+Hint_ITA = Vitamin Ape mi sta portando allo spirito di Yandeon. Dovrei parlare con Yandeon quando lo trovo.
+Hint_FRN = 'Vitamin Ape' m'emmène à l'esprit de Yandeon. Je dois parler à Yandeon quand je le trouverai.
+Hint_VTN = 'Vitamin Ape' đang dẫn tôi đến linh hồn Yandeon. Tôi nên nói chuyện với Yandeon khi tìm thấy ông.
+Hint_TRK = Vitamin Ape beni Yandeon'un ruhuna götürüyor. Onu bulduğumda Yandeon ile konuşmalıyım.
+Hint_POL = 'Vitamin Ape' zaprowadzi mnie do ducha Yandeona. Powinienem porozmawiać z Yandeonem, gdy go znajdę.
+Hint_KOR = Vitamin ape가 나를 Yandeon의 영혼에게 데려가고 있다. 그를 찾으면 Yandeon에게 말을 걸어야 한다.
+Hint_JAP = Vitamin apeが私をYandeonの霊へ案内している。見つけたらYandeonに話しかけるべきだ。
+Hint_GER = Vitamin Ape führt mich zum Geist von Yandeon. Ich sollte mit Yandeon sprechen, wenn ich ihn finde.
+Hint_ARB = Vitamin Ape يأخذني إلى روح Yandeon. يجب أن أكلم Yandeon عندما أجدَه.
 Hint_POR = Macaco de vitamina está me levando ao espírito de Yandeon. Eu deveria falar com Yandeon quando eu encontrá-lo.
 Hint_RUS = Витамин обезьяна принимает меня к духу Yandeon в. Я должен поговорить с Яндеоном, когда найду его.
 Hint_IND = Kera vitamin membawaku ke semangat Yandeon. Aku harus bicara dengan Yandeon saat aku menemukannya.
@@ -47,6 +83,15 @@ On logout revert to step = 0
 
 [step 2]
 Hint = When I am ready to fight the Storm Wizards, I should talk to Vitamin Ape
+Hint_ITA = Quando sarò pronto a combattere gli Stregoni della Tempesta, dovrei parlare con Vitamin Ape.
+Hint_FRN = Quand je serai prêt à affronter les Sorciers de la Tempête, je dois parler à 'Vitamin Ape'.
+Hint_VTN = Khi tôi sẵn sàng chiến đấu với những Pháp Sư Bão, tôi nên nói chuyện với 'Vitamin Ape'.
+Hint_TRK = Fırtına Büyücüleriyle savaşmaya hazır olduğumda, Vitamin Ape ile konuşmalıyım.
+Hint_POL = Gdy będę gotów walczyć z Czarodziejami Burzy, powinienem porozmawiać z 'Vitamin Ape'.
+Hint_KOR = 폭풍 마법사들과 싸울 준비가 되면 Vitamin Ape에게 말을 걸어야 한다.
+Hint_JAP = ストームウィザードと戦う準備ができたら、Vitamin Apeに話しかけるべきだ。
+Hint_GER = Wenn ich bereit bin, gegen die Sturmzauberer zu kämpfen, sollte ich mit Vitamin Ape sprechen.
+Hint_ARB = عندما أكون جاهزًا لمقاتلة سحرة العاصفة، يجب أن أتحدث إلى Vitamin Ape.
 Hint_POR = Quando eu estiver pronto para lutar contra os Magos da Tempestade, eu deveria falar com vitamina Macaco
 Hint_RUS = Когда я буду готов бороться с Storm Wizards, я должен поговорить с витамином обезьяны
 Hint_IND = Ketika saya siap untuk melawan Penyihir Badai, saya harus berbicara dengan Vitamin Kera
@@ -56,6 +101,15 @@ Instantly teleport to = chunk(shack9070,-10, 2) 3 5
 
 [step 3]
 Hint = I must destroy the Storm Wizards! ([N_MOBS] left)
+Hint_ITA = Devo distruggere gli Stregoni della Tempesta! ([N_MOBS] rimasti)
+Hint_FRN = Je dois détruire les Sorciers de la Tempête ! (Il en reste [N_MOBS])
+Hint_VTN = Tôi phải tiêu diệt những Pháp Sư Bão! (còn [N_MOBS])
+Hint_TRK = Fırtına Büyücülerini yok etmeliyim! ([N_MOBS] kaldı)
+Hint_POL = Muszę zniszczyć Czarodziejów Burzy! (pozostało [N_MOBS])
+Hint_KOR = 폭풍 마법사들을 반드시 없애야 한다! ([N_MOBS] 남음)
+Hint_JAP = ストームウィザードを倒さなければならない！（残り [N_MOBS]）
+Hint_GER = Ich muss die Sturmzauberer vernichten! ([N_MOBS] übrig)
+Hint_ARB = يجب أن أدمر سحرة العاصفة! (تبقى [N_MOBS])
 Hint_POR = Tenho que destruir os Magos da Tempestade! ([N_MOBS] permanecem)
 Hint_RUS = Я должен уничтожить Волшебников Шторма! ([N_MOBS] остаются)
 Hint_IND = Aku harus menghancurkan Storm Wizards! ([N_MOBS] tetap)
@@ -77,6 +131,15 @@ Soundtrack = War 2
 
 [step 4]
 Hint = Shindeon emerged from the portal! I must destroy him
+Hint_ITA = Shindeon è emerso dal portale! Devo distruggerlo.
+Hint_FRN = Shindeon est sorti du portail ! Je dois le détruire.
+Hint_VTN = Shindeon xuất hiện từ cổng! Tôi phải tiêu diệt hắn.
+Hint_TRK = Shindeon portaldan çıktı! Onu yok etmeliyim.
+Hint_POL = Shindeon wyłonił się z portalu! Muszę go zniszczyć.
+Hint_KOR = Shindeon이 포탈에서 나타났다! 그를 반드시 처치해야 한다.
+Hint_JAP = Shindeonがポータルから現れた！倒さなければ。
+Hint_GER = Shindeon ist aus dem Portal aufgetaucht! Ich muss ihn vernichten.
+Hint_ARB = ظهر Shindeon من البوابة! يجب أن أقضي عليه.
 Hint_POR = Shindeon emergiu do portal! Tenho que destruí-lo.
 Hint_RUS = Шиндеон вышел из портала! Я должен уничтожить его
 Hint_IND = Shindeon muncul dari portal! Aku harus menghancurkannya
@@ -91,6 +154,15 @@ continue_soundtrack = true
 
 [step 5]
 Hint = I have destroyed the Storm Wizards. I should talk to Yandeon for my reward.
+Hint_ITA = Ho distrutto gli Stregoni della Tempesta. Dovrei parlare con Yandeon per la mia ricompensa.
+Hint_FRN = J'ai détruit les Sorciers de la Tempête. Je dois parler à Yandeon pour recevoir ma récompense.
+Hint_VTN = Tôi đã tiêu diệt những Pháp Sư Bão. Tôi nên nói chuyện với Yandeon để nhận phần thưởng.
+Hint_TRK = Fırtına Büyücülerini yok ettim. Ödülüm için Yandeon ile konuşmalıyım.
+Hint_POL = Zniszczyłem Czarodziejów Burzy. Powinienem porozmawiać z Yandeonem po nagrodę.
+Hint_KOR = 나는 폭풍 마법사들을 처치했다. 보상을 받으려면 Yandeon에게 말을 걸어야 한다.
+Hint_JAP = ストームウィザードを倒した。報酬を受け取るためにYandeonに話しかけるべきだ。
+Hint_GER = Ich habe die Sturmzauberer besiegt. Ich sollte mit Yandeon wegen meiner Belohnung sprechen.
+Hint_ARB = لقد دمرت سحرة العاصفة. يجب أن أتحدث مع Yandeon للحصول على مكافأتي.
 Hint_POR = Destruí os Magos da Tempestade. Eu deveria falar com Yandeon pela minha recompensa.
 Hint_RUS = Я уничтожила Волшебников Шторма. Я должен поговорить с Яндеоном за мою награду.
 Hint_IND = Aku telah menghancurkan Storm Wizards. Aku harus bicara dengan Yandeon untuk hadiahku.
@@ -102,6 +174,15 @@ On logout revert to step = 6
 
 [step 6]
 Hint = I have destroyed the Storm Wizards. I should talk to Vitamin Ape for my reward.
+Hint_ITA = Ho distrutto gli Stregoni della Tempesta. Dovrei parlare con Vitamin Ape per la mia ricompensa.
+Hint_FRN = J'ai détruit les Sorciers de la Tempête. Je dois parler à 'Vitamin Ape' pour recevoir ma récompense.
+Hint_VTN = Tôi đã tiêu diệt những Pháp Sư Bão. Tôi nên nói chuyện với 'Vitamin Ape' để nhận phần thưởng.
+Hint_TRK = Fırtına Büyücülerini yok ettim. Ödülüm için Vitamin Ape ile konuşmalıyım.
+Hint_POL = Zniszczyłem Czarodziejów Burzy. Powinienem porozmawiać z 'Vitamin Ape' po nagrodę.
+Hint_KOR = 나는 폭풍 마법사들을 처치했다. 보상을 받으려면 Vitamin Ape에게 말을 걸어야 한다.
+Hint_JAP = ストームウィザードを倒した。報酬を受け取るためにVitamin Apeに話しかけるべきだ。
+Hint_GER = Ich habe die Sturmzauberer besiegt. Ich sollte mit Vitamin Ape wegen meiner Belohnung sprechen.
+Hint_ARB = لقد دمرت سحرة العاصفة. يجب أن أتحدث إلى Vitamin Ape للحصول على مكافأتي.
 Hint_POR = Destruí os Magos da Tempestade. Eu deveria falar com vitamina Ape pela minha recompensa.
 Hint_RUS = Я уничтожила Волшебников Шторма. Я должен поговорить с витамином Обезьяна за мою награду.
 Hint_IND = Aku telah menghancurkan Storm Wizards. Aku harus bicara dengan Vitamin Ape untuk hadiahku.

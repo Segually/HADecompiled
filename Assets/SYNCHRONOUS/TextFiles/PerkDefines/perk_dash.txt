@@ -4,7 +4,7 @@ Detailed Description = Quickly move to desired location. Confuses any mobs targe
 Ultra Detailed Description = You are also instantly un-targetted in Online Mode. Confusion does not apply to Online Players.
 Energy Cost = CLAMP (65% @ lvl_1 ... 35% @ lvl_5)
 Unlock Prerequisite = perk_sprint(lvl.3)
-On cast = [CREATE_DESTINATION] on click_location, [EFFECT_DASH,EFFECT_UNPURSUABLE,EFFECT_LOSE_TARGET,EFFECT_DISAPPEAR] on self
+On cast = [CREATE_DESTINATION] on click_location, [EFFECT_LOCK_INPUT,EFFECT_DASH,EFFECT_UNPURSUABLE,EFFECT_LOSE_TARGET,EFFECT_DISAPPEAR] on self
 Max level = 5
 -
 [CREATE_DESTINATION]
@@ -16,14 +16,10 @@ Set MoveAt To Drop Location = true
 Type = Duration Effect
 Duration = 5 seconds
 -
-[EFFECT_SUPER_SPEED_START]
+[EFFECT_LOCK_INPUT]
 Type = Duration Effect
-Walk Speed = 400%
+Lock Input = true
 Duration = 5 seconds
--
-[EFFECT_SUPER_SPEED_END]
-Type = Instant Effect
-Remove Effect = [EFFECT_SUPER_SPEED_START]
 -
 [EFFECT_DASH]
 Type = Instant Effect
@@ -43,3 +39,16 @@ Lose Me As Target In Online Mode = true
 Type = Duration Effect
 Duration = 2 seconds
 Invisible To Mobs If Not Already Targetted = true
+-
+[EFFECT_SUPER_SPEED_START]
+Type = Duration Effect
+Walk Speed = 400%
+Duration = 5 seconds
+-
+[EFFECT_SUPER_SPEED_END]
+Type = Instant Effect
+Remove Effect = [EFFECT_SUPER_SPEED_START]
+-
+[EFFECT_UNLOCK_INPUT]
+Type = Instant Effect
+Remove Effect = [EFFECT_LOCK_INPUT]

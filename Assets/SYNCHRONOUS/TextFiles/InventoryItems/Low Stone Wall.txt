@@ -8,6 +8,24 @@ Name_POR = Muro de Pedra Baixo
 Name_SPN = Muro Bajo de Piedra
 Name_RUS = Низкая каменная стена
 Name_IND = Tembok Batu Rendah
+Name_ARB = جدار حجري منخفض
+Description_ARB = يمنع الأشياء من الدخول.
+Name_FRN = Muret en pierre
+Description_FRN = Empêche l'accès.
+Name_GER = Niedrige Steinmauer
+Description_GER = Hält Dinge fern.
+Name_ITA = Muretto di pietra
+Description_ITA = Tiene fuori le cose.
+Name_JAP = 低い石垣
+Description_JAP = 外からの侵入を防ぐ。
+Name_KOR = 낮은 돌담
+Description_KOR = 외부의 침입을 막는다.
+Name_POL = Niski kamienny mur
+Description_POL = Blokuje dostęp.
+Name_TRK = Alçak Taş Duvar
+Description_TRK = İçeri girişleri engeller.
+Name_VTN = Tường đá thấp
+Description_VTN = Ngăn mọi thứ vào.
 Description = Keeps things out.
 
 Inventory_sprite_path = item low stone wall
@@ -22,6 +40,7 @@ Craft_required_lvl = 18
 Market Cost = CALCULATE
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 10 to 20
 
 is_wall_obj = true

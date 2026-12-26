@@ -3,6 +3,15 @@ Name_POR = Entrada da Caverna de Grama
 Name_SPN = Entrada a la Cueva de Hierba
 Name_RUS = Вход в травяную пещеру
 Name_IND = Pintu Masuk Gua Rumput
+Name_ARB = مدخل الكهف العشبي
+Name_GER = Eingang zur Grashöhle
+Name_JAP = 草の洞窟入口
+Name_KOR = 풀 동굴 입구
+Name_POL = Wejście do Trawiastej Jaskini
+Name_TRK = Çimenli Mağara Girişi
+Name_VTN = Lối vào Hang Cỏ
+Name_FRN = Entrée de la grotte herbeuse
+Name_ITA = Ingresso Grotta Erbosa
 
 Type = Place_in_world
 World_obj_path = Buildables/Grass Cave Entrance
@@ -10,4 +19,14 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
+model3d_camDist = 5.4
+show_model3d = true
+model3d_fov = 50
+model3d_camHeight = 0.8
+model3d_yRot = 20
+model3d_xRot = -95
+model3d_recenterX = -7
+model3d_objRot = 6
+
+model3d_override_glow_col = faint_white

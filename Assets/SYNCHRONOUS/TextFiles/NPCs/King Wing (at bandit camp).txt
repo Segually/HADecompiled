@@ -1,13 +1,31 @@
-﻿Overwrite_name=King Wing
+Overwrite_name=King Wing
 Name_POR=Ala Rei
 Name_RUS=Крыло короля
 Name_IND=Sayap Raja
 Name_SPN=Ala rey
 Name_TAI=ปีกกษัตริย์
+Name_ARB=الملك وينغ (في معسكر اللصوص)
+Name_GER=König Wing (im Banditenlager)
+Name_JAP=キング・ウィング（盗賊キャンプにて）
+Name_KOR=윙 왕 (산적 소굴에서)
+Name_POL=Król Wing (w obozie bandytów)
+Name_TRK=Kral Wing (eşkıya kampında)
+Name_VTN=Vua Wing (tại trại cướp)
+Name_FRN=Roi Wing (au camp des bandits)
+Name_ITA=Re Wing (al campo dei banditi)
 
 ----- DIALOGUE -----
 [000]
 otherspeak=The enemy is down that road..
+otherspeak_ITA=Il nemico è lungo quella strada...
+otherspeak_FRN=L'ennemi est au bout de cette route.
+otherspeak_VTN=Địch ở con đường kia..
+otherspeak_TRK=Düşman o yolun aşağısında.
+otherspeak_POL=Wróg jest tam, tą drogą.
+otherspeak_KOR=적은 저 길 저쪽에 있다.
+otherspeak_JAP=敵はあの道の先にいる..
+otherspeak_GER=Der Feind ist weiter die Straße entlang.
+otherspeak_ARB=العدو على ذلك الطريق..
 otherspeak_POR=O inimigo está seguindo esse caminho ..
 otherspeak_RUS=Враг идет по этой дороге ..
 otherspeak_IND=Musuh ada di jalan itu ..
@@ -17,6 +35,15 @@ goto=001
 
 [001]
 otherspeak=.. CRUSH THEM ALL!!!
+otherspeak_ITA=... SCHIACCIATELI TUTTI!!!
+otherspeak_FRN=ÉCRASEZ-LES TOUS !!!
+otherspeak_VTN=.. TIÊU DIỆT HẾT CHÚNG!!!
+otherspeak_TRK=HEPSİNİ EZİN!!!
+otherspeak_POL=ZMIAŻDŻCIE ICH WSZYSTKICH!!!
+otherspeak_KOR=모두 짓밟아라!!!
+otherspeak_JAP=.. 全員を殲滅しろ!!!
+otherspeak_GER=ZERMALMT SIE ALLE!!!
+otherspeak_ARB=.. اسحقوهم جميعًا!!!
 otherspeak_POR=.. ESMAGUE TODOS ELES !!!
 otherspeak_RUS=.. РАЗБИЛИ ИХ ВСЕХ !!!
 otherspeak_IND=.. HANCURKAN SEMUA MEREKA !!!

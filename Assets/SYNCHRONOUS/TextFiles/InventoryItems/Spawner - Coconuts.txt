@@ -3,6 +3,15 @@ Name_POR = Gerador - Cocos
 Name_SPN = Generador - Cocos
 Name_RUS = Спавнер - Кокосы
 Name_IND = Pemijah - Kelapa
+Name_ARB = مفرخ جوز الهند
+Name_GER = Kokosnuss-Spawner
+Name_JAP = ココナッツスポナー
+Name_KOR = 코코넛 생성기
+Name_POL = Generator kokosów
+Name_TRK = Hindistancevizi Üreticisi
+Name_VTN = Máy sinh dừa
+Name_FRN = Générateur de noix de coco
+Name_ITA = Generatore - Noci di cocco
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Coconuts
@@ -10,8 +19,10 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 1
 Pollinator Regen RespawnId = collect_spawn
+
+Inventory_sprite_path = item coconut
+item_display_str = Spawner

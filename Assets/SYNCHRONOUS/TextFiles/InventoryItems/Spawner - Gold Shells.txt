@@ -3,6 +3,15 @@ Name_POR = Spawner - Conchas de Ouro
 Name_SPN = Generador - Cáscaras Doradas
 Name_RUS = Спавнер - Золотые Ракушки
 Name_IND = Pemijahan - Kulit Emas
+Name_ARB = مولد - قذائف ذهبية
+Name_GER = Spawnpunkt - Goldene Muscheln
+Name_JAP = ゴールドシェルスポナー
+Name_KOR = 황금 탄환 생성기
+Name_POL = Generator - Złote muszle
+Name_TRK = Üretici - Altın Kabuklar
+Name_VTN = Máy sinh - Vỏ Vàng
+Name_FRN = Générateur - Coquilles d'or
+Name_ITA = Generatore - Conchiglie d'oro
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Gold Shells
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item seashell gold
+item_display_str = Spawner

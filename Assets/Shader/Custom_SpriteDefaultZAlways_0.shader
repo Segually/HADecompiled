@@ -24,19 +24,51 @@ Shader "Custom/SpriteDefaultZAlways"
 
 		Cull Off
 		Lighting Off
+		ZWrite Off
 		ZTest Always
 		Blend One OneMinusSrcAlpha
 
 		Pass
 		{
 			CGPROGRAM
-			#pragma vertex SpriteVert
-			#pragma fragment SpriteFrag
+			#pragma vertex vert
+			#pragma fragment frag
 			#pragma target 2.0
-			#pragma multi_compile_instancing
 			#pragma multi_compile_local _ PIXELSNAP_ON
 			#pragma multi_compile _ ETC1_EXTERNAL_ALPHA
 			#include "UnitySprites.cginc"
+			#include "HAFog.cginc"
+
+			struct v2f_fog
+			{
+				float4 vertex : SV_POSITION;
+				fixed4 color : COLOR;
+				float2 texcoord : TEXCOORD0;
+				float fog : TEXCOORD1;
+			};
+
+			v2f_fog vert (appdata_t IN)
+			{
+				v2f_fog OUT;
+				float4 pos = UnityFlipSprite(IN.vertex, _Flip);
+				OUT.vertex = UnityObjectToClipPos(pos);
+				#if defined(PIXELSNAP_ON)
+				OUT.vertex = UnityPixelSnap(OUT.vertex);
+				#endif
+				OUT.texcoord = IN.texcoord;
+				OUT.color = IN.color * _Color * _RendererColor;
+				OUT.fog = HAEyeDistance(pos);
+				return OUT;
+			}
+
+			fixed4 frag (v2f_fog IN) : SV_Target
+			{
+				fixed4 c = SampleSpriteTexture(IN.texcoord) * IN.color;
+				float factor = HAFogFactor(IN.fog);
+				fixed3 fogColor = unity_FogColor.rgb * c.a;
+				c.rgb = lerp(fogColor, c.rgb * c.a, factor);
+				return c;
+			}
 			ENDCG
 		}
 	}

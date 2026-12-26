@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 210
-      m_Range: 0.99996674
+      m_Range: 0.8656842
       m_Start: 0
-      m_Data: 07cd07cd19cd00e604d100d500d500e619ff00ff19e619cd32e632cd32e632f832f819ff2efb2aff2aff4053405340807f404a49534053407f40bf80bf407f8040807fbf40bf7fbfacbfacbfbf80b6b6bfacbfac761976184a44c84489199b199c189011a223a21190237f2390347f34c244991c991c4d44871c761c761c08270827087172061917280728077206dd71dd067271087172dc08dc72dcbddcbddbdd71cdcbdcbcddbc000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: 097a097a1d7a0097047f0083008300971db300b31d971d7a3a973a7a3a973aab39ab1db335af31b331b34a604a604a93934a5655604a604a934add93dd4a93934a9393dd4add93ddc7ddc7dddd93d2d2dcc7ddc7891d881c554fe74f9f1db31db41ca713bb28bb13a7289228a73d923de04fb120b020594f9c20882088200a2d092d098384071d1a2e082e088407ff83ff078483098384fe09fe84fedafedafdff83edebfed9ffd9000000000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 42
@@ -119,7 +119,7 @@ Mesh:
       m_BitSize: 0
     m_Tangents:
       m_NumItems: 42
-      m_Range: 1.0002663
+      m_Range: 1.0001332
       m_Start: -1
       m_Data: c00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00f
       m_BitSize: 6
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 1.0019531, y: 1.0019531, z: 0.001953125}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.899605
+  m_MeshMetrics[0]: 104.89958
   m_MeshMetrics[1]: 16.050285
   m_MeshOptimizationFlags: -1
   m_StreamData:

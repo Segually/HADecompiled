@@ -3,6 +3,15 @@ Name_POR = Gerador - Bolas de Neve
 Name_SPN = Generador - Bolas de nieve
 Name_RUS = Спавнер - Снежки
 Name_IND = Pemuncul - Bola Salju
+Name_ARB = مولد كرات الثلج
+Name_GER = Schneeball-Spawner
+Name_JAP = 雪玉スポナー
+Name_KOR = 눈덩이 생성기
+Name_POL = Generator - Śnieżki
+Name_TRK = Kartopu Üreticisi
+Name_VTN = Máy sinh - Bóng tuyết
+Name_FRN = Générateur de boules de neige
+Name_ITA = Generatore - Palle di neve
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Snowballs
@@ -10,8 +19,10 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 1
 Pollinator Regen RespawnId = collect_spawn
+
+Inventory_sprite_path = item snowball
+item_display_str = Spawner

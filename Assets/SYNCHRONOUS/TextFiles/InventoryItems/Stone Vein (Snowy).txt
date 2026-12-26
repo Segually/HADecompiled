@@ -3,6 +3,15 @@ Name_POR = Veia de Pedra (Nevada)
 Name_SPN = Veta de Piedra (Nevada)
 Name_RUS = Каменная жила (Снежная)
 Name_IND = Urat Batu (Bersalju)
+Name_ARB = عروق الحجر (ثلجية)
+Name_GER = Steinader (verschneit)
+Name_JAP = 石脈（雪）
+Name_KOR = 눈 덮인 석맥
+Name_POL = Złoże kamienia (śnieżne)
+Name_TRK = Karlı Taş Damarı
+Name_VTN = Mạch đá (Tuyết)
+Name_FRN = Veine de pierre (enneigée)
+Name_ITA = Filone di Pietra (Innevato)
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Stone Vein (Snowy)
@@ -13,8 +22,9 @@ tool_required_to_move = Drill
 show_model3d = true
 Copy3dModelPosition = Stone Vein
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_override_glow_col = faint_white

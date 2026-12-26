@@ -8,6 +8,24 @@ Name_POR = Tijolos de Pedra
 Name_SPN = Ladrillos de Piedra
 Name_RUS = Каменные кирпичи
 Name_IND = Batu Bata
+Name_ARB = بلاط حجري
+Description_ARB = أرضية حجرية متراصة بإحكام
+Name_FRN = Pavés de pierre
+Description_FRN = Revêtement de pierres étroitement jointes
+Name_GER = Steinziegel
+Description_GER = Dicht gepackter Steinboden
+Name_ITA = Mattoni di pietra
+Description_ITA = Pavimentazione in pietra ben compatta
+Name_JAP = 石レンガ
+Description_JAP = 隙間なく敷き詰められた石の床
+Name_KOR = 석재 벽돌
+Description_KOR = 촘촘히 깔린 석재 바닥
+Name_POL = Kamienne cegły
+Description_POL = Gęsto ułożona kamienna posadzka
+Name_TRK = Taş Tuğlaları
+Description_TRK = Sıkıca dizilmiş taş döşeme
+Name_VTN = Gạch đá
+Description_VTN = Sàn lát đá ghép khít
 Description = Tightly packed stone flooring
 
 Crafting_ingredient_A = Stone Ore
@@ -22,10 +40,10 @@ Market Cost = CALCULATE
 Max_stack = 10
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 15 to 30
 
 is_flooring_obj = true
-flooring_model = Pathway-Models/Stone Bricks
 
 paintable_by_player = true
 Default Coloring = Debug - Stone Lite

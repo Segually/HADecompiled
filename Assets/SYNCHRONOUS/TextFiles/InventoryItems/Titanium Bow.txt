@@ -1,0 +1,51 @@
+Name_TRK = Titanyum Yay
+Description_TRK = Zarif mavi bir yay, hafif ve hızlıca çekilir.
+Name_KOR = 티타늄 활
+Description_KOR = 매끈한 푸른빛 활. 가벼워 빠르게 당길 수 있다.
+Name_FRN = Arc en titane
+Description_FRN = Un arc bleu et élégant, léger et rapide à armer.
+Name_JAP = チタン弓
+Description_JAP = 流線型の青い弓。軽く、素早く弦を引ける。
+Name_ARB = قوس تيتانيوم
+Description_ARB = قوس أزرق أنيق، خفيف وسريع السحب.
+Name_GER = Titanbogen
+Description_GER = Ein eleganter blauer Bogen, leicht und schnell zu spannen.
+Name_ITA = Arco di titanio
+Description_ITA = Un elegante arco blu, leggero e veloce da tendere.
+Name_VTN = Cung Titan
+Description_VTN = Một cây cung màu xanh bóng, mảnh mai, nhẹ và dễ kéo.
+Name_SPN = Arco de titanio
+Description_SPN = Un elegante arco azul, ligero y de tensado rápido.
+Name_POR = Arco de Titânio
+Description_POR = Um elegante arco azul, leve e rápido de armar.
+Name_IND = Busur Titanium
+Description_IND = Busur biru yang ramping, ringan dan cepat ditarik.
+Name_POL = Tytanowy łuk
+Description_POL = Smukły, niebieski łuk, lekki i szybki w naciąganiu.
+Name_TAI = ธนูไทเทเนียม
+Description_TAI = ธนูสีน้ำเงินโฉบเฉี่ยว น้ำหนักเบา ดึงสายได้รวดเร็ว
+Description = A sleek blue bow, light and fast to draw
+
+Crafting_ingredient_A = Titanium Bar
+Crafting_ingredient_A_count = 4
+Craft_required_lvl = 18
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Bow
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 12
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 5
+
+CopyPaintLayout = Gold Bow
+Default Coloring = Weapon - Titanium
+
+Vendor0 = Ranged Weapons
+NumSell = 1 to 2
+
+show_model3d = true
+Copy3dModelPosition = Gold Bow
+
+weapon_display_copy = Gold Bow

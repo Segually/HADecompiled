@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 210
-      m_Range: 0.99996674
+      m_Range: 0.8656842
       m_Start: 0
-      m_Data: 0cd00ccd19cd00e605d203d900da00e619ff00ff19e619cd32e632cd32e632f32ff319ff2dfa26fc26ff475e406040807f404d4e5d475f407f40bf80bf407f8040807fbf40bf7fbf9fbfa1b8bf80b3b2b7a2bfa0732a69254a44c84488209e2aa8259011a223a21190237f2390347f34c244a5279c2d4d448622742c6b271438083c087172061e1d39133c077206dd71dd067271087172dc08dc72dca7dcaacfdd71c8c5d0abdda8000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: 0d7d0e7a1d7a009706800387008800971db300b31d971d7a3a973a7a3a973aa536a61db333ae2cb02cb3526c4a6e4a93934a595a6c526e4a934add93dd4a93934a9393dd4add93ddb8ddbad4dd93cecdd4bbddb985317a2b554fe74f9d25b731c22aa713bb28bb13a7289228a73d923de04fbe2db433594f9b2786337c2c17410945098384072322421646088407ff83ff078483098384fe09fe84fec1fec5efff83e7e4f0c6ffc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 42
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 1.0019531, y: 1.0019531, z: 0.001953125}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.89957
+  m_MeshMetrics[0]: 104.899666
   m_MeshMetrics[1]: 16.050283
   m_MeshOptimizationFlags: -1
   m_StreamData:

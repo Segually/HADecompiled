@@ -3,6 +3,15 @@ Name_POR = Gerador - Ossos
 Name_SPN = Generador - Huesos
 Name_RUS = Спавнер - Кости
 Name_IND = Pemijah - Tulang
+Name_ARB = مولد العظام
+Name_GER = Knochen-Spawner
+Name_JAP = 骨スポナー
+Name_KOR = 뼈 생성기
+Name_POL = Generator kości
+Name_TRK = Kemik Üreticisi
+Name_VTN = Nguồn sinh - Xương
+Name_FRN = Générateur d'ossements
+Name_ITA = Generatore di Ossa
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Bones
@@ -10,8 +19,10 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 1
 Pollinator Regen RespawnId = collect_spawn
+
+Inventory_sprite_path = item bones
+item_display_str = Spawner

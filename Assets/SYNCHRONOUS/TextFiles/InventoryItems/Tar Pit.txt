@@ -3,6 +3,15 @@ Name_POR = Poço de Piche
 Name_SPN = Fosa de alquitrán
 Name_RUS = Смоляная яма
 Name_IND = Lubang Ter
+Name_ARB = حفرة القطران
+Name_GER = Teergrube
+Name_JAP = タール沼
+Name_KOR = 타르 웅덩이
+Name_POL = Smołowe bagno
+Name_TRK = Zift Çukuru
+Name_VTN = Hố Nhựa Đường
+Name_FRN = Fosse de goudron
+Name_ITA = Pozza di catrame
 
 
 Type = Place_in_world
@@ -11,5 +20,9 @@ World_geometry = 5_by_5
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Pond
+
+model3d_override_glow_col = faint_white

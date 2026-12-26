@@ -8,7 +8,9 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Exit Sphere (generic)
-  m_Shader: {fileID: 4800000, guid: a8830a27feab50c4b939782dbc7d33a6, type: 3}
+  m_Shader: {fileID: 4800000, guid: c27b9fa6f89f5984c989d60408f46fa6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
   - _ALPHATEST_ON
@@ -18,6 +20,7 @@ Material:
   m_CustomRenderQueue: 1996
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:

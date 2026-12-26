@@ -3,11 +3,63 @@ Name_TAI = บูมเมอแรง ไทเทเนียม
 Name_SPN = Bumerán de titanio
 Name_RUS = Титановый бумеранг
 Name_IND = Bumerang Titanium
+Name_ARB = بوميرانغ تيتانيوم
+Name_GER = Titan-Bumerang
+Name_JAP = チタンブーメラン
+Name_KOR = 티타늄 부메랑
+Name_POL = Tytanowy bumerang
+Name_TRK = Titanyum Bumerang
+Name_VTN = Boomerang Titan
+Name_FRN = Boomerang en titane
+Name_ITA = Boomerang in titanio
+Description_JAP = チタンで鍛えられた軽量のブーメラン
+Description_POL = Lekki bumerang wykuty z tytanu.
+Description_GER = Ein leichter Bumerang aus Titan.
+Description_KOR = 티타늄으로 단조된 경량 부메랑
+Description_ARB = بوميرانغ خفيف الوزن مصنوع من التيتانيوم
+Description_TRK = Titanyumdan dövülmüş, hafif bir bumerang.
+Description_ITA = Un boomerang leggero forgiato in titanio.
+Description_FRN = Un boomerang léger forgé en titane.
+Description_POR = Um bumerangue leve forjado em titânio.
+Description_IND = Bumerang ringan yang ditempa dari titanium.
+Description_VTN = Một boomerang nhẹ, rèn từ titan.
+Description_SPN = Un búmeran ligero forjado en titanio.
+Description_TAI = บูมเมอแรงน้ำหนักเบาที่ทำจากไททาเนียม
+Description = A lightweight boomerang forged from titanium
+
+Crafting_ingredient_A = Titanium Bar
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 12
 Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Boomerang
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 6
+Market Cost = CALCULATE
+
+Vendor0 = Ranged Weapons
+NumSell = 1 to 2
+
+Ranged Weapon = true
+Boomerang = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 4
 
 Default Coloring = Weapon - Titanium
 
-not_obtainable = true
-
 PaintLayout0_SolidColors = 0-5, 1-1, 2-3, 3-4, 
 PaintLayout0_Trimmed = 0-0, 1-0, 2-0, 3-0, 
+
+show_model3d = true
+model3d_camDist = 1.5
+model3d_fov = 42.5
+model3d_xRot = -35
+model3d_recenterX = 11
+model3d_objRot = 1
+model3d_yRot = 10
+model3d_recenterY = -3
+
+weapon_display_localPosition = -0.014,-0.027,-0.184
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.85,0.85,0.85
+ParticleTransform0 = 0,-0.21,-0.313:-0.3826834,0,0,0.9238796:1,1,1:CONE:0.4:0.05
+ParticleTransform1 = 0,0.069,0.416:0.3826834,0,0,0.9238796:1,1,1:CONE:0.4:0.05

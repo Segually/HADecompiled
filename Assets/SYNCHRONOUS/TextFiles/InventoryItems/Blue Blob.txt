@@ -3,15 +3,32 @@ Name_POR = Bola Azul
 Name_SPN = Blob Azul
 Name_RUS = Синий капля
 Name_IND = Gumpalan Biru
+Name_ARB = هلام أزرق
+Name_GER = Blauer Schleim
+Name_JAP = 青いブロブ
+Name_KOR = 파란 슬라임
+Name_POL = Niebieski kleks
+Name_TRK = Mavi Topak
+Name_VTN = Thạch Xanh
+Name_FRN = Blob bleu
+Name_ITA = Blob blu
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Blue Blob
 World_geometry = 2_by_2
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 tool_required_to_move = Drill
 
 Pollinator Regen Level = 4
 Pollinator Regen RespawnId = mob_spawn
+model3d_camDist = 3.9
+show_model3d = true
+model3d_fov = 47.5
+model3d_xRot = -75
+model3d_yRot = 55
+model3d_recenterX = 19
+model3d_recenterY = -16
+
+model3d_override_glow_col = blue

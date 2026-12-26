@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 260
-      m_Range: 0.99996674
+      m_Range: 0.87104094
       m_Start: 0
-      m_Data: 32e632f832f819ff2efb2aff2aff00f800f800e604fb07ff19ff07ff19cd2acd2acd32d532e632d500e619e619ff00cd32e619cd408040ac40ac7fbf49b653bf53bfbeacbfacbf80b5b6acbf7fbfacbf7f4053405340405340804053bf807f807fbfbf4040807f40b53e901a901a4c3e8019711a711a6f196f19493e7f198f19b53e8f19b63e911a911a721a4d3e721a9c227c227c429c025c227c02067306bd06bd71de16ce26dd26dedcbedcbedc73cccebcdd71debcde710726072608062806730628dc73717371dedc070673710700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: ac96acaaabaa8fb2a7aea3b2a3b273aa72aa729677ae7bb28fb27bb28f79a379a379ab82ac96ac8272968f968fb27279ac968f79499349c549c592dc54d05fdb5fdbdbc6dbc6db93d0d0c5db92dcc5db924a5f4a5f4a4a5f4993495fdb93929392dcdb494993924ad047a61da51e5747931d821e811d7f1d7f1c5448911ca41dd048a41cd148a71ea61e831e5947831eb3278e278e4cb30269278e02068406d907d982ff19ec2bfe2bfefcdafddafd84ebecd8fe82ffd8ff82082b082b09072d0684072dfd84828482fffd080684820800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 52
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 1.0019531, y: 1.0019531, z: 0.001953125}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.89989
+  m_MeshMetrics[0]: 104.89978
   m_MeshMetrics[1]: 16.19195
   m_MeshOptimizationFlags: -1
   m_StreamData:

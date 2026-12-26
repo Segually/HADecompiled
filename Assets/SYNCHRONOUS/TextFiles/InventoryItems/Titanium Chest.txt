@@ -3,6 +3,15 @@ Name_POR = Baú de Titânio
 Name_SPN = Cofre de Titanio
 Name_RUS = Титановый сундук
 Name_IND = Dada Titanium
+Name_ARB = صندوق التيتانيوم
+Name_GER = Titantruhe
+Name_JAP = チタンチェスト
+Name_KOR = 티타늄 상자
+Name_POL = Tytanowa skrzynia
+Name_TRK = Titanyum Sandık
+Name_VTN = Rương Titan
+Name_FRN = Coffre en titane
+Name_ITA = Cassa di titanio
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Titanium Chest
@@ -13,5 +22,13 @@ tool_required_to_move = Drill
 CopyPaintLayout = Chest
 Default Coloring = Titanium Trim
 
-not_obtainable = true
+not_obtainable = creative_only
 
+model3d_fov = 25
+show_model3d = true
+model3d_camDist = 3.5
+model3d_xRot = -85
+model3d_camHeight = 0.2
+model3d_yRot = 30
+model3d_recenterX = 2
+model3d_recenterY = 1

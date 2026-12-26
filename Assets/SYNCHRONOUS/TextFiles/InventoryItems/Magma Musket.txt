@@ -1,0 +1,54 @@
+Name_JAP = マグママスケット
+Description_JAP = 炎で鍛えられたマスケット。撃った敵を燃やす。
+Name_GER = Magmabüchse
+Description_GER = Flammengeschmiedete Büchse, die Gegner in Brand setzt.
+Name_KOR = 마그마 머스킷
+Description_KOR = 화염으로 단조된 머스킷. 적을 불태운다.
+Name_ITA = Moschetto di Magma
+Description_ITA = Moschetto forgiato nel magma che incendia i nemici.
+Name_VTN = Súng Dung Nham
+Description_VTN = Súng dung nham rèn từ lửa, thiêu đốt kẻ thù.
+Name_TRK = Lav Tüfeği
+Description_TRK = Alevle dövülmüş, düşmanları tutuşturan tüfek.
+Name_POR = Mosquete de Magma
+Description_POR = Mosquete forjado em chamas que incendeia os inimigos.
+Name_FRN = Mousquet de magma
+Description_FRN = Mousquet forgé dans les flammes, embrase les ennemis.
+Name_ARB = بندقية الحمم
+Description_ARB = مصنوعة من الصهارة تُلهب الأعداء
+Name_SPN = Mosquete de Magma
+Description_SPN = Mosquete forjado en llamas que prende fuego a los enemigos.
+Name_IND = Musket Magma
+Description_IND = Musket yang ditempa oleh magma, membakar musuh.
+Name_TAI = มุสเก็ตลาวา
+Description_TAI = มุสเก็ตตีขึ้นจากเปลวเพลิง เผาศัตรูจนลุกเป็นไฟ
+Name_POL = Magmowy muszkiet
+Description_POL = Wykuty w płomieniach muszkiet, podpala wrogów.
+Description = Flame-forged musket that sets foes ablaze
+
+Crafting_ingredient_A = Magmite Ore
+Crafting_ingredient_A_count = 4
+Craft_required_lvl = 48
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Musket
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 30
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+
+Damage Base = 12
+Damage Perk = perk_ignite
+Damage Perk Odds = 0.25
+
+CopyPaintLayout = Ice Musket
+Default Coloring = Weapon - Magma
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Ice Musket
+
+weapon_display_copy = Ice Musket

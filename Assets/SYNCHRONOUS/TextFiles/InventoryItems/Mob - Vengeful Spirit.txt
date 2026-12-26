@@ -3,6 +3,15 @@ Name_POR = Mob - Espírito Vingativo
 Name_SPN = Espectro Vengativo
 Name_RUS = Моб - Мстительный Дух
 Name_IND = Gerombolan - Arwah Pendendam
+Name_ARB = وحش - روح منتقمة
+Name_GER = Gegner - Rachsüchtiger Geist
+Name_JAP = 怨霊
+Name_KOR = 몹 - 원한의 영혼
+Name_POL = Potwór - Mściwy Duch
+Name_TRK = Düşman - İntikamcı Ruh
+Name_VTN = Quái - Hồn Oán
+Name_FRN = Monstre - Esprit vengeur
+Name_ITA = Mostro - Spirito Vendicativo
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,5 +21,6 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob vengeful spirit

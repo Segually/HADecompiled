@@ -3,6 +3,15 @@ Name_POR = Veia Grande de Ametista
 Name_SPN = Veta Grande de Amatista
 Name_RUS = Большая жилка аметиста
 Name_IND = Urat Ametis Besar
+Name_ARB = وريد الجمشت الكبير
+Name_GER = Große Amethystader
+Name_JAP = 大型アメジスト鉱脈
+Name_KOR = 대형 자수정 광맥
+Name_POL = Duże złoże ametystu
+Name_TRK = Büyük Ametist Damarı
+Name_VTN = Mạch Thạch Anh Tím Lớn
+Name_FRN = Grande veine d'améthyste
+Name_ITA = Grande filone di ametista
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Amethyst Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = purple

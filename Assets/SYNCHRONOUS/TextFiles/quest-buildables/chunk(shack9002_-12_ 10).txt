@@ -1,0 +1,35 @@
+*auto_version=56*
+
+[3,3] = Crafting Table (rot 0)
+	paint = *string* Mystic Dusk
+
+[8,5] = DEBUG-npc (rot 1)
+	npc_file = *string* Willow
+	creature_A = *string* turtle
+	creature_B = *string* beaver
+	npc_icon = *string* Merchant
+	merchant_type = *string* Mining 2
+	voice = *string* female
+
+[8,6] = Stone Lantern (rot 0)
+	paint = *string* Basic Purple
+
+[6,4] = Circular Rug (rot 0)
+	paint = *string* Mystic Dusk
+
+[6,7] = Metal Vein (rot 3)
+
+[5,7] = Basket (rot 3)
+	basket_id = *long* 9019
+	password = *string* DEV_LOCKED
+
+[3,4] = Metal Vein (rot 0)
+
+[3,6] = Large Metal Vein (rot 3)
+
+[8,3] = Weapon Display (rot 2)
+	basket_id = *long* 9020
+	paint = *string* Basic Purple
+	wep = *string* Titanium Pick
+	password = *string* DEV_LOCKED
+

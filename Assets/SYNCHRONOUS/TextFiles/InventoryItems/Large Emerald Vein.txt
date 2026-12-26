@@ -3,6 +3,15 @@ Name_POR = Grande Veia de Esmeralda
 Name_SPN = Veta Grande de Esmeralda
 Name_RUS = Большая изумрудная жила
 Name_IND = Urat Zamrud Besar
+Name_ARB = وريد زمرد كبير
+Name_GER = Große Smaragdader
+Name_JAP = 大きなエメラルド鉱脈
+Name_KOR = 대형 에메랄드 광맥
+Name_POL = Duża żyła szmaragdów
+Name_TRK = Büyük Zümrüt Yatağı
+Name_VTN = Mạch ngọc lục bảo lớn
+Name_FRN = Grande veine d'émeraude
+Name_ITA = Grande vena di smeraldi
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Emerald Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = green

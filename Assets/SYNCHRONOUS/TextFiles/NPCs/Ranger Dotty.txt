@@ -1,12 +1,30 @@
-﻿Name_POR=Guarda Manchada
+Name_POR=Guarda Manchada
 Name_RUS=Пятнистая лесничий
 Name_IND=Penjaga Hutan Tutul
 Name_SPN=Guardabosque Manchada
 Name_TAI=ด่างดวง
+Name_ARB=الحارسة دوتي
+Name_GER=Rangerin Dotty
+Name_JAP=レンジャー・ドッティ
+Name_KOR=레인저 도티
+Name_POL=Strażniczka Dotty
+Name_TRK=Korucu Dotty
+Name_VTN=Kiểm lâm Dotty
+Name_FRN=Ranger Dotty
+Name_ITA=Guardaboschi Dotty
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Welcome to Outpost 250m!
+otherspeak_ITA=Benvenuto all'Avamposto 250m!
+otherspeak_FRN=Bienvenue à l'avant-poste 250m !
+otherspeak_VTN=Chào mừng đến Tiền đồn 250m!
+otherspeak_TRK=Outpost 250m'a hoş geldiniz!
+otherspeak_POL=Witaj na Posterunku 250m!
+otherspeak_KOR=전초기지 250m에 오신 것을 환영합니다!
+otherspeak_JAP=Outpost 250mへようこそ！
+otherspeak_GER=Willkommen am Außenposten 250m!
+otherspeak_ARB=مرحبًا بك في القاعدة 250م!
 otherspeak_POR=Bem-vindo a "Posto Avançado 250m"!
 otherspeak_RUS=Добро пожаловать в "Застава 250m"!
 otherspeak_IND=Selamat datang di "Pos Terdepan 250m"!
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Stock up here for your journey ahead!
+otherspeak_ITA=Rifornisciti qui per il viaggio che ti aspetta!
+otherspeak_FRN=Ravitaillez-vous ici avant de partir !
+otherspeak_VTN=Mua sắm tại đây để chuẩn bị cho hành trình phía trước!
+otherspeak_TRK=Önünüzdeki yolculuk için buradan malzemelerinizi tamamlayın!
+otherspeak_POL=Zaopatrz się tutaj przed dalszą podróżą!
+otherspeak_KOR=앞으로의 여정을 위해 필요한 물품은 여기서 준비하세요!
+otherspeak_JAP=ここでこれからの旅に備えて補給していってね！
+otherspeak_GER=Decke dich hier für deine bevorstehende Reise ein!
+otherspeak_ARB=زود نفسك بالمؤن هنا لرحلتك القادمة!
 otherspeak_POR=Estoque aqui para sua jornada pela frente!
 otherspeak_RUS=Запаситесь здесь для вашего будущего путешествия!
 otherspeak_IND=Persediaan di sini untuk perjalanan Anda ke depan!
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER DES ARTICLES
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYA SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを買う
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء العناصر
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES ARTICLES
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYA SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売る
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع العناصر
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

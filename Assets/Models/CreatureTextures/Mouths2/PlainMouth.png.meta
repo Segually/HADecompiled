@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: 7db045df50eafa046b20ee1f3331b255
+guid: ada8324432b6ac64fa4d1252f9a0c49b
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
-  serializedVersion: 12
+  serializedVersion: 13
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -20,16 +20,17 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
   seamlessCubemap: 0
-  textureFormat: 65
+  textureFormat: 50
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
@@ -63,6 +64,7 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  swizzle: 50462976
   cookieLightType: 0
   platformSettings:
   - serializedVersion: 3
@@ -75,6 +77,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -87,67 +90,25 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 2
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites: []
-    outline:
-    - - {x: -14.499998, y: -5.999998}
-      - {x: -23.499998, y: -0.9999981}
-      - {x: -23.499998, y: 14.000002}
-      - {x: -19.499998, y: 15.000002}
-      - {x: 19.500002, y: 15.000002}
-      - {x: 23.500002, y: 10.000002}
-      - {x: 23.500002, y: -1.9999981}
-      - {x: 21.500002, y: -5.999998}
-      - {x: 8.500002, y: -5.999998}
-      - {x: 9.500002, y: -6.999998}
-      - {x: 9.500002, y: -14.999998}
-      - {x: -5.499998, y: -14.999998}
-      - {x: -10.499998, y: -12.999998}
-      - {x: -10.499998, y: -7.999998}
-      - {x: -9.499998, y: -5.999998}
+    outline: []
     physicsShape: []
     bones: []
-    spriteID: 4ce95b63b95545d9bd02c66ed5c7ed99
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
-    vertices:
-    - {x: 29.423878, y: 7.9238787}
-    - {x: 30.423878, y: -1.0761213}
-    - {x: 30.423878, y: 6.9238787}
-    - {x: 15.423878, y: -1.0761213}
-    - {x: 11.423878, y: 7.9238787}
-    - {x: 10.423878, y: 5.9238787}
-    - {x: 10.423878, y: 0.92387867}
-    - {x: 44.423878, y: 23.923878}
-    - {x: 42.423878, y: 7.9238787}
-    - {x: 44.423878, y: 11.923879}
-    - {x: 40.423878, y: 28.923878}
-    - {x: 6.4238777, y: 7.9238787}
-    - {x: 1.4238777, y: 28.923878}
-    - {x: -2.5761223, y: 27.923878}
-    - {x: -2.5761223, y: 12.923879}
-    indices: 0e0000000d0000000b0000000c0000000b0000000d0000000a0000000b0000000c000000040000000b0000000a00000000000000040000000a00000008000000000000000a00000007000000080000000a000000090000000800000007000000060000000500000003000000040000000300000005000000000000000300000004000000010000000300000000000000020000000100000000000000
+    vertices: []
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
     nameFileIdTable: {}
-  spritePackingTag: 
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
-  assetBundleName: 
+  assetBundleName: dff0ea9411ab90eca6c9b818d841c871
   assetBundleVariant: 

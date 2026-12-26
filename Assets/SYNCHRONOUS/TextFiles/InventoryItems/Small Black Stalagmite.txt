@@ -3,6 +3,15 @@ Name_POR = Pequena Estalagmite Preta
 Name_SPN = Pequeña Estalagmita Negra
 Name_RUS = Маленький черный сталагмит
 Name_IND = Stalagmit Hitam Kecil
+Name_ARB = نتوء أرضي أسود صغير
+Name_GER = Kleiner schwarzer Stalagmit
+Name_JAP = 黒い石筍（小）
+Name_KOR = 작은 검은 석순
+Name_POL = Mały czarny stalagmit
+Name_TRK = Küçük Siyah Dikit
+Name_VTN = Măng đá nhỏ màu đen
+Name_FRN = Petite stalagmite noire
+Name_ITA = Piccola stalagmite nera
 
 Inventory_sprite_path = item bonsai tree
 Type = Place_in_world
@@ -11,5 +20,15 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+model3d_camDist = 3.7
+show_model3d = true
+model3d_fov = 25
+model3d_xRot = -95
+model3d_camHeight = 0.4
+model3d_objRot = 10
+model3d_recenterY = -1
+model3d_recenterX = 0
+
+model3d_override_glow_col = faint_white

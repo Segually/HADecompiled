@@ -8,6 +8,24 @@ Name_POR = Muro de Pedra Alto
 Name_SPN = Muro de Piedra Alto
 Name_RUS = Высокая каменная стена
 Name_IND = Dinding Batu Tinggi
+Name_ARB = جدار حجري مرتفع
+Description_ARB = يمنع الأشياء من الدخول.
+Name_FRN = Grand mur de pierre
+Description_FRN = Empêche l'entrée.
+Name_GER = Hohe Steinmauer
+Description_GER = Hält Dinge draußen.
+Name_ITA = Muro alto di pietra
+Description_ITA = Blocca l'accesso.
+Name_JAP = 高い石壁
+Description_JAP = 外からの侵入を防ぐ。
+Name_KOR = 높은 돌담
+Description_KOR = 무엇이든 들어오지 못하게 한다.
+Name_POL = Wysoki kamienny mur
+Description_POL = Blokuje dostęp.
+Name_TRK = Yüksek Taş Duvar
+Description_TRK = Dışarıdakileri uzak tutar.
+Name_VTN = Tường đá cao
+Description_VTN = Ngăn mọi thứ lọt vào.
 Description = Keeps things out.
 
 Inventory_sprite_path = item tall stone wall
@@ -22,6 +40,7 @@ Craft_required_lvl = 30
 Market Cost = CALCULATE
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 12 to 22
 
 is_wall_obj = true

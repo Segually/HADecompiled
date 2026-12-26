@@ -1,0 +1,54 @@
+
+Name_ARB = روث
+Description_ARB = انتظر... من صنع هذا؟
+Name_KOR = 똥
+Description_KOR = 잠깐... 이거 누가 만든 거지?
+Name_GER = Mist
+Description_GER = Warte... wer hat das gemacht?
+Name_JAP = フン
+Description_JAP = えっ…誰がこんなの作ったんだ？
+Name_POL = Odchody
+Description_POL = Chwila... kto to zrobił?
+Name_TRK = Gübre
+Description_TRK = Dur... bunu kim yaptı?
+Name_FRN = Fiente
+Description_FRN = Attendez... qui a fait ça ?
+Name_ITA = Sterco
+Description_ITA = Aspetta... chi ha fatto questo?
+Name_VTN = Phân
+Description_VTN = Khoan... ai đã làm cái này vậy?
+Name_IND = Kotoran
+Description_IND = Tunggu... siapa yang membuat ini?
+Name_POR = Esterco
+Description_POR = Espera... quem fez isto?
+Name_SPN = Estiércol
+Description_SPN = Espera... ¿quién hizo esto?
+Name_TAI = ขี้
+Description_TAI = เดี๋ยวนะ... ใครทำของแบบนี้?
+Description = Wait... who made this?
+
+Market Cost = 1
+
+Max_stack = 5
+
+Throwable = true
+Throwable_damage = 1
+Throwable_projectile_prefab = Dung-projectile
+Throwable_projectile_speed = 0.22
+Damage Perk = perk_toxic_plume
+Damage Perk Odds = 1.0
+
+Vendor0 = Harvested Item
+NumSell = 1 to 3
+
+World_obj_path = 3D Item Graphics/Dung
+show_model3d = true
+model3d_camDist = 1.3
+model3d_fov = 32.5
+model3d_yRot = 30
+model3d_xRot = -110
+model3d_objRot = 9
+model3d_recenterY = 2
+model3d_recenterX = 1
+
+model3d_override_glow_col = green

@@ -3,6 +3,15 @@ Name_POR = Gerador - Conchas Roxas
 Name_SPN = Generador - Conchas Moradas
 Name_RUS = Спавнер - Фиолетовые Ракушки
 Name_IND = Pemijahan - Kerang Ungu
+Name_ARB = مولد - أصداف بنفسجية
+Name_GER = Spawner - Lila Muscheln
+Name_JAP = 紫の殻スポナー
+Name_KOR = 보라색 껍데기 스포너
+Name_POL = Generator - Fioletowe Muszle
+Name_TRK = Mor Kabuk Üreticisi
+Name_VTN = Máy sinh - Vỏ tím
+Name_FRN = Générateur - Coquilles violettes
+Name_ITA = Generatore - Conchiglie viola
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Purple Shells
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item seashell purple
+item_display_str = Spawner

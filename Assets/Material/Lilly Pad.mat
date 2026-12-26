@@ -8,7 +8,9 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Lilly Pad
-  m_Shader: {fileID: 4800000, guid: a8830a27feab50c4b939782dbc7d33a6, type: 3}
+  m_Shader: {fileID: 4800000, guid: c27b9fa6f89f5984c989d60408f46fa6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -17,11 +19,12 @@ Material:
   m_CustomRenderQueue: 1990
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
       _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5722e832839b9b3419e7f1787ead9265, type: 3}
+        m_Texture: {fileID: 2800000, guid: 141c8ce8a0e61184b95d3c43d027d8ac, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: {}

@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 280
-      m_Range: 0.9670705
+      m_Range: 0.9599414
       m_Start: 0
-      m_Data: 2fe22fe32ee42de12de42ce20fdf10e00fe10de10ddf0de027fd28fe27ff26fd26ff25fe0fe10de20de10fe110f610f80ff90ff60ef80ef74e654d68506a5264536a5466a05d9e609f62a562a45da66162aa61ad63af64aa66af67ac9f64a364a5629f629d999c9d9f9fa199a29ea39b1d791b7f1f8423772682287cbc6ab870ba74c574c46ac771873a85388238853d803a823dbb77c377c574ba74952e942f9531962d9730982f47f047f148f248f048f248f158ef58f058f059f059ef59f01dc11bc820ce25bf28cc2ac5be0ac80bcb06bc06b895b69ebca4c193c4a2c7990000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: ff7cff7dfe7efd7bfd7efc7cde79df7adf7bdd7bdd79dc7af797f798f799f697f599f598df7bdd7bdd7bdf7bdf91e092df93de90de92dd914f654e69506b5265546a5567a15e9f61a063a663a55ea76162ac61ae64b165ab66b067ada165a565a663a0639e9b9e9ea0a0a29aa39fa49c1d791b80208523782683287dbd6ab971bb75c675c56bc972883b86388338863e813b833ebc78c478c675bb75962e95309731982e9831992f48f248f348f348f249f349f359f158f159f25af25af15af11ec31bca21d025c128ce2ac6bf0aca0bcd07be07ba96b79fbda5c294c6a3c89b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 56
@@ -119,7 +119,7 @@ Mesh:
       m_BitSize: 0
     m_Tangents:
       m_NumItems: 56
-      m_Range: 1.000023
+      m_Range: 1.0000241
       m_Start: -1
       m_Data: c00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffcc00ffc
       m_BitSize: 6
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: -0.15892854, y: -0.036624163, z: 0}
     m_Extent: {x: 0.6722827, y: 0.6278373, z: 0.0013863784}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.9
+  m_MeshMetrics[0]: 104.900215
   m_MeshMetrics[1]: 16.069588
   m_MeshOptimizationFlags: -1
   m_StreamData:

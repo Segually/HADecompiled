@@ -1,0 +1,63 @@
+Name_GER = Uraltes Scharfschützengewehr
+Description_GER = Ein uraltes Gewehr, durchdrungen von geheimnisvollen Energien.
+Name_KOR = 고대 저격총
+Description_KOR = 신비로운 기운이 깃든 고대의 저격총
+Name_FRN = Sniper ancestral
+Description_FRN = Un fusil ancestral imprégné d'énergies mystérieuses
+Name_ARB = قناص عتيق
+Description_ARB = بندقية أثرية مشبعة بطاقات غامضة.
+Name_JAP = 古代の狙撃銃
+Description_JAP = 謎めいた力を宿した古代の狙撃銃
+Name_VTN = Súng Bắn Tỉa Cổ Đại
+Description_VTN = Một khẩu súng trường cổ đại thấm đẫm những năng lượng bí ẩn.
+Name_POR = Sniper Ancestral
+Description_POR = Um rifle ancestral imbuído de energias misteriosas.
+Name_TRK = Kadim Nişancı Tüfeği
+Description_TRK = Gizemli enerjilerle yüklü, kadim bir tüfek.
+Name_POL = Starożytny snajper
+Description_POL = Starożytny karabin przesiąknięty tajemniczą energią.
+Name_IND = Sniper Kuno
+Description_IND = Senapan kuno yang sarat energi misterius.
+Name_SPN = Rifle francotirador ancestral
+Description_SPN = Un rifle ancestral imbuido de energías misteriosas.
+Name_ITA = Antico Fucile da Cecchino
+Description_ITA = Un antico fucile da cecchino infuso di energie misteriose.
+Name_TAI = ปืนสไนเปอร์โบราณ
+Description_TAI = ปืนสไนเปอร์โบราณที่เปี่ยมด้วยพลังลี้ลับ
+Description = An ancient rifle imbued with mysterious energies
+
+Crafting_ingredient_A = Ancient Bones
+Crafting_ingredient_A_count = 3
+Crafting_ingredient_B = Dark Shard
+Crafting_ingredient_B_count = 3
+Craft_required_lvl = 132
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Sniper
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 84
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+Damage Base = 32
+
+PaintLayout0_SolidColors = 0-2, 1-5, 2-6, 3-4, 
+Default Coloring = Weapon - Ancient
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+model3d_camDist = 2.2
+show_model3d = true
+model3d_fov = 52.5
+model3d_xRot = -30
+model3d_objRot = 4
+model3d_recenterY = 5
+model3d_recenterX = -34
+model3d_yRot = 20
+
+weapon_display_localPosition = 0.115,0,-0.401
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.77,0.77,0.77
+
+ParticleTransform0 = 0,0.168,-0.04499722:0,0,0,1:1,1,1:CONE:0.6:0.2

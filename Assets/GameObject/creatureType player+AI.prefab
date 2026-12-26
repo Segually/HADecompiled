@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1478700121342453
+--- !u!1 &1709254077376921
 GameObject:
   serializedVersion: 6
   m_ObjectHideFlags: 0
@@ -8,12 +8,12 @@ GameObject:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Component:
-  - component: {fileID: 4108946696469655}
-  - component: {fileID: 135047260394661260}
-  - component: {fileID: 54822673954554073}
-  - component: {fileID: 114221137458485971}
-  - component: {fileID: 114105318818293200}
-  - component: {fileID: 114658988132482882}
+  - component: {fileID: 4724804207875695}
+  - component: {fileID: 135618682377417806}
+  - component: {fileID: 54703437598541787}
+  - component: {fileID: 114884547391421755}
+  - component: {fileID: 114099118695303065}
+  - component: {fileID: 114243736805655561}
   m_Layer: 0
   m_Name: creatureType player+AI
   m_TagString: Untagged
@@ -21,7 +21,7 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!1 &1560395626640828
+--- !u!1 &1730242686860875
 GameObject:
   serializedVersion: 6
   m_ObjectHideFlags: 0
@@ -29,7 +29,7 @@ GameObject:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Component:
-  - component: {fileID: 4853087231644716}
+  - component: {fileID: 4061268324235159}
   m_Layer: 0
   m_Name: model goes here
   m_TagString: Untagged
@@ -37,58 +37,77 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4108946696469655
+--- !u!4 &4724804207875695
 Transform:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 247.02945, z: 12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4853087231644716}
+  - {fileID: 4061268324235159}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 180, y: -0, z: -180}
---- !u!135 &135047260394661260
+--- !u!135 &135618682377417806
 SphereCollider:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
   m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
   m_Radius: 0.3
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &54822673954554073
+--- !u!54 &54703437598541787
 Rigidbody:
-  serializedVersion: 2
+  serializedVersion: 4
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_Mass: 1
   m_Drag: 0
   m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &114221137458485971
+--- !u!114 &114884547391421755
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d70c70f793c20a3df2ba0091f3476f5, type: 3}
@@ -96,7 +115,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   myCreatureModel: {fileID: 0}
   attack_anm_playing: 0
-  MP_display: {fileID: 0}
   levelDisplay: {fileID: 0}
   teleport_particle: {fileID: 0}
   movement_smoother: {fileID: 0}
@@ -106,7 +124,7 @@ MonoBehaviour:
   quickTagEffects: []
   quickTagPerkLevel: 0
   snapped_to_chair_obj: 0
-  walk_speed: 0
+  walk_speed_: 0
   base_skin_material:
   level: 0
   default_size: 1
@@ -117,17 +135,17 @@ MonoBehaviour:
   synced_target_ids: []
   deleted: 0
   perk_attack_speed_mod: 1
-  perk_speed_mod: -1
+  perk_speed_mod_: -1
   creature_name:
   creature_type_col: {r: 0, g: 0, b: 0, a: 0}
   icon_id: 0
---- !u!114 &114105318818293200
+--- !u!114 &114099118695303065
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e65e7113a5ca4fba5fdd52acd09525be, type: 3}
@@ -156,13 +174,13 @@ MonoBehaviour:
   destroy_parent: 0
   deleted: 0
   healthbar: {fileID: 0}
---- !u!114 &114658988132482882
+--- !u!114 &114243736805655561
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478700121342453}
+  m_GameObject: {fileID: 1709254077376921}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 804e3556c197f8ead8187b9f9a08e339, type: 3}
@@ -171,18 +189,18 @@ MonoBehaviour:
   curr_perk_animation: {fileID: 0}
   my_combatant: {fileID: 0}
   delete_once_all_effects_gone: 0
---- !u!4 &4853087231644716
+--- !u!4 &4061268324235159
 Transform:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1560395626640828}
+  m_GameObject: {fileID: 1730242686860875}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4108946696469655}
-  m_RootOrder: 0
+  m_Father: {fileID: 4724804207875695}
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}

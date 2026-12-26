@@ -3,10 +3,28 @@ Name_RUS=Сучковатый
 Name_IND=Terganjal
 Name_SPN=Enredo
 Name_TAI=ซน
+Name_ARB=سناغل
+Name_GER=Snaggle
+Name_JAP=スナッグル
+Name_KOR=스내글
+Name_POL=Szpargał
+Name_TRK=Snaggle
+Name_VTN=Snaggle
+Name_FRN=Snaggle
+Name_ITA=Snaggle
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Curious items for curious travelers.
+otherspeak_ITA=Oggetti curiosi per viaggiatori curiosi.
+otherspeak_FRN=Des objets curieux pour les voyageurs curieux.
+otherspeak_VTN=Những món đồ kỳ lạ cho lữ khách tò mò.
+otherspeak_TRK=Meraklı yolcular için ilginç eşyalar.
+otherspeak_POL=Dziwne przedmioty dla ciekawych podróżników.
+otherspeak_KOR=호기심 많은 여행자들을 위한 진기한 물건들.
+otherspeak_JAP=好奇心旺盛な旅人のための珍しい品々だよ。
+otherspeak_GER=Kuriose Gegenstände für neugierige Reisende.
+otherspeak_ARB=أغراض غريبة للمسافرين الفضوليين.
 otherspeak_POR=Itens curiosos para viajantes curiosos.
 otherspeak_RUS=Загадочные предметы для любознательных путешественников.
 otherspeak_IND=Barang-barang menarik untuk para pelancong yang penasaran.
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Do you have the courage to barter with me?
+otherspeak_ITA=Hai il coraggio di barattare con me?
+otherspeak_FRN=Oseras-tu troquer avec moi ?
+otherspeak_VTN=Bạn có đủ dũng khí để mặc cả với ta không?
+otherspeak_TRK=Benimle takas etmeye cesaretin var mı?
+otherspeak_POL=Czy masz odwagę targować się ze mną?
+otherspeak_KOR=나와 흥정할 용기가 있나?
+otherspeak_JAP=私と物々交換する勇気はあるかい？
+otherspeak_GER=Hast du den Mut, mit mir zu feilschen?
+otherspeak_ARB=هل لديك الشجاعة للمساومة معي؟
 otherspeak_POR=Você tem coragem de negociar comigo?
 otherspeak_RUS=Есть ли у вас смелость торговаться со мной?
 otherspeak_IND=Apakah Anda memiliki keberanian untuk berdagang dengan saya?
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=COMPRA OGGETTI
+optionA_FRN=ACHETER DES OBJETS
+optionA_VTN=MUA ĐỒ
+optionA_TRK=Eşyaları Satın Al
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=購入
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء أغراض
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES OBJETS
+optionB_VTN=BÁN ĐỒ
+optionB_TRK=Eşyaları Sat
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=売却
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع أغراض
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

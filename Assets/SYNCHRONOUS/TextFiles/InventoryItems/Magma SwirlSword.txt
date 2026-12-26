@@ -8,6 +8,24 @@ Name_POR = EspadaRedemoinho de Magma
 Name_SPN = EspadaTurbulenta de Magma
 Name_RUS = Магмовый Вихревой Меч
 Name_IND = PedangPusaranMagma
+Name_ARB = سيف دوّامة الصهارة
+Description_ARB = نصل دوّامي مصنوع من النار، قادر على إشعال الأعداء.
+Name_FRN = Épée Tourbillonnante de Magma
+Description_FRN = Une lame tourbillonnante forgée dans les flammes, capable d'enflammer ses ennemis.
+Name_GER = Magma-Wirbelklinge
+Description_GER = Eine aus Magma geschmiedete, wirbelnde Klinge, die Gegner entzünden kann.
+Name_ITA = Spada Vortice di Magma
+Description_ITA = Una lama vorticosa forgiata dal fuoco, capace di incendiare i nemici.
+Name_JAP = 溶岩の渦剣
+Description_JAP = 炎で鍛えられた渦巻く刃。触れた敵を燃え上がらせる。
+Name_KOR = 용암 회오리검
+Description_KOR = 불로 빚어진 소용돌이 검날로, 적을 점화할 수 있다.
+Name_POL = Wirujący Miecz Magmy
+Description_POL = Wirujące ostrze wykute z płomieni, potrafi podpalać wrogów.
+Name_TRK = Lav Girdap Kılıcı
+Description_TRK = Ateşten dövülmüş, girdap gibi dönen bir kılıç; düşmanları tutuşturabilir.
+Name_VTN = Kiếm Xoáy Dung Nham
+Description_VTN = Lưỡi kiếm xoáy rèn từ lửa, có thể thiêu cháy kẻ địch.
 Description = A swirling blade forged of fire, capable of igniting foes
 
 Crafting_ingredient_A = Magmite Ore
@@ -23,7 +41,7 @@ Vendor0 = Weapons
 
 Damage Base = 23
 Damage Perk = perk_ignite
-Damage Perk Odds = 0.5
+Damage Perk Odds = 0.25
 
 CopyPaintLayout = Dark SwirlSword
 Default Coloring = Weapon - Magma

@@ -3,13 +3,62 @@ Name_TAI = ธนู ทองคำ
 Name_SPN = Arco de Oro
 Name_RUS = Золотой лук
 Name_IND = Busur Emas
+Name_ARB = قوس ذهبي
+Name_GER = Goldener Bogen
+Name_JAP = 金の弓
+Name_KOR = 황금활
+Name_POL = Złoty łuk
+Name_TRK = Altın Yay
+Name_VTN = Cung Vàng
+Name_FRN = Arc d'or
+Name_ITA = Arco d'oro
+Description_ARB = قوس مصنوع ببراعة من الذهب الخالص
+Description_KOR = 순금으로 정교하게 제작된 활.
+Description_GER = Ein fein gearbeiteter Bogen aus reinem Gold.
+Description_FRN = Un arc finement travaillé en or pur.
+Description_POL = Misternie wykonany łuk z czystego złota.
+Description_VTN = Một cây cung được chế tác tinh xảo từ vàng nguyên chất.
+Description_JAP = 純金製で精巧に作られた弓
+Description_TRK = Saf altından, ince işçilikle yapılmış bir yay.
+Description_ITA = Un arco finemente lavorato, realizzato in oro puro.
+Description_POR = Um arco finamente trabalhado, feito de ouro puro.
+Description_IND = Busur yang dibuat dengan teliti dari emas murni.
+Description_SPN = Un arco finamente elaborado hecho de oro puro.
+Description_TAI = ธนูฝีมือประณีต ทำจากทองคำบริสุทธิ์
+Description = A finely crafted bow made of pure gold
+
+Crafting_ingredient_A = Gold Bar
+Crafting_ingredient_A_count = 4
+Craft_required_lvl = 18
 Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Bow
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 12
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 6
+
+Vendor0 = Ranged Weapons
+NumSell = 1 to 2
 
 Default Coloring = Weapon - Gold
 
-not_obtainable = true
-
-
-
-PaintLayout0_SolidColors = 0-1, 1-2, 2-5, 
+PaintLayout0_SolidColors = 0-1, 1-3, 
 PaintLayout1_SolidColors = 0-6, 1-4, 
+
+show_model3d = true
+model3d_xRot = -65
+model3d_yRot = 15
+model3d_objRot = 3
+model3d_recenterY = 7
+model3d_recenterX = -3
+model3d_camDist = 1.8
+model3d_fov = 45
+
+weapon_display_localPosition = 0,-0.057,-0.05
+weapon_display_localRotation = 0,90,90
+weapon_display_localScale = 0.74,0.74,0.74
+ParticleTransform0 = 0.049,-0.636,-0.137:-0.3907311,0,0,0.9205049:1,1,1:CONE:0.6:0.05
+ParticleTransform1 = 0.049,0.744,-0.137:0.3961035,0,0,0.9182059:1,1,1:CONE:0.6:0.05

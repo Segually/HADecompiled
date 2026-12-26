@@ -3,6 +3,15 @@ Name_POR = Gerador - Fósseis
 Name_SPN = Generador - Fósiles
 Name_RUS = Спавнер - Ископаемые
 Name_IND = Pemijah - Fosil
+Name_ARB = مفرخ - أحافير
+Name_GER = Spawner - Fossilien
+Name_JAP = 化石スポナー
+Name_KOR = 화석 스포너
+Name_POL = Generator - Skamieniałości
+Name_TRK = Fosil Üreticisi
+Name_VTN = Máy sinh - Hóa thạch
+Name_FRN = Générateur - Fossiles
+Name_ITA = Generatore - Fossili
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Fossils
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item fossil
+item_display_str = Spawner

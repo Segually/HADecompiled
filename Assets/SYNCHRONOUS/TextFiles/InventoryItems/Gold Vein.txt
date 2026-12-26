@@ -3,6 +3,15 @@ Name_POR = Veio de Ouro
 Name_SPN = Veta de Oro
 Name_RUS = Золотая Жила
 Name_IND = Urat Emas
+Name_ARB = وريد ذهبي
+Name_GER = Goldader
+Name_JAP = 金脈
+Name_KOR = 금맥
+Name_POL = Żyła złota
+Name_TRK = Altın damar
+Name_VTN = Mạch vàng
+Name_FRN = Filon d'or
+Name_ITA = Filone d'oro
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Gold Vein
@@ -10,8 +19,13 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 8
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = yellow

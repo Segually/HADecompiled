@@ -3,6 +3,15 @@ Name_POR = Mob - Bandido
 Name_SPN = Enemigo - Bandido
 Name_RUS = Моб - Бандит
 Name_IND = Gerombolan - Bandit
+Name_ARB = عدو - قطاع طريق
+Name_GER = Gegner - Bandit
+Name_JAP = モブ：盗賊
+Name_KOR = 몹 - 산적
+Name_POL = Przeciwnik - Bandyta
+Name_TRK = Düşman - Haydut
+Name_VTN = Quái - Kẻ cướp
+Name_FRN = Ennemi - Bandit
+Name_ITA = Nemico - Bandito
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,5 +21,6 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob bandit

@@ -1,0 +1,51 @@
+Name_GER = Uran-Steinschloss
+Description_GER = Eine schwere, grüne Pistole, die vor radioaktiver Energie knistert.
+Name_ARB = فلينتلوك اليورانيوم
+Description_ARB = مسدس كثيف أخضر يتوهج ويصدر شرارات من طاقة مشعة
+Name_JAP = ウラン・フリントロック
+Description_JAP = 濃い緑色でどっしりとした拳銃。放射性エネルギーがパチパチとほとばしる。
+Name_KOR = 우라늄 화승총
+Description_KOR = 방사능 에너지가 지직거리며 번쩍이는 짙은 녹빛 권총
+Name_POL = Uranowy pistolet skałkowy
+Description_POL = Masywny, zielony pistolet iskrzący radioaktywną energią.
+Name_TRK = Uranyum Fitilli Tabanca
+Description_TRK = Radyoaktif enerjiyle çatırdayan, koyu yeşil bir tabanca.
+Name_FRN = Pistolet à silex d'uranium
+Description_FRN = Un pistolet vert massif qui crépite d'énergie radioactive.
+Name_ITA = Pistola a pietra focaia d'uranio
+Description_ITA = Una massiccia pistola verde che crepita di energia radioattiva
+Name_VTN = Súng Flintlock Uran
+Description_VTN = Một khẩu lục màu xanh lục đậm, phát ra tiếng lách tách của năng lượng phóng xạ.
+Name_POR = Pistola de Pederneira de Urânio
+Description_POR = Uma pistola verde e maciça que crepita com energia radioativa.
+Name_SPN = Pistola de pedernal de uranio
+Description_SPN = Una pistola maciza de color verde que crepita con energía radiactiva.
+Name_IND = Pistol Kunci Api Uranium
+Description_IND = Pistol hijau pekat yang berdesis dengan energi radioaktif
+Name_TAI = ฟลินต์ล็อกยูเรเนียม
+Description_TAI = ปืนพกสีเขียวเข้ม ตัวหนาที่แผ่ประกายไฟและเสียงแตกจากพลังงานกัมมันตรังสี
+Description = A dense green pistol that crackles with radioactive energy
+
+Crafting_ingredient_A = Uranium Bar
+Crafting_ingredient_A_count = 4
+Craft_required_lvl = 36
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Flintlock
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 24
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+Damage Base = 9
+
+CopyPaintLayout = Magma Flintlock
+Default Coloring = Weapon - Uranium
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Magma Flintlock
+
+weapon_display_copy = Magma Flintlock

@@ -3,6 +3,15 @@ Name_POR = Mob - Bandido de Elite
 Name_SPN = Enemigo - Bandido Élite
 Name_RUS = Моб - элитный бандит
 Name_IND = Gerombolan - Bandit Elite
+Name_ARB = عدو - قاطع طريق نخبوي
+Name_GER = Gegner - Elite-Bandit
+Name_JAP = 精鋭盗賊
+Name_KOR = 정예 도적
+Name_POL = Mob - Elitarny Bandyta
+Name_TRK = Düşman - Elit Haydut
+Name_VTN = Quái - Cướp tinh nhuệ
+Name_FRN = Mob - Bandit d'élite
+Name_ITA = Nemico - Bandito d'élite
 
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
@@ -12,5 +21,6 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item mob elite bandit

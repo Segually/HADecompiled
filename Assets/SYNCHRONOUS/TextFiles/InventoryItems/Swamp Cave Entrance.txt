@@ -3,6 +3,15 @@ Name_POR = Entrada da Caverna do Pântano
 Name_SPN = Entrada a la Cueva del Pantano
 Name_RUS = Вход в пещеру на болоте
 Name_IND = Pintu Masuk Gua Rawa
+Name_ARB = مدخل كهف المستنقع
+Name_GER = Eingang zur Sumpfhöhle
+Name_JAP = 沼の洞窟入口
+Name_KOR = 늪 동굴 입구
+Name_POL = Wejście do Bagiennej Jaskini
+Name_TRK = Bataklık Mağarası Girişi
+Name_VTN = Lối vào hang đầm lầy
+Name_FRN = Entrée de la grotte du marais
+Name_ITA = Ingresso Grotta della Palude
 
 Type = Place_in_world
 World_obj_path = Buildables/Swamp Cave Entrance
@@ -10,5 +19,8 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Grass Cave Entrance
+model3d_override_glow_col = faint_white

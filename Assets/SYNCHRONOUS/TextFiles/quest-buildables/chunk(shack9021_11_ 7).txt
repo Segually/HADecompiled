@@ -1,0 +1,19 @@
+*auto_version=31*
+
+[0,2] = DEBUG-npc (rot 3)
+	npc_file = *string* Garrick
+	creature_A = *string* sloth
+	creature_B = *string* stingray
+	wep = *string* Magma Musket
+	npc_icon = *string* Merchant
+	voice = *string* male
+	merchant_type = *string* Ranged Weapons
+
+[0,2] = Hunter Rug White (rot 1)
+
+[4,6] = Ballistics Bench (rot 1)
+
+[2,6] = Weapon Display (rot 1)
+	wep = *string* Dark MachineGun
+	password = *string* DEV_LOCKED
+

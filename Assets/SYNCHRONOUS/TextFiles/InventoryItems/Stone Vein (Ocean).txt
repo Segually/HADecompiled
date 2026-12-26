@@ -3,6 +3,15 @@ Name_POR = Veia de Pedra (Oceano)
 Name_SPN = Veta de Piedra (Océano)
 Name_RUS = Каменная жила (Океан)
 Name_IND = Urat Batu (Samudra)
+Name_ARB = وريد حجري (المحيط)
+Name_GER = Steinader (Ozean)
+Name_JAP = 石脈（海）
+Name_KOR = 돌맥(바다)
+Name_POL = Złoże kamienia (oceaniczne)
+Name_TRK = Taş Damarı (Okyanus)
+Name_VTN = Mạch Đá (Đại Dương)
+Name_FRN = Veine de pierre (Océan)
+Name_ITA = Vena di Pietra (Oceano)
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Stone Vein (Ocean)
@@ -10,11 +19,19 @@ World_geometry = 2_by_2
 
 tool_required_to_move = Drill
 
+model3d_camDist = 4.9
 show_model3d = true
-Copy3dModelPosition = Stone Vein
+model3d_fov = 17.5
+model3d_yRot = 10
+model3d_xRot = 15
+model3d_recenterX = -27
+model3d_objRot = 12
+model3d_camHeight = 0.2
+model3d_recenterY = -8
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_override_glow_col = faint_white

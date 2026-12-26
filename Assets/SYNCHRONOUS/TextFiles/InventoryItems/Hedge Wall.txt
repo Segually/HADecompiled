@@ -1,0 +1,63 @@
+Name_JAP = 生垣
+Description_JAP = 葉でできた壁。外からの侵入を防ぐ。
+Name_KOR = 생울타리
+Description_KOR = 잎사귀로 만든 벽으로 외부의 접근을 막는다.
+Name_GER = Heckenwand
+Description_GER = Eine Wand aus Blättern, die Dinge draußen hält.
+Name_VTN = Tường cây
+Description_VTN = Một bức tường làm bằng lá, ngăn chặn mọi thứ xâm nhập.
+Name_FRN = Mur de feuillage
+Description_FRN = Un mur de feuilles qui empêche les intrus de passer.
+Name_POL = Żywopłot
+Description_POL = Ściana z liści, która powstrzymuje intruzów.
+Name_TRK = Çalı Duvarı
+Description_TRK = Dışarıdakilerin içeri girmesini engelleyen, yapraklardan örülmüş bir duvar.
+Name_ARB = سياج نباتي
+Description_ARB = سياج من الأوراق يمنع مرور أي شيء.
+Name_IND = Pagar Semak
+Description_IND = Dinding daun yang mencegah masuknya apa pun.
+Name_SPN = Muro de setos
+Description_SPN = Un muro de hojas que impide la entrada.
+Name_TAI = รั้วพุ่มไม้
+Description_TAI = กำแพงจากใบไม้ที่กั้นไม่ให้สิ่งต่าง ๆ เข้ามา
+Name_ITA = Muro di siepe
+Description_ITA = Un muro di foglie che impedisce l'accesso.
+Name_POR = Cerca-viva
+Description_POR = Uma cerca-viva que mantém as coisas do lado de fora.
+Description = A wall of leaves that keeps things out.
+
+Crafting_ingredient_A = Stick
+Crafting_ingredient_A_count = 3
+Crafting_ingredient_B = Stone Ore
+Crafting_ingredient_B_count = 2
+Craft_required_lvl = 24
+Crafting_makes = 10
+Type = Place_in_world
+Market Cost = CALCULATE
+
+Vendor0 = Furniture
+Vendor1 = Custom Structures
+NumSell = 10 to 20
+
+World_geometry = 1_by_1
+Max_stack = 10
+
+is_wall_obj = true
+
+paintable_by_player = true
+Default Coloring = Debug - Stone Lite
+model3d_camDist = 3.8
+show_model3d = true
+model3d_fov = 42.5
+model3d_xRot = -90
+model3d_objRot = 2
+model3d_yRot = 15
+model3d_recenterX = -53
+model3d_recenterY = 32
+PaintLayout0_Candycane = 0-1, 1-2, 
+PaintLayout0_TriColor = 0-1, 1-2, 
+PaintLayout0_Trimmed = 0-2, 1-3, 
+PaintLayout0_SolidColors = 0-1, 1-2, 
+PaintLayout0_Nomad = 0-1, 1-2, 
+PaintLayout0_Goldy = 0-1, 1-3, 
+PaintLayout0_Pastels = 0-1, 1-2, 

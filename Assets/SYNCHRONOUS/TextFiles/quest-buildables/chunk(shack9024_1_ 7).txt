@@ -1,0 +1,13 @@
+*auto_version=10*
+
+[5,8] = Bed (rot 1)
+
+[5,6] = Torch (rot 1)
+
+[8,5] = DEBUG-npc (rot 2)
+	npc_file = *string* Sulky
+	creature_A = *string* camel
+	creature_B = *string* salmon
+	npc_icon = *string* Info_giver
+	voice = *string* pig
+

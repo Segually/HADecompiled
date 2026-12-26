@@ -1,14 +1,49 @@
-Name_TAI = หอก แห่ง ความโกลาหล
+Description_POR = ???
+Description_TAI = ???
+Description_SPN = ???
+Description_RUS = ???
+Description_IND = ???
+Name_ARB = رمح الفوضى
+Description_ARB = ؟؟؟
+Name_FRN = Lance du Chaos
+Description_FRN = ???
+Name_GER = Chaoslanze
+Description_GER = ???
+Name_IND = Tombak Kekacauan
+Name_ITA = Lancia del Caos
+Description_ITA = ???
+Name_JAP = 混沌の槍
+Description_JAP = ？？？
+Name_KOR = 혼돈의 창
+Description_KOR = ???
+Name_POL = Włócznia Chaosu
+Description_POL = ???
 Name_POR = Lança do Caos
 Name_SPN = Lanza del Caos
-Name_RUS = Копье Хаоса
-Name_IND = Tombak Kekacauan
+Name_TAI = หอกแห่งความโกลาหล
+Name_TRK = Kaos Mızrağı
+Description_TRK = Kaosun özüyle dövülmüş lanetli mızrak; her isabetinde düzeni bozar ve etrafı çarpıcı bir enerjiyle sarsar.
+Name_VTN = Giáo Hỗn Loạn
+Description_VTN = ???
+Description = ???
+
+Crafting_ingredient_A = Red Torch
+Crafting_ingredient_A_count = 5
+Crafting_ingredient_B = Magmite Ore
+Crafting_ingredient_B_count = 10
 Type = Holdable
-
 World_obj_path = Equipment/holdables/new-weapon-models/Lance
-
-CopyPaintLayout = Spirit Lance
-Default Coloring = Weapon - Chaos
+Craft_required_lvl = 270
+Market Cost = CALCULATE
 
 not_obtainable = true
 
+Damage Base = 135
+
+Default Coloring = Weapon - Chaos
+CopyPaintLayout = Spirit Lance
+
+show_model3d = true
+Copy3dModelPosition = Spirit Lance
+
+weapon_display_copy = Spirit Lance

@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 80
-      m_Range: 0.9999666
+      m_Range: 0.97655666
       m_Start: 0
-      m_Data: 2cf332f332fd2fff25ff29f326f625f9604f5f4046404046405f5d57585d505f8f359e25860c790c6125853a7a3a70353c223c0812080712083c382f2f38223c00000000000000000000000000000000
+      m_Data: f9c5ffc5ffd0fcd2f2d2f6c6f3c9f2cc6251624148414148416160595a5f52619336a226890d7c0d6326893c7d3c73363d223d0812080813083d3a30303a223d00000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 16
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: -0.7521125, y: -0.75163054, z: 0}
     m_Extent: {x: 0.24886405, y: 0.24934602, z: 0.0009765625}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.89986
+  m_MeshMetrics[0]: 104.900566
   m_MeshMetrics[1]: 16.006596
   m_MeshOptimizationFlags: -1
   m_StreamData:

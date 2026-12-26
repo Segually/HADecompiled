@@ -8,7 +8,9 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ripple
-  m_Shader: {fileID: 4800000, guid: 67fa790eea7de984c9472983033e8e23, type: 3}
+  m_Shader: {fileID: 4800000, guid: b71a7290a336b58449071ec34f0f873f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -17,11 +19,12 @@ Material:
   m_CustomRenderQueue: 1987
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
       _MainTex:
-        m_Texture: {fileID: 2800000, guid: 79f805b2fafa0b74d9f905ca6640e3d0, type: 3}
+        m_Texture: {fileID: 2800000, guid: a977ebbce1de4954584bdb1ac526cfd7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: {}

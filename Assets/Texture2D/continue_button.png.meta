@@ -1,12 +1,11 @@
 fileFormatVersion: 2
-guid: 771f6872d98a5f647b98ff9db0c1d78f
+guid: 75ddbff8273a56f428e74542ffebf4e3
+timeCreated: 1798281286
+licenseType: Free
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 21300000
-    second: continue_button_0
+  serializedVersion: 13
+  internalIDToNameTable: []
   externalObjects: {}
-  serializedVersion: 12
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -23,16 +22,17 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
   seamlessCubemap: 0
-  textureFormat: 47
+  textureFormat: 50
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
@@ -66,6 +66,7 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  swizzle: 50462976
   cookieLightType: 0
   platformSettings:
   - serializedVersion: 3
@@ -78,94 +79,48 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Standalone
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 2
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 2
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites:
-    - serializedVersion: 2
-      name: continue_button_0
-      rect:
-        serializedVersion: 2
-        x: 5
-        y: 165
-        width: 246
-        height: 85
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline:
-      - - {x: 122, y: -42.5}
-        - {x: -123, y: -42.5}
-        - {x: -123, y: 38.5}
-        - {x: -117.99999, y: 42.5}
-        - {x: 117.99999, y: 42.5}
-        - {x: 123, y: 37.5}
-        - {x: 123, y: -38.5}
-      physicsShape:
-      - - {x: 113, y: 42.5}
-        - {x: -112, y: 42.5}
-        - {x: -123, y: 33.499996}
-        - {x: -123, y: -30.5}
-        - {x: -114, y: -42.5}
-        - {x: 110, y: -42.5}
-        - {x: 117.99999, y: -34.5}
-        - {x: 123, y: -24.499998}
-        - {x: 123, y: 27.5}
-      tessellationDetail: 0
-      bones: []
-      spriteID: d159c99a462a47c08e7c1d57fddd87f7
-      internalID: 21300000
-      vertices:
-      - {x: 246, y: 80}
-      - {x: 245, y: 0}
-      - {x: 246, y: 4}
-      - {x: 241, y: 85}
-      - {x: 5.0000076, y: 85}
-      - {x: 0, y: 81}
-      - {x: 0, y: 0}
-      indices: 060000000500000001000000040000000100000005000000030000000100000004000000000000000100000003000000020000000100000000000000
-      edges: []
-      weights: []
+    sprites: []
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID:
     internalID: 0
     vertices: []
-    indices: 
+    indices:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable:
-      continue_button_0: 21300000
-  spritePackingTag: 
+    nameFileIdTable: {}
+  mipmapLimitGroupName:
+  output:
+    textureImportInstructions:
+      compressedFormat: 0
+      uncompressedFormat: 0
+      desiredFormat: 0
+      usageMode: 0
+      colorSpace: 0
+      androidETC2FallbackFormat: 0
+      width: 0
+      height: 0
+      depth: 0
+      cubeIntermediateSize: 0
+      cubeMode: 0
+      cubeLayout: 0
+      compressionQuality: 0
+      androidETC2FallbackDownscale: 0
+      vtOnly: 0
+    sourceTextureInformation:
+      width: 0
+      height: 0
+      doesTextureContainAlpha: 0
+      sourceWasHDR: 0
+    importInspectorWarnings:
   pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 
+  userData:
+  assetBundleName:
+  assetBundleVariant:

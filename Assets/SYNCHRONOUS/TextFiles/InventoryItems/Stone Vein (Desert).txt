@@ -3,6 +3,15 @@ Name_POR = Veia de Pedra (Deserto)
 Name_SPN = Veta de Piedra (Desierto)
 Name_RUS = Каменная Жила (Пустыня)
 Name_IND = Urat Batu (Gurun)
+Name_ARB = عرق حجري (الصحراء)
+Name_GER = Steinader (Wüste)
+Name_JAP = 岩脈（砂漠）
+Name_KOR = 석맥(사막)
+Name_POL = Żyła kamienna (pustynna)
+Name_TRK = Taş Damarı (Çöl)
+Name_VTN = Mạch đá (Sa mạc)
+Name_FRN = Filon rocheux (désert)
+Name_ITA = Filone di Pietra (Deserto)
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Stone Vein (Desert)
@@ -13,8 +22,9 @@ tool_required_to_move = Drill
 show_model3d = true
 Copy3dModelPosition = Stone Vein
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_override_glow_col = faint_white

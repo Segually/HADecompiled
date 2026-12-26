@@ -3,15 +3,29 @@ Name_POR = Veia de Âmbar
 Name_SPN = Veta de Ámbar
 Name_RUS = Янтарная жила
 Name_IND = Urat Amber
+Name_ARB = عرق العنبر
+Name_GER = Bernsteinader
+Name_JAP = 琥珀脈
+Name_KOR = 호박 광맥
+Name_POL = Bursztynowa żyła
+Name_TRK = Kehribar Damarı
+Name_VTN = Mạch Hổ Phách
+Name_FRN = Veine d'ambre
+Name_ITA = Vena d'ambra
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Amber Vein
 World_geometry = 1_by_1
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 tool_required_to_move = Drill
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = lt_orange

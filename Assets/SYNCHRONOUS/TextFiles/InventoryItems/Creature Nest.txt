@@ -3,11 +3,30 @@ Name_POR = Ninho de Criatura
 Name_SPN = Nido de criaturas
 Name_RUS = Гнездо существа
 Name_IND = Sarang Makhluk
+Name_ARB = عش المخلوقات
+Name_GER = Kreaturennest
+Name_JAP = 生物の巣
+Name_KOR = 생물의 둥지
+Name_POL = Gniazdo stworzeń
+Name_TRK = Yaratık Yuvası
+Name_VTN = Tổ Sinh Vật
+Name_FRN = Nid de créatures
+Name_ITA = Nido di creature
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Creature Nest
 World_geometry = 1_by_1
 
-not_obtainable = true
+not_obtainable = creative_only
 
 tool_required_to_move = Drill
+model3d_camDist = 2.9
+show_model3d = true
+model3d_fov = 50
+model3d_yRot = 45
+model3d_xRot = -135
+model3d_objRot = 1
+model3d_recenterX = 5
+model3d_recenterY = -5
+
+model3d_override_glow_col = faint_white

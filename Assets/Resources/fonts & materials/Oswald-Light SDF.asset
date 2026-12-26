@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c1514a6bd24e1e882cebbe1904ce04, type: 3}
+  m_Name: Oswald-Light SDF
+  m_EditorClassIdentifier:
+  hashCode: -1605941216
+  material: {fileID: 2100000, guid: 587668f4088c3154fb241c953dfc1e3d, type: 2}
+  materialHashCode: -544692736
+  m_Version: 1.1.0
+  m_SourceFontFileGUID: bc55d8571f926904abad5fe093a80c0e
+  m_SourceFontFile: {fileID: 12800000, guid: 9abb1c0dd8a03b6479ae7d4883e5b829, type: 3}
+  m_AtlasPopulationMode: 1
+  m_FaceInfo:
+    m_FaceIndex: 0
+    m_FamilyName: Oswald
+    m_StyleName: Light
+    m_PointSize: 90
+    m_Scale: 1
+    m_UnitsPerEM: 1000
+    m_LineHeight: 133.38
+    m_AscentLine: 107.37
+    m_CapLine: 73
+    m_MeanLine: 52
+    m_Baseline: 0
+    m_DescentLine: -26.01
+    m_SuperscriptOffset: 107.37
+    m_SuperscriptSize: 0.5
+    m_SubscriptOffset: -26.01
+    m_SubscriptSize: 0.5
+    m_UnderlineOffset: -9
+    m_UnderlineThickness: 4.5
+    m_StrikethroughOffset: 20.8
+    m_StrikethroughThickness: 4.5
+    m_TabWidth: 18
+  m_GlyphTable:
+  - m_Index: 598
+    m_Metrics:
+      m_Width: 38.96875
+      m_Height: 9.90625
+      m_HorizontalBearingX: 4.859375
+      m_HorizontalBearingY: 9.90625
+      m_HorizontalAdvance: 47.796875
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 10
+      m_Width: 40
+      m_Height: 10
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 609
+    m_Metrics:
+      m_Width: 29.875
+      m_Height: 5.21875
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: -4.40625
+      m_HorizontalAdvance: 29.875
+    m_GlyphRect:
+      m_X: 69
+      m_Y: 10
+      m_Width: 30
+      m_Height: 6
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  m_CharacterTable:
+  - m_ElementType: 1
+    m_Unicode: 8230
+    m_GlyphIndex: 598
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 95
+    m_GlyphIndex: 609
+    m_Scale: 1
+  m_AtlasTextures:
+  - {fileID: 2800000, guid: 7cb7e19f54617104f90e9cc620700aa4, type: 3}
+  m_AtlasTextureIndex: 0
+  m_IsMultiAtlasTexturesEnabled: 1
+  m_ClearDynamicDataOnBuild: 1
+  m_UsedGlyphRects:
+  - m_X: 0
+    m_Y: 0
+    m_Width: 59
+    m_Height: 29
+  - m_X: 59
+    m_Y: 0
+    m_Width: 49
+    m_Height: 25
+  m_FreeGlyphRects:
+  - m_X: 0
+    m_Y: 29
+    m_Width: 1023
+    m_Height: 994
+  - m_X: 59
+    m_Y: 25
+    m_Width: 964
+    m_Height: 998
+  - m_X: 108
+    m_Y: 0
+    m_Width: 915
+    m_Height: 1023
+  m_fontInfo:
+    Name:
+    PointSize: 0
+    Scale: 0
+    CharacterCount: 0
+    LineHeight: 0
+    Baseline: 0
+    Ascender: 0
+    CapHeight: 0
+    Descender: 0
+    CenterLine: 0
+    SuperscriptOffset: 0
+    SubscriptOffset: 0
+    SubSize: 0
+    Underline: 0
+    UnderlineThickness: 0
+    strikethrough: 0
+    strikethroughThickness: 0
+    TabWidth: 0
+    Padding: 0
+    AtlasWidth: 0
+    AtlasHeight: 0
+  atlas: {fileID: 0}
+  m_AtlasWidth: 1024
+  m_AtlasHeight: 1024
+  m_AtlasPadding: 9
+  m_AtlasRenderMode: 4165
+  m_glyphInfoList: []
+  m_KerningTable:
+    kerningPairs: []
+  m_FontFeatureTable:
+    m_GlyphPairAdjustmentRecords: []
+  fallbackFontAssets: []
+  m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: 8baae5f474282d7448664301a2570a09, type: 2}
+  - {fileID: 11400000, guid: 638b08f844c356d49be248d7547419c2, type: 2}
+  - {fileID: 11400000, guid: 99d177772216e6146a80bd8263b66d7a, type: 2}
+  - {fileID: 11400000, guid: ab71b110ea8c54e46ba34d5ca76462c3, type: 2}
+  m_CreationSettings:
+    sourceFontFileName:
+    sourceFontFileGUID: bc55d8571f926904abad5fe093a80c0e
+    pointSizeSamplingMode: 1
+    pointSize: 90
+    padding: 9
+    packingMode: 4
+    atlasWidth: 1024
+    atlasHeight: 1024
+    characterSetSelectionMode: 0
+    characterSequence: 32 - 126, 160, 8203, 8230, 9633
+    referencedFontAssetGUID: 70f8f84cc38ed6d40b942168d7eb777a
+    referencedTextAssetGUID:
+    fontStyle: 0
+    fontStyleModifier: 0
+    renderMode: 4165
+    includeFontFeatures: 1
+  m_FontWeightTable:
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  - regularTypeface: {fileID: 0}
+    italicTypeface: {fileID: 0}
+  fontWeights: []
+  normalStyle: 0
+  normalSpacingOffset: 0
+  boldStyle: 0.75
+  boldSpacing: 7
+  italicStyle: 35
+  tabSize: 10

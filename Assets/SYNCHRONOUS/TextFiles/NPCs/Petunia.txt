@@ -3,10 +3,28 @@ Name_RUS=Петуния
 Name_IND=Petunia
 Name_SPN=Petunia
 Name_TAI=พิทูเนีย
+Name_ARB=بتونيا
+Name_GER=Petunie
+Name_JAP=ペチュニア
+Name_KOR=페튜니아
+Name_POL=Petunia
+Name_TRK=Petunya
+Name_VTN=Petunia
+Name_FRN=Pétunia
+Name_ITA=Petunia
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Oh dear!
+otherspeak_ITA=Oh cielo!
+otherspeak_FRN=Oh là là !
+otherspeak_VTN=Ôi trời!
+otherspeak_TRK=Ah canım!
+otherspeak_POL=Ojej!
+otherspeak_KOR=어머나!
+otherspeak_JAP=あらまあ！
+otherspeak_GER=Ach du meine Güte!
+otherspeak_ARB=يا إلهي!
 otherspeak_POR=Oh céus!
 otherspeak_RUS=О, Боже!
 otherspeak_IND=Aduh Buyung!
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Looks like you need some new clothes, honey
+otherspeak_ITA=Sembra che tu abbia bisogno di qualche vestito nuovo, tesoro.
+otherspeak_FRN=On dirait que tu as besoin de nouveaux vêtements, chéri(e).
+otherspeak_VTN=Có vẻ bạn cần vài bộ quần áo mới, cưng
+otherspeak_TRK=Görünüşe göre yeni kıyafetlere ihtiyacın var, canım.
+otherspeak_POL=Wygląda na to, że potrzebujesz nowych ubrań, kochanie.
+otherspeak_KOR=새 옷이 필요해 보이네, 얘야
+otherspeak_JAP=どうやら新しい服が必要みたいね、ハニー。
+otherspeak_GER=Sieht so aus, als bräuchtest du ein paar neue Klamotten, Liebling.
+otherspeak_ARB=يبدو أنك بحاجة إلى بعض الملابس الجديدة، عزيزي.
 otherspeak_POR=Parece que você precisa de roupas novas, querida
 otherspeak_RUS=Похоже, тебе нужна новая одежда, дорогая
 otherspeak_IND=Sepertinya Anda butuh baju baru, sayang
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA ARTICOLI
+optionA_FRN=ACHETER
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYALARI SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを購入
+optionA_GER=ARTIKEL KAUFEN
+optionA_ARB=شراء عناصر
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI ARTICOLI
+optionB_FRN=VENDRE
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYALARI SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売却
+optionB_GER=ARTIKEL VERKAUFEN
+optionB_ARB=بيع عناصر
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

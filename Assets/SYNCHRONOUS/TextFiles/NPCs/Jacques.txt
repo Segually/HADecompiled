@@ -3,10 +3,28 @@ Name_RUS=Жак
 Name_IND=Jacques
 Name_SPN=Jacques
 Name_TAI=จักร์
+Name_ARB=جاك
+Name_GER=Jacques
+Name_JAP=ジャック
+Name_KOR=자크
+Name_POL=Jacques
+Name_TRK=Jacques
+Name_VTN=Jacques
+Name_FRN=Jacques
+Name_ITA=Giacomo
 
 ----- DIALOGUE -----
 [0]
 otherspeak=Mon dieu!
+otherspeak_ITA=Mio Dio!
+otherspeak_FRN=Mon Dieu !
+otherspeak_VTN=Chúa ơi!
+otherspeak_TRK=Aman Tanrım!
+otherspeak_POL=O mój Boże!
+otherspeak_KOR=맙소사!
+otherspeak_JAP=なんてことだ！
+otherspeak_GER=Mein Gott!
+otherspeak_ARB=يا إلهي!
 otherspeak_POR=Mon dieu!
 otherspeak_RUS=Mon dieu!
 otherspeak_IND=Mon dieu!
@@ -16,6 +34,15 @@ goto=001
 
 [1]
 otherspeak=Almost mistook myself for a baking ingredient today!
+otherspeak_ITA=Oggi per poco mi sono scambiato per un ingrediente da forno!
+otherspeak_FRN=J'ai failli me prendre pour un ingrédient de pâtisserie aujourd'hui !
+otherspeak_VTN=Suýt nữa hôm nay tôi tưởng mình là một nguyên liệu làm bánh!
+otherspeak_TRK=Bugün neredeyse kendimi bir hamur işi malzemesi sanacaktım!
+otherspeak_POL=Dziś prawie wziąłem siebie za składnik do pieczenia!
+otherspeak_KOR=오늘 내가 제빵 재료인 줄 거의 착각할 뻔했어!
+otherspeak_JAP=今日は自分をお菓子作りの材料と間違えるところだった！
+otherspeak_GER=Heute hätte ich mich beinahe für eine Backzutat gehalten!
+otherspeak_ARB=كدت أن أظنّ نفسي مكوّنًا من مكونات الخَبز اليوم!
 otherspeak_POR=Quase me confundi com um ingrediente de cozinha hoje!
 otherspeak_RUS=Почти принял себя за ингредиент для выпечки сегодня!
 otherspeak_IND=Hampir saja aku keliru mengira diriku sebagai bahan penggilingan hari ini!
@@ -25,12 +52,30 @@ goto=002
 
 [2]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER DES ARTICLES
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=Eşyaları Satın Al
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを購入する
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء عناصر
 optionA_POR=COMPRAR ITENS
 optionA_RUS=КУПИТЬ ВЕЩИ
 optionA_IND=BELI BARANG
 optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า 
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES ARTICLES
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=Eşyaları Sat
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売却する
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع عناصر
 optionB_POR=VENDER ITENS
 optionB_RUS=ПРОДАТЬ ВЕЩИ
 optionB_IND=JUAL BARANG

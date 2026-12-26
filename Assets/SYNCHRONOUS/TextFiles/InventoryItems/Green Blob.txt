@@ -3,6 +3,15 @@ Name_POR = Bolha Verde
 Name_SPN = Bola Verde
 Name_RUS = Зелёный сгусток
 Name_IND = Gumpalan Hijau
+Name_ARB = هلام أخضر
+Name_GER = Grünschleim
+Name_JAP = グリーンスライム
+Name_KOR = 초록 덩어리
+Name_POL = Zielony kleks
+Name_TRK = Yeşil Slime
+Name_VTN = Nhầy Xanh
+Name_FRN = Blob vert
+Name_ITA = Blob verde
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Green Blob
@@ -10,8 +19,18 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 1
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_camDist = 1.5
+show_model3d = true
+model3d_fov = 37.5
+model3d_camHeight = 0.6
+model3d_recenterY = -3
+model3d_recenterX = 0
+model3d_yRot = -10
+model3d_xRot = 25
+
+model3d_override_glow_col = green

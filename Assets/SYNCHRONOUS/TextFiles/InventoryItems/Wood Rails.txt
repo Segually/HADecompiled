@@ -8,6 +8,24 @@ Name_POR = Trilhos de Madeira
 Name_SPN = Rieles de Madera
 Name_RUS = Деревянные рельсы
 Name_IND = Rel Kayu
+Name_ARB = سياج خشبي
+Description_ARB = سياج خشبي يُبقي الأشياء في الداخل.
+Name_FRN = Clôture en bois
+Description_FRN = Une clôture en bois qui empêche les choses de s'échapper.
+Name_GER = Holzzaun
+Description_GER = Ein Holzzaun, der Dinge im Inneren hält.
+Name_ITA = Staccionata in legno
+Description_ITA = Una staccionata in legno che mantiene le cose all'interno.
+Name_JAP = 木の柵
+Description_JAP = 中のものを囲う木製の柵。
+Name_KOR = 나무 울타리
+Description_KOR = 무언가를 안에 가두는 나무 울타리.
+Name_POL = Drewniany płot
+Description_POL = Drewniany płot, który trzyma rzeczy w środku.
+Name_TRK = Ahşap Korkuluk
+Description_TRK = İçeride tutan ahşap çit.
+Name_VTN = Hàng rào gỗ
+Description_VTN = Một hàng rào gỗ giữ mọi thứ ở bên trong.
 Description = A wood fence that keeps things in.
 
 Inventory_sprite_path = item wood rails
@@ -18,10 +36,11 @@ Type = Place_in_world
 
 World_geometry = 1_by_1
 Max_stack = 10
-Craft_required_lvl = 24
+Craft_required_lvl = 18
 Market Cost = CALCULATE
 
 Vendor0 = Furniture
+Vendor1 = Custom Structures
 NumSell = 10 to 20
 
 is_wall_obj = true

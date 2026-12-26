@@ -1,12 +1,30 @@
-﻿Name_POR=Gatinho de Polvo
+Name_POR=Gatinho de Polvo
 Name_RUS=Осьминог-Китти
 Name_IND=Kucing Gurita
 Name_SPN=Gatito pulpo
 Name_TAI=ปลาหมึกยักษ์คิตตี้
+Name_ARB=أوكتو كيتي
+Name_GER=Oktopus-Kätzchen
+Name_JAP=オクト・キティ
+Name_KOR=문어 키티
+Name_POL=Ośmiokotek
+Name_TRK=Ahtapot Kedi
+Name_VTN=Mèo Bạch Tuộc
+Name_FRN=Octo Minou
+Name_ITA=Gattina Otto
 
 ----- DIALOGUE -----
 [000]
 otherspeak=Meeeooow
+otherspeak_ITA=Miaaaaooo
+otherspeak_FRN=Miaaaou
+otherspeak_VTN=Mêeeeooow
+otherspeak_TRK=Miyav
+otherspeak_POL=Miaaaau
+otherspeak_KOR=야아아옹
+otherspeak_JAP=にゃあああ
+otherspeak_GER=Miiiiau
+otherspeak_ARB=مياااو
 otherspeak_POR=Miaaaau
 otherspeak_RUS=Myyaauu
 otherspeak_IND=Meeeong
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Meeoow Meeoow?
+otherspeak_ITA=Miao miao?
+otherspeak_FRN=Miaou Miaou ?
+otherspeak_VTN=Mêoow Mêoow?
+otherspeak_TRK=Miyav miyav?
+otherspeak_POL=Miau miau?
+otherspeak_KOR=야아아옹 야아아옹?
+otherspeak_JAP=にゃあにゃあ？
+otherspeak_GER=Miiiiau Miiiiau?
+otherspeak_ARB=مياو مياو؟
 otherspeak_POR=Miaau Miaau?
 otherspeak_RUS=Myyauu Myyauu?
 otherspeak_IND=Meeong Meeong?
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=COMPRA OGGETTI
+optionA_FRN=ACHETER DES OBJETS
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYA AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを買う
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء أغراض
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES OBJETS
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYA SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売る
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع أغراض
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

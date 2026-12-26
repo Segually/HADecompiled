@@ -3,10 +3,28 @@ Name_RUS=Ива
 Name_IND=Willow
 Name_SPN=Sauce
 Name_TAI=วิลโลว์
+Name_ARB=ويلو
+Name_GER=Weide
+Name_JAP=ウィロー
+Name_KOR=윌로우
+Name_POL=Wierzba
+Name_TRK=Söğüt
+Name_VTN=Willow
+Name_FRN=Willow
+Name_ITA=Salice
 
 ----- DIALOGUE -----
 [0]
 otherspeak=The deeper you go, the stranger the treasures you'll find...
+otherspeak_ITA=Più vai in profondità, più strani saranno i tesori che troverai...
+otherspeak_FRN=Plus tu t'enfonces, plus étranges seront les trésors que tu y trouveras...
+otherspeak_VTN=Bạn càng đi sâu, những kho báu bạn tìm thấy sẽ càng kỳ lạ...
+otherspeak_TRK=Ne kadar derine inersen, o kadar garip hazineler bulursun...
+otherspeak_POL=Im głębiej pójdziesz, tym dziwniejsze skarby znajdziesz...
+otherspeak_KOR=더 깊이 들어갈수록 더 기묘한 보물들을 만나게 될 거야...
+otherspeak_JAP=奥深くへ行くほど、見つかる宝はますます奇妙になるよ…
+otherspeak_GER=Je tiefer du gehst, desto seltsamere Schätze wirst du finden...
+otherspeak_ARB=كلما تعمقت أكثر، كانت الكنوز التي ستجدها أغرب...
 otherspeak_POR=Quanto mais fundo você vai, mais estranhos são os tesouros que você encontra...
 otherspeak_RUS=Чем глубже ты углубляешься, тем страннее сокровища ты найдешь...
 otherspeak_IND=Semakin dalam kamu mencari, semakin aneh harta karun yang akan kamu temukan...
@@ -16,6 +34,15 @@ goto=001
 
 [1]
 otherspeak=Let me show you!
+otherspeak_ITA=Lascia che ti mostri!
+otherspeak_FRN=Laisse-moi te montrer !
+otherspeak_VTN=Để tôi chỉ cho bạn!
+otherspeak_TRK=Sana göstereyim!
+otherspeak_POL=Pozwól, że ci pokażę!
+otherspeak_KOR=내가 보여줄게!
+otherspeak_JAP=見せてあげるよ！
+otherspeak_GER=Lass mich dir zeigen!
+otherspeak_ARB=دعني أريك!
 otherspeak_POR=Deixe-me mostrar!
 otherspeak_RUS=Позволь мне показать тебе!
 otherspeak_IND=Biarkan aku menunjukkanmu!
@@ -25,12 +52,30 @@ goto=002
 
 [2]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER DES ARTICLES
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYA SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを購入
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء العناصر
 optionA_POR=COMPRAR ITENS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI ITEM
 optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES ARTICLES
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYA SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売る
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع العناصر
 optionB_POR=VENDER ITENS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=JUAL ITEM

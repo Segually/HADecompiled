@@ -3,6 +3,15 @@ Name_POR = Veia de Esmeralda
 Name_SPN = Veta de esmeralda
 Name_RUS = Изумрудная Жила
 Name_IND = Urat Zamrud
+Name_ARB = وريد الزمرد
+Name_GER = Smaragdader
+Name_JAP = エメラルド鉱脈
+Name_KOR = 에메랄드 광맥
+Name_POL = Żyła Szmaragdu
+Name_TRK = Zümrüt Damarı
+Name_VTN = Mạch ngọc lục bảo
+Name_FRN = Filon d'émeraude
+Name_ITA = Filone di smeraldi
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Emerald Vein
@@ -10,8 +19,13 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = green

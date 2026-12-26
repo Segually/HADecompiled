@@ -3,6 +3,15 @@ Name_POR = Lago Congelado
 Name_SPN = Estanque Congelado
 Name_RUS = Замерзший Пруд
 Name_IND = Kolam Beku
+Name_ARB = بركة متجمدة
+Name_GER = Gefrorener Teich
+Name_JAP = 凍った池
+Name_KOR = 얼어붙은 연못
+Name_POL = Zamarznięty staw
+Name_TRK = Donmuş Gölet
+Name_VTN = Ao Băng
+Name_FRN = Étang gelé
+Name_ITA = Laghetto ghiacciato
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Frozen Pond
@@ -10,5 +19,9 @@ World_geometry = 5_by_5
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Pond
+
+model3d_override_glow_col = faint_white

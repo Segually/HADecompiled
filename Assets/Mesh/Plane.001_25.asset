@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -103,13 +103,13 @@ Mesh:
       m_NumItems: 60
       m_Range: 1.9417596
       m_Start: -0.97193587
-      m_Data: cafa0fe0b25701f8ff5500fedf3f80ffd7046056350198550000fe0f0080596505e0a9570188aaa9006a552a80350500a04da5020840a90002200080a8260b20aafe030880ff0002802c80
+      m_Data: cafa0fe0b25701f8ff5500fedf3f8059d50460560100f83f0000fe5f1380596505e0a9570188aaa9006a552a80350500a04da5020840a90002200080a8260b20aafe030880ff0002802c80
       m_BitSize: 10
     m_UV:
       m_NumItems: 200
       m_Range: 0.9972015
       m_Start: 0
-      m_Data: 0fcf0fef01ef01cf01f021f021ff01ff21ef11ef11df21df23ff23df31df31ff11dd11cf31cf31dd98bd986bbe6bbebdbe676c676c42be426c6c946b94946c946742679442944242949894bd42be4298b942b921c821c842c820a820a811c811a821b821b831a831a611a63197319711b833b842974297339bda9c50da50dadada495049500bda0a5150945095945194490b49940a940a0b959b95da0ada0a9b00000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: 73cf73ef65ef65cf85f085ff65ff65f085ef75ef75df85df86ff86df95df95ff75dd75cf95cf95dd98bd986bbe6bbebd6c676c42be42be676c6c946b94946c946742679442944242949894bd42be4298b942b921c821c842a820a811c811c820a821b821b831a831a611a63197319711b833b842974297339bda9c50da50dada5049500bda0ada495150945095945194490b49940a940a0b959b95da0ada0a9b00000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 40
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: -0.0010560751, y: -0.0018128157, z: 0}
     m_Extent: {x: 0.97277606, y: 0.9717628, z: 0.0018962496}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.8997
+  m_MeshMetrics[0]: 104.89972
   m_MeshMetrics[1]: 16.115316
   m_MeshOptimizationFlags: -1
   m_StreamData:

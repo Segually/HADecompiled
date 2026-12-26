@@ -3,6 +3,15 @@ Name_POR = Veia Grande de Fragmento de Gelo
 Name_SPN = Veta Grande de Fragmento de Hielo
 Name_RUS = Жила крупных ледяных осколков
 Name_IND = Urat Pecahan Es Besar
+Name_ARB = وريد كبير من الشظايا الجليدية
+Name_GER = Große Eissplitterader
+Name_JAP = 大型氷片鉱脈
+Name_KOR = 대형 얼음 파편 광맥
+Name_POL = Duża żyła odłamków lodu
+Name_TRK = Büyük Buz Kırığı Damarı
+Name_VTN = Mạch mảnh băng lớn
+Name_FRN = Grande veine d'éclats de glace
+Name_ITA = Filone di grosse schegge di ghiaccio
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Ice Shard Vein
@@ -10,8 +19,12 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 30
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Large Metal Vein
+
+model3d_override_glow_col = blue

@@ -14,7 +14,7 @@ armor_paint=Debug - Wood DK
 hand_paint=
 overwrite_mob_name=
 
-walk_speed=DEFAULT_WALK_SPEED
+walk_speed=DEFAULT_CREATURE_WALK_SPEED
 hp_regen=DEFAULT_HP_REGEN
 hp_max=DEFAULT_HP_MAX
 hp_curr=DEFAULT_HP_CURR
@@ -22,6 +22,8 @@ ai_lockon=DEFAULT_AI_LOCKON
 icon_id=DEFAULT_ICON_ID
 spawn_offset_x=0
 spawn_offset_z=0
+
+perk_cast=
 
 [drops]
 WILD_MOB_DROPS

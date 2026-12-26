@@ -3,6 +3,15 @@ Name_POR = Veio de Metal Grande
 Name_SPN = Veta de Metal Grande
 Name_RUS = Крупная металлическая жила
 Name_IND = Urat Logam Besar
+Name_ARB = وريد معدني كبير
+Name_GER = Große Erzader
+Name_JAP = 大型金属鉱脈
+Name_KOR = 대형 금속 광맥
+Name_POL = Duża żyła metalu
+Name_TRK = Büyük Metal Damarı
+Name_VTN = Mạch kim loại lớn
+Name_FRN = Grande veine de métal
+Name_ITA = Grande filone di metallo
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Large Metal Vein
@@ -10,8 +19,18 @@ World_geometry = 3_by_3
 
 tool_required_to_move = Drill
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 3
 Pollinator Regen RespawnId = mob_spawn
+model3d_camDist = 2.8
+show_model3d = true
+model3d_fov = 70
+model3d_yRot = 10
+model3d_xRot = -75
+model3d_recenterY = 7
+model3d_camHeight = 0.6
+model3d_objRot = 8
+model3d_recenterX = -6
+
+model3d_override_glow_col = faint_red

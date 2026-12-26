@@ -8,6 +8,24 @@ Name_POR = Trilha de Terra
 Name_SPN = Camino de Tierra
 Name_RUS = Грунтовая тропинка
 Name_IND = Jalur Tanah
+Name_ARB = درب ترابي
+Description_ARB = طريق ترابي بسيط حُفِر باستخدام عصا
+Name_FRN = Chemin de terre
+Description_FRN = Un simple chemin de terre creusé à l'aide d'un bâton.
+Name_GER = Erdweg
+Description_GER = Ein einfacher Erdweg, mit einem Stock gegraben.
+Name_ITA = Sentiero sterrato
+Description_ITA = Un semplice sentiero sterrato scavato con un bastone.
+Name_JAP = 土道
+Description_JAP = 棒で掘った基本的な土道
+Name_KOR = 흙길
+Description_KOR = 막대기로 파낸 기본 흙길
+Name_POL = Ziemna ścieżka
+Description_POL = Podstawowa ziemna droga wykopana patykiem.
+Name_TRK = Toprak Patika
+Description_TRK = Bir çubukla kazılmış basit patika.
+Name_VTN = Đường đất
+Description_VTN = Một lối đất cơ bản đào bằng một cây gậy.
 Description = A basic dirt road dug using a stick
 
 Crafting_ingredient_A = Stick
@@ -22,10 +40,10 @@ Max_stack = 10
 
 Vendor0 = Furniture
 Vendor1 = Farm Accessories
+Vendor2 = Custom Structures
 NumSell = 20 to 40
 
 is_flooring_obj = true
-flooring_model = Pathway-Models/Dirt Path
 
 paintable_by_player = true
 Default Coloring = Basic Brown

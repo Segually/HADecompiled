@@ -1,12 +1,30 @@
-﻿Name_POR=Porco de Abacaxi
+Name_POR=Porco de Abacaxi
 Name_RUS=Ананас свинья
 Name_IND=Babi Nanas
 Name_SPN=Cerdo de piña
 Name_TAI=หมูสับปะรด
+Name_ARB=خنزير الأناناس
+Name_GER=Ananas-Schwein
+Name_JAP=パイナップルピッグ
+Name_KOR=파인애플 돼지
+Name_POL=Ananasowa Świnka
+Name_TRK=Ananas Domuzu
+Name_VTN=Heo Dứa
+Name_FRN=Cochon Ananas
+Name_ITA=Maiale Ananas
 
 ----- DIALOGUE -----
 [000]
 otherspeak=The world is dangerous out there...
+otherspeak_ITA=Il mondo là fuori è pericoloso...
+otherspeak_FRN=Le monde est dangereux, là dehors...
+otherspeak_VTN=Thế giới ngoài kia nguy hiểm lắm...
+otherspeak_TRK=Dışarıdaki dünya tehlikeli...
+otherspeak_POL=Tam na zewnątrz świat jest niebezpieczny...
+otherspeak_KOR=바깥 세상은 위험해...
+otherspeak_JAP=外の世界は危険だよ…
+otherspeak_GER=Die Welt da draußen ist gefährlich...
+otherspeak_ARB=العالم في الخارج خطر...
 otherspeak_POR=O mundo é perigoso lá fora ...
 otherspeak_RUS=Мир там опасен ...
 otherspeak_IND=Dunia berbahaya di luar sana ...
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Unless you are spikey like me!
+otherspeak_ITA=A meno che tu non sia spinoso come me!
+otherspeak_FRN=À moins que tu ne sois tout hérissé comme moi !
+otherspeak_VTN=Trừ khi bạn có gai như mình!
+otherspeak_TRK=Benim gibi dikenli değilsen!
+otherspeak_POL=Chyba że jesteś kolczasty jak ja!
+otherspeak_KOR=내처럼 뾰족하면 괜찮아!
+otherspeak_JAP=でも、僕みたいにトゲトゲしていれば大丈夫だよ！
+otherspeak_GER=Außer du bist so stachelig wie ich!
+otherspeak_ARB=إلا إذا كنت مشوّكًا مثلي!
 otherspeak_POR=A menos que você seja espetado como eu!
 otherspeak_RUS=Если только ты не такой острый, как я!
 otherspeak_IND=Kecuali jika Anda spikey seperti saya!
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER DES OBJETS
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYA SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを購入
+optionA_GER=GEGENSTÄNDE KAUFEN
+optionA_ARB=شراء عناصر
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES OBJETS
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYA SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売却
+optionB_GER=GEGENSTÄNDE VERKAUFEN
+optionB_ARB=بيع عناصر
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

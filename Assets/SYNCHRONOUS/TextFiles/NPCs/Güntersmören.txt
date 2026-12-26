@@ -1,0 +1,476 @@
+Name_POR=Güntersmören
+Name_RUS=Гюнтерсмёрен
+Name_IND=Güntersmören
+Name_SPN=Güntersmören
+Name_TAI=Güntersmören
+Name_ARB=غونترسمورين
+Name_GER=Güntersmören
+Name_JAP=ギュンターズモーレン
+Name_KOR=귄터스뫼렌
+Name_POL=Güntersmören
+Name_TRK=Güntersmören
+Name_VTN=Güntersmören
+Name_FRN=Güntersmören
+Name_ITA=Güntersmören
+
+----- DIALOGUE -----
+[0]
+*test GLOBAL_BOOL* (got_youtube_gems)
+goto_true=010
+goto_false=999
+
+[999]
+otherspeak=Wait.. How did you get in here?
+otherspeak_ITA=Aspetta... Come sei entrato qui?
+otherspeak_FRN=Attends... Comment es-tu entré ici ?
+otherspeak_VTN=Khoan đã... Làm sao bạn vào được ở đây?
+otherspeak_TRK=Dur... Buraya nasıl girdin?
+otherspeak_POL=Chwila... Jak się tu dostałeś?
+otherspeak_KOR=잠깐... 어떻게 여기 들어온 거야?
+otherspeak_JAP=ちょっと…どうやってここに入ったんだ？
+otherspeak_GER=Moment... Wie bist du hier reingekommen?
+otherspeak_ARB=انتظر.. كيف دخلت إلى هنا؟
+otherspeak_POR=Espera... Como você entrou aqui?
+otherspeak_RUS=Постой... Как ты сюда попал?
+otherspeak_IND=Tunggu.. bagaimana kamu bisa masuk ke sini?
+otherspeak_SPN=Espera... ¿Cómo entraste aquí?
+otherspeak_TAI=เดี๋ยวสิ... เข้ามาที่นี่ได้ยังไง?
+goto=001
+
+[1]
+otherspeak=I thought I locked the door!
+otherspeak_ITA=Credevo di aver chiuso a chiave la porta!
+otherspeak_FRN=Je croyais avoir fermé la porte !
+otherspeak_VTN=Tôi tưởng là tôi đã khoá cửa!
+otherspeak_TRK=Kapıyı kilitlediğimi sanıyordum!
+otherspeak_POL=Myślałem, że zamknąłem drzwi!
+otherspeak_KOR=문 잠근 줄 알았는데!
+otherspeak_JAP=ドアに鍵をかけたつもりだったのに！
+otherspeak_GER=Ich dachte, ich hätte die Tür abgeschlossen!
+otherspeak_ARB=ظننت أنني أقفلت الباب!
+otherspeak_POR=Achei que tinha trancado a porta!
+otherspeak_RUS=Я же дверь запер!
+otherspeak_IND=Kupikir tadi sudah kukunci pintunya!
+otherspeak_SPN=¡Pensé que había cerrado la puerta con llave!
+otherspeak_TAI=นึกว่าล็อกประตูไว้แล้วซะอีก!
+goto=002
+
+[2]
+optionA=You did not.
+optionA_ITA=Non l'hai fatto.
+optionA_FRN=Tu ne l'as pas fait.
+optionA_VTN=Không, bạn đã không.
+optionA_TRK=Kilitlemedin.
+optionA_POL=Nie zamknąłeś.
+optionA_KOR=안 잠갔어.
+optionA_JAP=かけてないよ。
+optionA_GER=Hast du nicht.
+optionA_ARB=لم تفعل.
+optionA_POR=Não trancou.
+optionA_RUS=Нет, не запер.
+optionA_IND=Tidak kok.
+optionA_SPN=No la cerraste con llave.
+optionA_TAI=ไม่ได้ล็อกนะ
+optionB=Who are you?
+optionB_ITA=Chi sei?
+optionB_FRN=Qui es-tu ?
+optionB_VTN=Bạn là ai?
+optionB_TRK=Sen kimsin?
+optionB_POL=Kim jesteś?
+optionB_KOR=너 누구야?
+optionB_JAP=あなたは誰？
+optionB_GER=Wer bist du?
+optionB_ARB=من أنت؟
+optionB_POR=Quem é você?
+optionB_RUS=Ты кто?
+optionB_IND=Siapa kamu?
+optionB_SPN=¿Quién eres?
+optionB_TAI=แกเป็นใคร?
+gotoA=003
+gotoB=010
+
+[3]
+otherspeak=I've been so forgetful.. ever since I ate that rotting fish
+otherspeak_ITA=Sono stato così smemorato... da quando ho mangiato quel pesce marcio
+otherspeak_FRN=J'ai été tellement oublieux... depuis que j'ai mangé ce poisson en décomposition
+otherspeak_VTN=Tôi đã hay quên... kể từ khi tôi ăn con cá thối đó
+otherspeak_TRK=O çürümüş balığı yediğimden beri çok unutkanım..
+otherspeak_POL=Ostatnio jestem taki zapominalski... odkąd zjadłem tę zgniłą rybę.
+otherspeak_KOR=그 썩은 생선을 먹고 나서부터 너무 깜빡깜빡해...
+otherspeak_JAP=あの腐った魚を食べてから、ずっと物忘れがひどくて…
+otherspeak_GER=Ich bin so vergesslich geworden... seit ich diesen verfaulten Fisch gegessen habe
+otherspeak_ARB=أصبحت نسياً كثيراً.. منذ أن أكلت ذلك السمك المتعفن
+otherspeak_POR=Tenho andado tão esquecido... desde que comi aquele peixe podre
+otherspeak_RUS=Совсем память отшибло... с тех пор, как я съел ту гнилую рыбу.
+otherspeak_IND=Aku jadi pelupa.. sejak aku makan ikan busuk itu
+otherspeak_SPN=Estoy tan despistado... desde que me comí ese pescado podrido.
+otherspeak_TAI=ช่วงนี้ขี้ลืมเหลือเกิน... ตั้งแต่กินปลาบูดนั่นเข้าไป
+goto=009
+
+[9]
+optionA=Who are you?
+optionA_ITA=Chi sei?
+optionA_FRN=Qui es-tu ?
+optionA_VTN=Bạn là ai?
+optionA_TRK=Sen kimsin?
+optionA_POL=Kim jesteś?
+optionA_KOR=너 누구야?
+optionA_JAP=あなたは誰？
+optionA_GER=Wer bist du?
+optionA_ARB=من أنت؟
+optionA_POR=Quem é você?
+optionA_RUS=Ты кто?
+optionA_IND=Siapa kamu?
+optionA_SPN=¿Quién eres?
+optionA_TAI=แกเป็นใคร?
+gotoA=010
+
+[10]
+otherspeak=I AM GÜÜÜNTERSMÖÖÖREN
+otherspeak_ITA=IO SONO GÜÜÜNTERSMÖÖÖREN
+otherspeak_FRN=JE SUIS GÜÜÜNTERSMÖÖÖREN
+otherspeak_VTN=TÔI LÀ GÜÜÜNTERSMÖÖÖREN
+otherspeak_TRK=BEN GÜÜÜNTERSMÖÖÖREN
+otherspeak_POL=JESTEM GÜÜÜNTERSMÖÖÖREN
+otherspeak_KOR=나는 귄터스뫼렌이야아아아!
+otherspeak_JAP=俺はギュンターズモーレンだあああ！
+otherspeak_GER=ICH BIN GÜÜÜNTERSMÖÖÖREN
+otherspeak_ARB=أَنَا GÜÜÜNTERSMÖÖÖREN!
+otherspeak_POR=EU SOU GÜÜÜNTERSMÖÖÖREN
+otherspeak_RUS=Я — GÜÜÜNTERSMÖÖÖREN
+otherspeak_IND=AKU ADALAH GÜÜÜNTERSMÖÖÖREN
+otherspeak_SPN=YO SOY GÜÜÜNTERSMÖÖÖREN
+otherspeak_TAI=ฉันคือ GÜÜÜNTERSMÖÖÖREN
+goto=011
+
+[11]
+otherspeak=Tweeto's older brother. Uglier, but STRONGER
+otherspeak_ITA=Il fratello maggiore di Tweeto. Più brutto, ma PIÙ FORTE
+otherspeak_FRN=Le frère aîné de Tweeto. Plus laid, mais PLUS FORT
+otherspeak_VTN=Là anh trai của Tweeto. Xấu hơn, nhưng MẠNH HƠN
+otherspeak_TRK=Tweeto'nun ağabeyi. Daha çirkin, ama DAHA GÜÇLÜ
+otherspeak_POL=Starszy brat Tweeto. Brzydszy, ale SILNIEJSZY
+otherspeak_KOR=트위토의 형. 더 못생겼지만, 더 강해!
+otherspeak_JAP=ツイートの兄だ。見た目は醜いが、力はもっと強いぜ。
+otherspeak_GER=Tweetos älterer Bruder. Hässlicher, aber STÄRKER
+otherspeak_ARB=أخو توييتو الأكبر. أقبح، لكن أقوى
+otherspeak_POR=Irmão mais velho do Tweeto. Mais feio, mas MAIS FORTE
+otherspeak_RUS=Старший брат Твито. Пострашнее, зато СИЛЬНЕЕ.
+otherspeak_IND=Kakaknya Tweeto. Lebih jelek, tapi LEBIH KUAT
+otherspeak_SPN=El hermano mayor de Tweeto. Más feo, pero MÁS FUERTE.
+otherspeak_TAI=พี่ชายของ Tweeto หน้าตาแย่กว่า แต่แข็งแกร่งกว่า!
+goto=888
+
+[888]
+*test GLOBAL_BOOL* (got_youtube_gems)
+goto_true=777
+goto_false=012
+
+[777]
+optionA=Wanna have a snowball fight?
+optionA_ITA=Vuoi fare una battaglia di palle di neve?
+optionA_FRN=Tu veux faire une bataille de boules de neige ?
+optionA_VTN=Muốn chơi ném tuyết không?
+optionA_TRK=Kartopu savaşı yapmak ister misin?
+optionA_POL=Masz ochotę na bitwę na śnieżki?
+optionA_KOR=눈싸움 할래?
+optionA_JAP=雪合戦しない？
+optionA_GER=Willst du eine Schneeballschlacht?
+optionA_ARB=هل تريد أن نخوض معركة كرات ثلج؟
+optionA_POR=Quer uma guerra de bolas de neve?
+optionA_RUS=Хочешь в снежки?
+optionA_IND=Mau perang bola salju?
+optionA_SPN=¿Quieres una guerra de bolas de nieve?
+optionA_TAI=จะเล่นปาหิมะกันไหม?
+gotoA=013
+
+[12]
+optionA=Got anything shiny?
+optionA_ITA=Hai qualcosa di luccicante?
+optionA_FRN=T'as quelque chose de brillant ?
+optionA_VTN=Có gì sáng bóng không?
+optionA_TRK=Parlak bir şeyin var mı?
+optionA_POL=Masz coś błyszczącego?
+optionA_KOR=반짝이는 거 있어?
+optionA_JAP=何か光るものある？
+optionA_GER=Hast du etwas Glänzendes?
+optionA_ARB=هل لديك شيء لامع؟
+optionA_POR=Tem algo brilhante?
+optionA_RUS=Есть что-нибудь блестящее?
+optionA_IND=Punya sesuatu yang mengilap?
+optionA_SPN=¿Tienes algo brillante?
+optionA_TAI=มีของแวววาวไหม?
+optionB=Wanna have a snowball fight?
+optionB_ITA=Vuoi fare una battaglia di palle di neve?
+optionB_FRN=Tu veux faire une bataille de boules de neige ?
+optionB_VTN=Muốn chơi ném tuyết không?
+optionB_TRK=Kartopu savaşı yapmak ister misin?
+optionB_POL=Masz ochotę na bitwę na śnieżki?
+optionB_KOR=눈싸움 할래?
+optionB_JAP=雪合戦しない？
+optionB_GER=Willst du eine Schneeballschlacht?
+optionB_ARB=هل تريد أن نخوض معركة كرات ثلج؟
+optionB_POR=Quer uma guerra de bolas de neve?
+optionB_RUS=Хочешь в снежки?
+optionB_IND=Mau perang bola salju?
+optionB_SPN=¿Quieres una guerra de bolas de nieve?
+optionB_TAI=จะเล่นปาหิมะกันไหม?
+gotoA=016
+gotoB=013
+
+[13]
+otherspeak=YES!!! I WILL DESTROY YOU WITH SNOWBALLS
+otherspeak_ITA=SÌ!!! TI DISTRUGGERÒ CON LE PALLE DI NEVE
+otherspeak_FRN=OUI !!! JE TE DÉTRUIRAI AVEC DES BOULES DE NEIGE
+otherspeak_VTN=ĐƯỢC!!! TÔI SẼ TIÊU DIỆT BẠN BẰNG NHỮNG QUẢ CẦU TUYẾT
+otherspeak_TRK=EVET!!! SENİ KARTOPLARIYLA YOK EDECEĞİM
+otherspeak_POL=TAK!!! ZNISZCZĘ CIĘ ŚNIEŻKAMI
+otherspeak_KOR=좋아!!! 눈덩이로 너를 박살내주겠다!
+otherspeak_JAP=イエス!!! 雪玉でお前をぶっ潰してやるぞ！
+otherspeak_GER=JA!!! ICH WERDE DICH MIT SCHNEEBÄLLEN VERNICHTEN
+otherspeak_ARB=نَعَم!!! سَأُدمِّرك بكرات الثلج!
+otherspeak_POR=SIM!!! VOU DESTRUIR VOCÊ COM BOLAS DE NEVE
+otherspeak_RUS=ДА!!! Я СОКРУШУ ТЕБЯ СНЕЖКАМИ!
+otherspeak_IND=IYA!!! AKU AKAN MENGHANCURKANMU DENGAN BOLA SALJU
+otherspeak_SPN=¡SÍ!!! ¡TE DESTRUIRÉ A BOLAZOS DE NIEVE!
+otherspeak_TAI=เอาสิ!!! ฉันจะถล่มแกด้วยก้อนหิมะ!
+goto=014
+
+[14]
+otherspeak=But we can't throw snowballs yet, unfortunately. Maybe another day.
+otherspeak_ITA=Ma purtroppo non possiamo ancora lanciare palle di neve. Forse un altro giorno.
+otherspeak_FRN=Mais on ne peut pas encore lancer de boules de neige, malheureusement. Peut‑être un autre jour.
+otherspeak_VTN=Nhưng tiếc là bây giờ chúng ta chưa thể ném cầu tuyết được. Có lẽ một ngày khác.
+otherspeak_TRK=Ama henüz kartopu atamayız, ne yazık ki. Belki başka bir gün.
+otherspeak_POL=Ale niestety jeszcze nie możemy rzucać śnieżkami. Może innym razem.
+otherspeak_KOR=하지만 아직은 눈덩이 못 던져, 아쉽네. 다음에 하자.
+otherspeak_JAP=でも残念ながら今は雪玉を投げられないんだ。また今度ね。
+otherspeak_GER=Aber wir können leider noch keine Schneebälle werfen. Vielleicht ein andermal.
+otherspeak_ARB=لكن لا يمكننا رمي كرات الثلج بعد، للأسف. ربما في يوم آخر.
+otherspeak_POR=Mas ainda não dá pra jogar bolas de neve, infelizmente. Quem sabe outro dia.
+otherspeak_RUS=Но пока в снежки кидаться нельзя, увы. Может, в другой раз.
+otherspeak_IND=Tapi sayangnya kita belum bisa lempar bola salju. Mungkin lain hari.
+otherspeak_SPN=Pero aún no podemos lanzar bolas de nieve, por desgracia. Quizá otro día.
+otherspeak_TAI=แต่ตอนนี้ยังปาหิมะกันไม่ได้ เสียดาย ไว้วันหลังละกัน
+goto=666
+
+[666]
+*test GLOBAL_BOOL* (got_youtube_gems)
+goto_true=-1
+goto_false=015
+
+[15]
+optionA=Got anything shiny?
+optionA_ITA=Hai qualcosa di luccicante?
+optionA_FRN=T'as quelque chose de brillant ?
+optionA_VTN=Có gì sáng bóng không?
+optionA_TRK=Parlak bir şeyin var mı?
+optionA_POL=Masz coś błyszczącego?
+optionA_KOR=반짝이는 거 있어?
+optionA_JAP=何か光るものある？
+optionA_GER=Hast du etwas Glänzendes?
+optionA_ARB=هل لديك شيء لامع؟
+optionA_POR=Tem algo brilhante?
+optionA_RUS=Есть что-нибудь блестящее?
+optionA_IND=Punya sesuatu yang mengilap?
+optionA_SPN=¿Tienes algo brillante?
+optionA_TAI=มีของแวววาวไหม?
+gotoA=016
+
+[16]
+otherspeak=What a strange question...
+otherspeak_ITA=Che strana domanda...
+otherspeak_FRN=Quelle question étrange...
+otherspeak_VTN=Câu hỏi thật kỳ lạ...
+otherspeak_TRK=Ne tuhaf bir soru...
+otherspeak_POL=Co za dziwne pytanie...
+otherspeak_KOR=참 이상한 질문이네...
+otherspeak_JAP=変な質問だな…
+otherspeak_GER=Was für eine seltsame Frage...
+otherspeak_ARB=يا له من سؤال غريب...
+otherspeak_POR=Que pergunta estranha...
+otherspeak_RUS=Какой странный вопрос...
+otherspeak_IND=Pertanyaan yang aneh...
+otherspeak_SPN=Qué pregunta tan rara...
+otherspeak_TAI=คำถามชวนงงจริง...
+goto=017
+
+[17]
+otherspeak=Uhhh..
+otherspeak_ITA=Uhhh...
+otherspeak_FRN=Euh...
+otherspeak_VTN=Ừhh..
+otherspeak_TRK=Ehh..
+otherspeak_POL=Eee...
+otherspeak_KOR=음...
+otherspeak_JAP=うーん…
+otherspeak_GER=Ähh...
+otherspeak_ARB=هممم..
+otherspeak_POR=Uhhh...
+otherspeak_RUS=Эээ...
+otherspeak_IND=Uhhh..
+otherspeak_SPN=Uhhh...
+otherspeak_TAI=เอ่อ...
+goto=018
+
+[18]
+otherspeak=Yes, I do have something shiny.
+otherspeak_ITA=Sì, ho qualcosa di luccicante.
+otherspeak_FRN=Oui, j'ai quelque chose de brillant.
+otherspeak_VTN=Có, tôi có một thứ sáng bóng.
+otherspeak_TRK=Evet, parlak bir şeyim var.
+otherspeak_POL=Tak, mam coś błyszczącego.
+otherspeak_KOR=응, 반짝이는 게 있어.
+otherspeak_JAP=ああ、光るものがあるよ。
+otherspeak_GER=Ja, ich habe etwas Glänzendes.
+otherspeak_ARB=نعم، لدي شيء لامع.
+otherspeak_POR=Sim, eu tenho algo brilhante.
+otherspeak_RUS=Да, есть у меня кое-что блестящее.
+otherspeak_IND=Iya, aku memang punya sesuatu yang mengilap.
+otherspeak_SPN=Sí, tengo algo brillante.
+otherspeak_TAI=มีสิ มีของแวววาวอยู่อย่างหนึ่ง
+goto=019
+
+[19]
+optionA=Can I have it?
+optionA_ITA=Posso averla?
+optionA_FRN=Je peux l'avoir ?
+optionA_VTN=Cho tôi cái đó được không?
+optionA_TRK=Onu alabilir miyim?
+optionA_POL=Czy mogę to dostać?
+optionA_KOR=그거 가질 수 있어?
+optionA_JAP=それ、もらっていい？
+optionA_GER=Kann ich es haben?
+optionA_ARB=هل يمكنني الحصول عليه؟
+optionA_POR=Posso ficar com isso?
+optionA_RUS=Можно мне?
+optionA_IND=Boleh buat aku?
+optionA_SPN=¿Me lo das?
+optionA_TAI=ให้ฉันได้ไหม?
+gotoA=020
+
+[20]
+otherspeak=Uhhhhhhhhhh..... Okay
+otherspeak_ITA=Uhhhhhhhhhh..... Va bene
+otherspeak_FRN=Euhhhhhhhhhhh..... D'accord
+otherspeak_VTN=Uhhhhhhhhhh..... Được thôi
+otherspeak_TRK=Uhhhhhhhhhh..... Tamam
+otherspeak_POL=Uhhhhhhhhhh..... Dobra
+otherspeak_KOR=으으으으으... 알겠어.
+otherspeak_JAP=うううううう……わかった。
+otherspeak_GER=Uhhhhhhhhhh..... Okay
+otherspeak_ARB=اااااااااه..... حسنًا
+otherspeak_POR=Uhhhhhhhhhh..... Tá bom
+otherspeak_RUS=Ээээээээээ... Ладно.
+otherspeak_IND=Uhhhhhhhhhh..... Baiklah
+otherspeak_SPN=Uuuuuuuuuuuh..... De acuerdo
+otherspeak_TAI=เอ่ออออออ... ก็ได้
+goto=021
+
+[21]
+otherspeak=I have 15 Gems that you can use in the Market
+otherspeak_ITA=Ho 15 gemme che puoi usare nel Mercato
+otherspeak_FRN=J'ai 15 gemmes que tu peux utiliser au marché
+otherspeak_VTN=Tôi có 15 viên Ngọc mà bạn có thể dùng ở Chợ
+otherspeak_TRK=Pazarda kullanabileceğin 15 Mücevherim var
+otherspeak_POL=Mam 15 klejnotów, których możesz użyć w Markecie.
+otherspeak_KOR=마켓에서 쓸 수 있는 젬 15개가 있어.
+otherspeak_JAP=マーケットで使えるジェムを15個持ってるよ。
+otherspeak_GER=Ich habe 15 Edelsteine, die du auf dem Markt verwenden kannst
+otherspeak_ARB=لدي 15 جوهرة يمكنك استخدامها في السوق
+otherspeak_POR=Tenho 15 Gemas que você pode usar no Mercado
+otherspeak_RUS=У меня есть 15 самоцветов, их можно потратить на Рынке.
+otherspeak_IND=Aku punya 15 Gems yang bisa kamu gunakan di Market
+otherspeak_SPN=Tengo 15 gemas que puedes usar en el Mercado.
+otherspeak_TAI=ฉันมีอัญมณี 15 ชิ้น เอาไปใช้ที่ตลาดได้
+*SHOW_ITEM* (DEBUG-gem)
+goto=022
+
+[22]
+otherspeak=You can have them, but first you have to subscribe to my Youtube Channel!
+otherspeak_ITA=Puoi averle, ma prima devi iscriverti al mio canale YouTube!
+otherspeak_FRN=Tu peux les avoir, mais d'abord tu dois t'abonner à ma chaîne YouTube !
+otherspeak_VTN=Bạn có thể lấy chúng, nhưng trước tiên bạn phải đăng ký kênh Youtube của tôi!
+otherspeak_TRK=Onları alabilirsin, ama önce YouTube kanalıma abone olmalısın!
+otherspeak_POL=Możesz je mieć, ale najpierw musisz zasubskrybować mój kanał na YouTube!
+otherspeak_KOR=가져도 돼, 하지만 먼저 내 유튜브 채널을 구독해야 해!
+otherspeak_JAP=あげるけど、まずは俺のYouTubeチャンネルを登録しろ！
+otherspeak_GER=Du kannst sie haben, aber zuerst musst du meinen YouTube-Kanal abonnieren!
+otherspeak_ARB=يمكنك أخذها، لكن أولاً عليك الاشتراك في قناتي على يوتيوب!
+otherspeak_POR=Você pode ficar com elas, mas primeiro tem que se inscrever no meu canal do YouTube!
+otherspeak_RUS=Отдам, но сначала подпишись на мой канал на YouTube!
+otherspeak_IND=Kamu boleh mengambilnya, tapi kamu harus berlangganan channel YouTube-ku dulu!
+otherspeak_SPN=Puedes quedarte con ellas, pero primero tienes que suscribirte a mi canal de YouTube.
+otherspeak_TAI=ให้ได้ แต่ก่อนอื่นต้องกดติดตามช่อง YouTube ของฉันก่อน!
+goto=023
+
+[23]
+optionA=Okay, I'll subscribe
+optionA_ITA=Ok, mi iscriverò
+optionA_FRN=D'accord, je vais m'abonner
+optionA_VTN=Được, tôi sẽ đăng ký
+optionA_TRK=Tamam, abone olacağım
+optionA_POL=OK, zasubskrybuję
+optionA_KOR=알겠어, 구독할게.
+optionA_JAP=わかった、登録するよ。
+optionA_GER=Okay, ich abonniere.
+optionA_ARB=حسنًا، سأشترك.
+optionA_POR=Tá bom, vou me inscrever
+optionA_RUS=Хорошо, подпишусь.
+optionA_IND=Oke, aku akan berlangganan
+optionA_SPN=De acuerdo, me suscribo.
+optionA_TAI=โอเค เดี๋ยวฉันกดติดตาม
+optionB=No thanks
+optionB_ITA=No, grazie
+optionB_FRN=Non merci
+optionB_VTN=Không, cảm ơn
+optionB_TRK=Hayır, teşekkürler
+optionB_POL=Nie, dzięki
+optionB_KOR=아니, 괜찮아.
+optionB_JAP=いいえ、結構です。
+optionB_GER=Nein, danke
+optionB_ARB=لا، شكرًا
+optionB_POR=Não, valeu
+optionB_RUS=Нет, спасибо.
+optionB_IND=Tidak, terima kasih
+optionB_SPN=No, gracias.
+optionB_TAI=ไม่ล่ะ ขอบคุณ
+gotoA=024
+gotoB=025
+
+[24]
+otherspeak=WÜNDERBAR!
+otherspeak_ITA=MERAVIGLIOSO!
+otherspeak_FRN=MERVEILLEUX !
+otherspeak_VTN=TUYỆT VỜI!
+otherspeak_TRK=HARİKA!
+otherspeak_POL=CUDOWNIE!
+otherspeak_KOR=훌륭해!
+otherspeak_JAP=素晴らしい！
+otherspeak_GER=WÜNDERBAR!
+otherspeak_ARB=رائع!
+otherspeak_POR=WÜNDERBAR!
+otherspeak_RUS=WÜNDERBAR!
+otherspeak_IND=WÜNDERBAR!
+otherspeak_SPN=WÜNDERBAR!
+otherspeak_TAI=WÜNDERBAR!
+goto=-456
+
+[25]
+otherspeak=WIE SCHRECKLICH!
+otherspeak_ITA=CHE ORRORE!
+otherspeak_FRN=QUELLE HORREUR !
+otherspeak_VTN=THẬT KINH KHỦNG!
+otherspeak_TRK=NE KORKUNÇ!
+otherspeak_POL=JAK OKROPNE!
+otherspeak_KOR=정말 끔찍해!
+otherspeak_JAP=なんて恐ろしい！
+otherspeak_GER=WIE SCHRECKLICH!
+otherspeak_ARB=يا لها من فظاعة!
+otherspeak_POR=WIE SCHRECKLICH!
+otherspeak_RUS=WIE SCHRECKLICH!
+otherspeak_IND=WIE SCHRECKLICH!
+otherspeak_SPN=WIE SCHRECKLICH!
+otherspeak_TAI=WIE SCHRECKLICH!
+goto=-1
+

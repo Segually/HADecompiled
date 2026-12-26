@@ -3,6 +3,15 @@ Name_POR = Veio de Rubi
 Name_SPN = Veta de rubí
 Name_RUS = Жила рубина
 Name_IND = Urat Ruby
+Name_ARB = عرق الياقوت
+Name_GER = Rubinader
+Name_JAP = ルビー鉱脈
+Name_KOR = 루비 광맥
+Name_POL = Rubinowa żyła
+Name_TRK = Yakut Damarı
+Name_VTN = Mạch Hồng Ngọc
+Name_FRN = Veine de rubis
+Name_ITA = Vena di Rubino
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Ruby Vein
@@ -10,8 +19,13 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 15
 Pollinator Regen RespawnId = mob_spawn
+
+show_model3d = true
+Copy3dModelPosition = Metal Vein
+
+model3d_override_glow_col = faint_red

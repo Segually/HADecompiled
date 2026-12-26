@@ -1,6 +1,28 @@
+Name_IND=Pengikut Gratis - Shooba Shack
+Name_POR=SEGUIDOR GRÁTIS - Cabana do Shooba
+Name_SPN=SEGUIDOR GRATIS - Choza Shooba
+Name_TAI=ผู้ติดตามฟรี - shooba shack
+Name_ARB=متابع حر - كوخ شووبا
+Name_GER=Kostenloser Begleiter - Shooba-Hütte
+Name_JAP=フリーフォロワー - シューバ小屋
+Name_KOR=자유 동행자 - 슈바 오두막
+Name_POL=WOLNY TOWARZYSZ - szopa Shooba
+Name_TRK=ÜCRETSİZ TAKİPÇİ - shooba kulübesi
+Name_VTN=NGƯỜI THEO MIỄN PHÍ - shooba shack
+Name_FRN=COMPAGNON GRATUIT - cabane de Shooba
+Name_ITA=SEGUACE LIBERO - Capanna di Shooba
 ----- DIALOGUE -----
 [0]
 otherspeak=My treehouse was destroyed by the wind...
+otherspeak_ITA=La mia casa sull'albero è stata distrutta dal vento...
+otherspeak_FRN=Ma cabane dans l'arbre a été détruite par le vent...
+otherspeak_VTN=Nhà trên cây của tôi bị gió phá hủy...
+otherspeak_TRK=Ağaç evim rüzgâr yüzünden yıkıldı...
+otherspeak_POL=Mój domek na drzewie został zniszczony przez wiatr...
+otherspeak_KOR=내 나무집이 바람에 무너졌어...
+otherspeak_JAP=木の家が風で壊れちゃった…
+otherspeak_GER=Mein Baumhaus wurde vom Wind zerstört...
+otherspeak_ARB=بيت الشجرة الخاص بي دُمر بسبب الريح...
 otherspeak_POR=Minha casa da árvore foi destruída pelo vento ...
 otherspeak_RUS=Мой домик на дереве разрушил ветер ...
 otherspeak_IND=Rumah pohon saya hancur oleh angin ...
@@ -10,6 +32,15 @@ goto=001
 
 [1]
 otherspeak=...I have nowhere to live now. I am sad :(
+otherspeak_ITA=...ora non ho più un posto dove vivere. Sono triste :(
+otherspeak_FRN=...Je n'ai nulle part où vivre maintenant. Je suis triste :(
+otherspeak_VTN=...Bây giờ tôi không có chỗ để ở. Tôi buồn :(
+otherspeak_TRK=...Artık yaşayacak yerim yok. Üzgünüm :(
+otherspeak_POL=...Teraz nie mam gdzie mieszkać. Jestem smutny :(
+otherspeak_KOR=...이제 살 곳이 없어. 슬퍼 :(
+otherspeak_JAP=…今は住むところがないの。悲しい；＿；
+otherspeak_GER=...Ich habe jetzt keinen Ort mehr zum Leben. Ich bin traurig :(
+otherspeak_ARB=...ليس لدي مكان أعيش فيه الآن. أشعر بالحزن :(
 otherspeak_POR=... Não tenho onde morar agora. Estou triste :(
 otherspeak_RUS=... Мне теперь негде жить. Мне грустно :(
 otherspeak_IND=... Saya tidak punya tempat tinggal sekarang. Aku sedih :(
@@ -19,6 +50,15 @@ goto=002
 
 [2]
 optionA=You can come with me!
+optionA_ITA=Puoi venire con me!
+optionA_FRN=Tu peux venir avec moi !
+optionA_VTN=Bạn có thể đi cùng tôi!
+optionA_TRK=Benimle gelebilirsin!
+optionA_POL=Możesz iść ze mną!
+optionA_KOR=나랑 같이 가도 돼!
+optionA_JAP=私と一緒に来てもいいよ！
+optionA_GER=Komm mit mir!
+optionA_ARB=يمكنك أن تأتي معي!
 optionA_POR=Você pode vir comigo!
 optionA_RUS=Ты можешь пойти со мной!
 optionA_IND=Anda bisa ikut dengan saya!
@@ -28,6 +68,15 @@ gotoA=003
 
 [3]
 otherspeak=REALLY?! Are you sure?
+otherspeak_ITA=DAVVERO?! Sei sicuro?
+otherspeak_FRN=VRAIMENT ?! Tu es sûr(e) ?
+otherspeak_VTN=THẬT SAO?! Bạn chắc chứ?
+otherspeak_TRK=GERÇEKTEN?! Emin misin?
+otherspeak_POL=NAPRAWDĘ?! Jesteś pewien?
+otherspeak_KOR=정말?! 확실해?
+otherspeak_JAP=本当に？！いいの？
+otherspeak_GER=Wirklich?! Bist du sicher?
+otherspeak_ARB=حقًا؟! هل أنت متأكد؟
 otherspeak_POR=REALMENTE?! Tem certeza?
 otherspeak_RUS=В САМОМ ДЕЛЕ?! Уверены ли вы?
 otherspeak_IND=BETULKAH?! Apakah kamu yakin
@@ -38,6 +87,15 @@ boxPosition=-91.82607,-191.5218
 
 [4]
 optionA=YES! Come along!
+optionA_ITA=SÌ! Vieni con me!
+optionA_FRN=OUI ! Viens !
+optionA_VTN=Được! Đi cùng nhé!
+optionA_TRK=EVET! Gel!
+optionA_POL=TAK! Chodź ze mną!
+optionA_KOR=좋아! 같이 가자!
+optionA_JAP=いいよ！一緒に来て！
+optionA_GER=JA! Komm mit!
+optionA_ARB=نعم! تعال معي!
 optionA_POR=SIM! Venha comigo!
 optionA_RUS=ДА! Пойдем!
 optionA_IND=IYA! Ayo ikut!
@@ -45,6 +103,15 @@ optionA_SPN=¡SÍ! ¡Venir también!
 optionA_TAI=ใช่! ตามมา!
 gotoA=005
 optionB=Actually, no
+optionB_ITA=In realtà, no
+optionB_FRN=En fait, non
+optionB_VTN=Thật ra thì không.
+optionB_TRK=Aslında hayır
+optionB_POL=Właściwie nie
+optionB_KOR=사실은, 아니야
+optionB_JAP=あ、やっぱりいいや
+optionB_GER=Eigentlich nicht.
+optionB_ARB=في الواقع، لا
 optionB_POR=Na verdade não
 optionB_RUS=Вообще-то, нет
 optionB_IND=Sebenarnya tidak
@@ -55,12 +122,30 @@ boxPosition=-95.30431,-259.3044
 
 [9]
 otherspeak=Aw... okay... (starts crying)
+otherspeak_ITA=Ah... va bene... (comincia a piangere)
+otherspeak_FRN=Oh... d'accord... (commence à pleurer)
+otherspeak_VTN=Ôi... được rồi... (bắt đầu khóc)
+otherspeak_TRK=Ah... tamam... (ağlamaya başlıyor)
+otherspeak_POL=Och... dobrze... (zaczyna płakać)
+otherspeak_KOR=아... 알겠어... (울기 시작해)
+otherspeak_JAP=あ…わかった…（泣き出す）
+otherspeak_GER=Ach... okay... (fängt an zu weinen)
+otherspeak_ARB=آه... حسنًا... (تبدأ بالبكاء)
 otherspeak_POR=Ah ... tudo bem ... (começa a chorar)
 otherspeak_RUS=Ой ... хорошо ... (начинает плакать)
 otherspeak_IND=Aw ... oke ... (mulai menangis)
 otherspeak_SPN=Aw ... está bien ... (comienza a llorar)
 otherspeak_TAI=อ๊ะ ... โอเค ... (เริ่มร้องไห้)
 highlight=(starts crying)
+highlight_ITA=(comincia a piangere)
+highlight_FRN=(commence à pleurer)
+highlight_VTN=(bắt đầu khóc)
+highlight_TRK=(ağlamaya başlıyor)
+highlight_POL=(zaczyna płakać)
+highlight_KOR=(울기 시작해)
+highlight_JAP=（泣き出す）
+highlight_GER=(fängt an zu weinen)
+highlight_ARB=(تبدأ بالبكاء)
 highlight_POR=(começa a chorar)
 highlight_RUS=(начинает плакать)
 highlight_IND=(mulai menangis)
@@ -76,6 +161,15 @@ boxPosition=-205.913,-325.3045
 
 [6]
 otherspeak=Thank you so much! I will help where I can!
+otherspeak_ITA=Grazie mille! Aiuterò come posso!
+otherspeak_FRN=Merci beaucoup ! J'aiderai autant que je peux !
+otherspeak_VTN=Cảm ơn bạn rất nhiều! Tôi sẽ giúp hết sức mình!
+otherspeak_TRK=Çok teşekkür ederim! Elimden geldiğince yardım edeceğim!
+otherspeak_POL=Bardzo dziękuję! Pomogę, gdzie tylko będę mógł!
+otherspeak_KOR=정말 고마워! 할 수 있는 한 도울게!
+otherspeak_JAP=本当にありがとう！できることがあれば手伝うね！
+otherspeak_GER=Vielen Dank! Ich werde helfen, wo ich kann!
+otherspeak_ARB=شكرًا جزيلاً! سأساعد حيث أستطيع!
 otherspeak_POR=Muito obrigado! Ajudarei onde puder!
 otherspeak_RUS=Большое спасибо! Помогу где смогу!
 otherspeak_IND=Terima kasih banyak! Saya akan membantu di mana saya bisa!
@@ -86,6 +180,15 @@ boxPosition=-317.913,-397.2611
 
 [7]
 otherspeak=Oh.. you have too many followers
+otherspeak_ITA=Oh... hai troppi seguaci
+otherspeak_FRN=Oh... tu as trop de compagnons
+otherspeak_VTN=Ồ... bạn đã có quá nhiều người đi theo rồi
+otherspeak_TRK=Ah... çok fazla takipçin var.
+otherspeak_POL=Och... masz za dużo towarzyszy
+otherspeak_KOR=어... 동행자가 너무 많아
+otherspeak_JAP=あ…フォロワーが多すぎるよ
+otherspeak_GER=Oh.. du hast zu viele Begleiter
+otherspeak_ARB=أوه.. لديك الكثير من المتابعين
 otherspeak_POR=Oh .. você tem muitos seguidores
 otherspeak_RUS=Ой .. у тебя слишком много подписчиков
 otherspeak_IND=Oh .. Anda memiliki terlalu banyak pengikut
@@ -97,6 +200,15 @@ boxPosition=-82.08699,-396.1739
 [8]
 *EXIT_WITH_POPUP*
 popuptext=You can only have 2 followers at a time!
+popuptext_ITA=Puoi avere solo 2 seguaci alla volta!
+popuptext_FRN=Tu ne peux avoir que 2 compagnons à la fois !
+popuptext_VTN=Bạn chỉ có thể có 2 người theo cùng lúc!
+popuptext_TRK=Aynı anda sadece 2 takipçin olabilir!
+popuptext_POL=Możesz mieć jednocześnie tylko 2 towarzyszy!
+popuptext_KOR=동행자는 한 번에 최대 2명만 가질 수 있어!
+popuptext_JAP=一度にフォロワーは2人までしか連れて行けません！
+popuptext_GER=Du kannst nur 2 Begleiter gleichzeitig haben!
+popuptext_ARB=يمكنك امتلاك متابعين اثنين فقط في آن واحد!
 popuptext_POR=Você só pode ter 2 seguidores por vez!
 popuptext_RUS=У вас может быть только 2 подписчика одновременно!
 popuptext_IND=Anda hanya dapat memiliki 2 pengikut dalam satu waktu!

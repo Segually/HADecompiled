@@ -1,0 +1,65 @@
+Name_GER = Magma-Steinschlosspistole
+Name_JAP = マグマ・フリントロック
+Name_KOR = 용암 화승총
+Name_ARB = مسدس الصوان البركاني
+Name_VTN = Súng hỏa mai Dung nham
+Name_FRN = Pistolet à silex magmatique
+Name_SPN = Arcabuz de magma
+Name_POL = Magmowy pistolet skałkowy
+Name_TRK = Lavlı Fitilli Tabanca
+Name_TAI = ปืนฟลินต์ล็อกลาวา
+Name_POR = Pistola de Pederneira Magmática
+Name_ITA = Pistola a pietra focaia di magma
+Name_IND = Pistol Magma
+Description_ARB = مسدس متوهّج يطلق طلقات منصهرة تحرق الأعداء
+Description_FRN = Pistolet incandescent tirant des projectiles en fusion qui brûlent les ennemis.
+Description_VTN = Súng lục nóng rực bắn đạn dung nham, thiêu đốt kẻ địch.
+Description_KOR = 이글거리는 화승총으로 용융 탄환을 발사해 적을 태운다.
+Description_JAP = 燻るピストル。溶岩弾を発射し、命中した敵を燃やし続ける。
+Description_TRK = Korlaşmış tabanca; erimiş mermiler fırlatır ve düşmanları yakar.
+Description_ITA = Pistola incandescente che spara colpi di magma e brucia i nemici
+Description_GER = Glühende Pistole, die geschmolzene Geschosse abfeuert und Gegner verbrennt.
+Description_POR = Pistola fumegante que dispara projéteis de magma e incendeia inimigos.
+Description_SPN = Pistola humeante que dispara proyectiles de magma y quema a los enemigos.
+Description_TAI = ปืนพกร้อนระอุที่ยิงกระสุนหลอมเหลวเพื่อเผาศัตรู
+Description_IND = Pistol membara yang menembakkan peluru magma dan membakar musuh.
+Description_POL = Żarzący się pistolet, który wystrzeliwuje roztopione pociski i podpala wrogów.
+Description = Smoldering pistol that fires molten shots and burn enemies
+
+Crafting_ingredient_A = Magmite Ore
+Crafting_ingredient_A_count = 4
+Craft_required_lvl = 42
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Flintlock
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 24
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+
+Damage Base = 10
+Damage Perk = perk_ignite
+Damage Perk Odds = 0.25
+
+Default Coloring = Weapon - Magma
+PaintLayout1_SolidColors = 0-4, 
+PaintLayout0_SolidColors = 0-2, 1-6, 2-4, 3-5, 
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+model3d_camDist = 2.4
+show_model3d = true
+model3d_fov = 22.5
+model3d_xRot = -15
+model3d_objRot = 28
+model3d_yRot = 10
+model3d_recenterX = -11
+model3d_recenterY = 3
+
+weapon_display_localPosition = 0.066,0,-0.254
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.90,0.90,0.90
+
+ParticleTransform0 = 0.079,0.213,0.193:-0.9133109,0,0,0.4072631:1,1,1:CONE:0.15:0.05

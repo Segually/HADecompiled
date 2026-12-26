@@ -3,6 +3,15 @@ Name_POR = Gerador - Galho Espiritual
 Name_SPN = Generador - Rama Espiritual
 Name_RUS = Спавнер - Духовная Ветвь
 Name_IND = Pemijahan - Cabang Roh
+Name_ARB = مولد - غصن الأرواح
+Name_GER = Spawner - Geisterzweig
+Name_JAP = 精霊の枝スポナー
+Name_KOR = 정령 가지 소환기
+Name_POL = Generator - Gałąź Ducha
+Name_TRK = Ruh Dalı Üreticisi
+Name_VTN = Máy sinh - Cành Linh
+Name_FRN = Générateur - Branche spirituelle
+Name_ITA = Generatore - Ramo degli Spiriti
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Spirit Branch
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item spirit branch
+item_display_str = Spawner

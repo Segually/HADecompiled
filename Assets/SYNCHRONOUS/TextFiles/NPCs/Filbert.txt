@@ -3,10 +3,28 @@ Name_RUS=Filbert
 Name_IND=Filbert
 Name_SPN=Filbert
 Name_TAI=ฟิลเบิร์ต
+Name_ARB=فيلبرت
+Name_GER=Filbert, der Bauer
+Name_JAP=フィルバート
+Name_KOR=농부 필버트
+Name_POL=Filbert
+Name_TRK=Filbert
+Name_VTN=Filbert
+Name_FRN=Filbert le fermier
+Name_ITA=Filberto
 
 ----- DIALOGUE -----
 [000]
 otherspeak=It's me! Filbert the Farmer
+otherspeak_ITA=Sono io! Filberto il contadino
+otherspeak_FRN=C'est moi ! Filbert le fermier
+otherspeak_VTN=Là mình đây! Filbert, người nông dân.
+otherspeak_TRK=Bu ben! Çiftçi Filbert
+otherspeak_POL=To ja! Filbert, rolnik.
+otherspeak_KOR=나야! 농부 필버트야!
+otherspeak_JAP=やあ！農夫フィルバートだよ！
+otherspeak_GER=Ich bin's! Filbert, der Bauer.
+otherspeak_ARB=ها أنا! فيلبرت المزارع
 otherspeak_POR=Wsou eu! Filbert, o Fazendeiro
 otherspeak_RUS=Это я! Фундук-фермер
 otherspeak_IND=Ini aku! Filbert si Petani
@@ -16,6 +34,15 @@ goto=001
 
 [001]
 otherspeak=Check out what I found the mud!
+otherspeak_ITA=Guarda cosa ho trovato nel fango!
+otherspeak_FRN=Regarde ce que j'ai trouvé dans la boue !
+otherspeak_VTN=Xem thử thứ mình tìm được trong bùn này!
+otherspeak_TRK=Çamurda ne bulduğuma bak!
+otherspeak_POL=Zobacz, co znalazłem w błocie!
+otherspeak_KOR=진흙 속에서 이걸 찾았어! 봐봐!
+otherspeak_JAP=泥の中で見つけたんだ、見てくれ！
+otherspeak_GER=Schau mal, was ich im Schlamm gefunden habe!
+otherspeak_ARB=انظر ماذا وجدت في الطين!
 otherspeak_POR=Veja só o que achei na lama!
 otherspeak_RUS=Посмотри, что я нашел в грязи!
 otherspeak_IND=Lihat apa yang saya temukan lumpurnya!
@@ -25,6 +52,15 @@ goto=002
 
 [002]
 optionA=BUY ITEMS
+optionA_ITA=ACQUISTA OGGETTI
+optionA_FRN=ACHETER DES OBJETS
+optionA_VTN=MUA VẬT PHẨM
+optionA_TRK=EŞYA SATIN AL
+optionA_POL=KUP PRZEDMIOTY
+optionA_KOR=아이템 구매
+optionA_JAP=アイテムを買う
+optionA_GER=Gegenstände kaufen
+optionA_ARB=شراء أغراض
 optionA_POR=COMPRAR ARTIGOS
 optionA_RUS=КУПИТЬ ПРЕДМЕТЫ
 optionA_IND=BELI BARANG
@@ -32,6 +68,15 @@ optionA_SPN=COMPRAR ARTÍCULOS
 optionA_TAI=ซื้อสินค้า
 gotoA=-88
 optionB=SELL ITEMS
+optionB_ITA=VENDI OGGETTI
+optionB_FRN=VENDRE DES OBJETS
+optionB_VTN=BÁN VẬT PHẨM
+optionB_TRK=EŞYA SAT
+optionB_POL=SPRZEDAJ PRZEDMIOTY
+optionB_KOR=아이템 판매
+optionB_JAP=アイテムを売る
+optionB_GER=Gegenstände verkaufen
+optionB_ARB=بيع أغراض
 optionB_POR=VENDER ARTIGOS
 optionB_RUS=ПРОДАТЬ ПРЕДМЕТЫ
 optionB_IND=MENJUAL BARANG

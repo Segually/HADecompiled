@@ -1,0 +1,7 @@
+*auto_version=5*
+
+[2,9] = Mob - Storm Wizard (Evergreen) (rot 0)
+	is_killGoal_mob = *string* true
+	associated_quest_name = *string* Dark and Forgotten Magic
+	associated_quest_step = *short* 3
+	overwrite_mob_level = *string* PLAYER_LEVEL*0.41

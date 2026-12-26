@@ -3,6 +3,15 @@ Name_POR = Grande Estalagmite Preta
 Name_SPN = Estalagmita Negra Grande
 Name_RUS = Большой чёрный сталагмит
 Name_IND = Stalagmit Hitam Besar
+Name_ARB = عمود صخري أسود كبير
+Name_GER = Großer schwarzer Stalagmit
+Name_JAP = 大型の黒い石筍
+Name_KOR = 큰 검은 석순
+Name_POL = Duży czarny stalagmit
+Name_TRK = Büyük Siyah Dikit
+Name_VTN = Măng đá đen lớn
+Name_FRN = Grande stalagmite noire
+Name_ITA = Grande stalagmite nera
 
 Inventory_sprite_path = item bonsai tree
 Type = Place_in_world
@@ -11,5 +20,14 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
+model3d_camDist = 2.9
+show_model3d = true
+model3d_fov = 40
+model3d_recenterY = 29
+model3d_objRot = 7
+model3d_xRot = -85
+model3d_recenterX = -3
+model3d_yRot = -5
 
+model3d_override_glow_col = faint_white

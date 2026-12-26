@@ -3,6 +3,15 @@ Name_POR = Veia de Pedra (Branca)
 Name_SPN = Veta de Piedra (Blanca)
 Name_RUS = Жила камня (белая)
 Name_IND = Urat Batu (Putih)
+Name_ARB = عروق حجرية (أبيض)
+Name_GER = Steinader (weiß)
+Name_JAP = 白鉱脈
+Name_KOR = 흰색 석맥
+Name_POL = Żyła skalna (biała)
+Name_TRK = Taş Damarı (Beyaz)
+Name_VTN = Mạch Đá (Trắng)
+Name_FRN = Veine de pierre (blanche)
+Name_ITA = Filone di pietra bianca
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Stone Vein (White)
@@ -13,8 +22,9 @@ tool_required_to_move = Drill
 show_model3d = true
 Copy3dModelPosition = Stone Vein
 
-not_obtainable = true
-
+not_obtainable = creative_only
 
 Pollinator Regen Level = 2
 Pollinator Regen RespawnId = mob_spawn
+
+model3d_override_glow_col = faint_white

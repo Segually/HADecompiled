@@ -1,0 +1,53 @@
+Name_ARB = بازوكة أثرية
+Description_ARB = بازوكة ذات آليات أثرية تطلق صواريخ متفجرة
+Name_KOR = 고대 바주카
+Description_KOR = 고대의 기구로 작동해 폭발성 로켓을 발사하는 바주카
+Name_JAP = 古代バズーカ
+Description_JAP = 古代の機構を備えたバズーカ。爆発するロケット弾を発射する。
+Name_VTN = Bazooka Cổ
+Description_VTN = Một bazooka với cơ chế cổ xưa, phóng các tên lửa phát nổ.
+Name_IND = Bazooka Kuno
+Description_IND = Bazooka bermekanisme kuno yang menembakkan roket peledak.
+Name_FRN = Bazooka ancien
+Description_FRN = Un bazooka aux mécanismes anciens qui lance des roquettes explosives.
+Name_GER = Uralte Bazooka
+Description_GER = Eine Bazooka mit uralten Mechanismen, die explosive Raketen abfeuert.
+Name_ITA = Bazooka Antica
+Description_ITA = Una bazooka dai meccanismi antichi che spara razzi esplosivi.
+Name_TRK = Kadim Bazuka
+Description_TRK = Patlayan roketler fırlatan kadim mekanizmalara sahip silah.
+Name_POL = Starożytna Bazooka
+Description_POL = Bazooka ze starożytnymi mechanizmami, która wystrzeliwuje wybuchające rakiety.
+Name_POR = Bazuca Antiga
+Description_POR = Uma bazuca com mecanismos antigos que dispara foguetes explosivos.
+Name_TAI = บาซูก้าโบราณ
+Description_TAI = บาซูก้าที่มีกลไกโบราณ ยิงจรวดระเบิด
+Name_SPN = Bazuca ancestral
+Description_SPN = Una bazuca con mecanismos ancestrales que disparan cohetes explosivos.
+Description = A bazooka with ancient mechanisms that fire exploding rockets
+
+Crafting_ingredient_A = Ancient Bones
+Crafting_ingredient_A_count = 3
+Crafting_ingredient_B = Dark Shard
+Crafting_ingredient_B_count = 3
+Craft_required_lvl = 150
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Bazooka
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 96
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.4
+Damage Base = 37
+
+CopyPaintLayout = Spirit Bazooka
+Default Coloring = Weapon - Ancient
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Spirit Bazooka
+
+weapon_display_copy = Spirit Bazooka

@@ -1,0 +1,54 @@
+Name_ARB = رشّاش جليدي
+Description_ARB = سلاح ميكانيكي جليدي مصمم لإطلاق طلقات تجميد متواصلة
+Name_GER = Eis-MG
+Description_GER = Mechanische Eiswaffe, die unermüdlich eisige Schüsse abfeuert.
+Name_JAP = アイスマシンガン
+Description_JAP = 絶え間なく凍結弾を撃ち続けるために設計された機械式の氷属性武器。
+Name_KOR = 빙결 기관총
+Description_KOR = 끊임없이 냉기를 발사하는 기계식 무기.
+Name_FRN = Mitrailleuse de glace
+Description_FRN = Arme mécanique de glace conçue pour délivrer des tirs de congélation implacables.
+Name_VTN = Súng máy băng
+Description_VTN = Vũ khí băng cơ khí, chế tạo để bắn những phát đóng băng dồn dập.
+Name_POR = Metralhadora de Gelo
+Description_POR = Arma mecânica de gelo projetada para disparos implacáveis que congelam.
+Name_SPN = Ametralladora de Hielo
+Description_SPN = Arma mecánica de hielo diseñada para disparos congelantes e implacables.
+Name_TRK = Buz Makineli Tüfek
+Description_TRK = Aralıksız donduran atışlar için üretilmiş mekanik buz silahı.
+Name_IND = Senapan Mesin Es
+Description_IND = Senjata mekanis berbasis es yang dirancang untuk melontarkan tembakan pembekuan tanpa henti.
+Name_POL = Lodowy karabin maszynowy
+Description_POL = Mechaniczna lodowa broń zaprojektowana do bezlitosnych, mrożących strzałów.
+Name_TAI = ปืนกลน้ำแข็ง
+Description_TAI = อาวุธน้ำแข็งแบบกลไก สร้างมาเพื่อยิงแช่แข็งอย่างไม่หยุดยั้ง
+Name_ITA = Mitragliatrice di Ghiaccio
+Description_ITA = Arma meccanica a base di ghiaccio, progettata per raffiche congelanti e inarrestabili.
+Description = Mechanical ice weapon built for relentless freezing shots
+
+Crafting_ingredient_A = Ice Shard
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 72
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/MachineGun
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 48
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+
+Damage Base = 17
+Damage Perk = perk_freeze
+Damage Perk Odds = 0.25
+
+CopyPaintLayout = Dark MachineGun
+Default Coloring = Weapon - Ice
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Dark MachineGun
+
+weapon_display_copy = Dark MachineGun

@@ -1,0 +1,65 @@
+Description_JAP = 凍りつくような一撃を与える、魔力を宿した氷のマスケット。
+Description_POL = Zaklęty lodowy muszkiet o mrożącym uderzeniu.
+Description_FRN = Un mousquet de glace enchanté, doté d'une morsure glaciale.
+Description_KOR = 마법으로 깃든 얼음 머스킷. 빙결의 일격으로 적을 얼어붙게 한다.
+Description_ARB = بندقية مسحورة تطلق طلقات متجمدة
+Description_GER = Verzauberte Eismuskete mit eisigem Biss.
+Description_POR = Mosquete glacial encantado, com um disparo congelante.
+Description_ITA = Moschetto incantato dal morso gelido
+Description_SPN = Mosquete glacial encantado que inflige una mordida helada.
+Description_VTN = Khẩu súng muskét băng được phù phép, mang đòn cắn băng giá có thể đóng băng mục tiêu.
+Description_IND = Musket es yang tersihir—setiap tembakan menghantarkan gigitan pembeku.
+Description_TAI = ปืนมุสเกตฝังเวทน้ำแข็ง ปล่อยความเยือกที่ทำให้ศัตรูแข็งทื่อ
+Description_TRK = Donduran ısırığa sahip büyülü buz musketi.
+Description = Enchanted ice musket with a freezing bite
+
+Name_KOR = 얼음 머스킷
+Name_POL = Lodowy muszkiet
+Name_ARB = موسكيت جليدي
+Name_JAP = 氷のマスケット
+Name_GER = Eismuskete
+Name_FRN = Mousquet de glace
+Name_ITA = Moschetto di Ghiaccio
+Name_TRK = Buzlu Müsket
+Name_SPN = Mosquete de hielo
+Name_POR = Mosquete Glacial
+Name_IND = Senapan Es
+Name_TAI = มุสเก็ตน้ำแข็ง
+Name_VTN = Musket Băng
+
+Crafting_ingredient_A = Ice Shard
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 60
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Musket
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 36
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+
+Damage Base = 14
+Damage Perk = perk_freeze
+Damage Perk Odds = 0.25
+
+Default Coloring = Weapon - Ice
+PaintLayout0_SolidColors = 0-6, 1-2, 2-5, 3-4, 
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+model3d_camDist = 3
+show_model3d = true
+model3d_fov = 30
+model3d_xRot = -60
+model3d_yRot = 15
+model3d_recenterX = -17
+model3d_recenterY = 0
+model3d_objRot = 3
+
+weapon_display_localPosition = 0.029,0,-0.267
+weapon_display_localRotation = 0,0,90
+weapon_display_localScale = 0.70,0.70,0.70
+
+ParticleTransform0 = 0,0.128,0.115:-0.9133109,0,0,0.4072631:1,1,1:CONE:0.15:0.05

@@ -1,6 +1,28 @@
+Name_IND=PENGIKUT BEBAS - Kastil Shindo
+Name_POR=SEGUIDOR LIVRE - Castelo Shindo
+Name_SPN=SEGUIDOR LIBRE - Castillo Shindo
+Name_TAI=ผู้ติดตามฟรี - ปราสาทชินโด
+Name_ARB=تابع مجاني - قلعة شيندو
+Name_GER=Freier Gefolgsmann - Shindo-Burg
+Name_JAP=フリー・フォロワー - シンドウ城
+Name_KOR=자유 추종자 - 신도성
+Name_POL=WOLNY TOWARZYSZ - Zamek Shindo
+Name_TRK=Boşta Takipçi - Shindo Kalesi
+Name_VTN=Người theo miễn phí - Lâu đài Shindo
+Name_FRN=SUIVEUR LIBRE - château Shindo
+Name_ITA=SEGUACE LIBERO - Castello Shindo
 ----- DIALOGUE -----
 [0]
 otherspeak=My life as a Shindo Warrior has been long and harsh...
+otherspeak_ITA=La mia vita da Guerriero Shindo è stata lunga e dura...
+otherspeak_FRN=Ma vie de guerrier Shindo a été longue et rude...
+otherspeak_VTN=Cuộc đời tôi như một Chiến binh Shindo thật dài và gian khổ...
+otherspeak_TRK=Bir Shindo Savaşçısı olarak hayatım uzun ve zorlu geçti...
+otherspeak_POL=Moje życie jako wojownika Shindo było długie i surowe...
+otherspeak_KOR=신도 전사로서의 내 삶은 길고 험난했다...
+otherspeak_JAP=新道の戦士としての人生は長く、厳しいものでした…
+otherspeak_GER=Mein Leben als Shindo-Krieger war lang und hart...
+otherspeak_ARB=حياتي كمحارب شيندو كانت طويلة وقاسية...
 otherspeak_POR=Minha vida como Guerreiro Shindo tem sido longa e dura ...
 otherspeak_RUS=Моя жизнь как воина Шиндох была долгой и суровой ...
 otherspeak_IND=Hidup saya sebagai Prajurit Syindo telah lama dan keras ...
@@ -10,6 +32,15 @@ goto=001
 
 [1]
 otherspeak=...I can feel my age catching up to me
+otherspeak_ITA=...sento che la mia età si fa sentire
+otherspeak_FRN=...je sens que mon âge me rattrape
+otherspeak_VTN=...tôi cảm nhận được tuổi già đang đuổi kịp
+otherspeak_TRK=...yaşımın bana yetiştiğini hissediyorum
+otherspeak_POL=...czuję, że wiek mnie dogania
+otherspeak_KOR=...이제 나이가 따라오는 게 느껴진다
+otherspeak_JAP=…年老いが近づいているのを感じます。
+otherspeak_GER=...ich spüre, wie mich mein Alter einholt
+otherspeak_ARB=...أشعر أن العمر قد لحق بي
 otherspeak_POR=... eu posso sentir minha idade me alcançando
 otherspeak_RUS=... Я чувствую, что мой возраст догоняет меня
 otherspeak_IND=... Saya bisa merasakan usia saya menyusul saya
@@ -19,6 +50,15 @@ goto=002
 
 [2]
 optionA=Retire now old man! Come with me!
+optionA_ITA=Ritirati adesso, vecchio! Vieni con me!
+optionA_FRN=Prends ta retraite maintenant, vieux ! Viens avec moi !
+optionA_VTN=Nghỉ hưu ngay đi, lão già! Đi với ta!
+optionA_TRK=Hemen emekli ol, yaşlı adam! Benimle gel!
+optionA_POL=Przejdź na emeryturę, stary! Chodź ze mną!
+optionA_KOR=지금 당장 은퇴해, 늙은이! 나와 함께 가자!
+optionA_JAP=今すぐ隠居しろ、爺さん！俺について来い！
+optionA_GER=Geh jetzt in Rente, alter Mann! Komm mit mir!
+optionA_ARB=تقاعد الآن، أيها العجوز! تعال معي!
 optionA_POR=Aposente-se agora, velho! Venha comigo!
 optionA_RUS=На пенсию, старик! Пойдем со мной!
 optionA_IND=Pensiun sekarang, pak tua! Ikut denganku!
@@ -28,6 +68,15 @@ gotoA=003
 
 [3]
 otherspeak=Are you sure? But what if King Wing finds out?
+otherspeak_ITA=Sei sicuro? E se il Re Wing lo venisse a sapere?
+otherspeak_FRN=Tu es sûr ? Et si le Roi Wing l'apprend ?
+otherspeak_VTN=Bạn chắc chứ? Nhưng nếu Vua Wing biết được thì sao?
+otherspeak_TRK=Emin misin? Ama ya Kral Wing öğrenirse?
+otherspeak_POL=Jesteś pewien? A co, jeśli król Wing się dowie?
+otherspeak_KOR=정말 괜찮겠나? 하지만 킹 윙이 알게 되면 어쩌지?
+otherspeak_JAP=本当にいいのか？でも、キング・ウィングに知られたらどうする？
+otherspeak_GER=Bist du sicher? Aber was, wenn König Wing es erfährt?
+otherspeak_ARB=هل أنت متأكد؟ لكن ماذا لو اكتشف الملك وينغ؟
 otherspeak_POR=Tem certeza? Mas e se King Wing descobrir?
 otherspeak_RUS=Уверены ли вы? Но что, если King Wing узнает?
 otherspeak_IND=Apakah kamu yakin Tapi bagaimana jika King Wing mengetahuinya?
@@ -38,6 +87,15 @@ boxPosition=-97.39135,-194.3044
 
 [4]
 optionA=Who cares! Let's go!
+optionA_ITA=Chi se ne frega! Andiamo!
+optionA_FRN=Peu importe ! Allons-y !
+optionA_VTN=Mặc kệ! Đi thôi!
+optionA_TRK=Kimin umurunda! Hadi gidelim!
+optionA_POL=Kogo to obchodzi! Chodźmy!
+optionA_KOR=상관없어! 가자!
+optionA_JAP=そんなの気にするな！行こう！
+optionA_GER=Wen kümmert's! Auf geht's!
+optionA_ARB=من يهتم! هيا بنا!
 optionA_POR=Quem se importa! Vamos!
 optionA_RUS=Какая разница! Пошли!
 optionA_IND=Siapa peduli! Ayo pergi!
@@ -45,6 +103,15 @@ optionA_SPN=¡A quién le importa! ¡Vamos!
 optionA_TAI=ใครสน! ไปกันเถอะ!
 gotoA=005
 optionB=Good point. You should stay here.
+optionB_ITA=Hai ragione. Dovresti restare qui.
+optionB_FRN=Bonne remarque. Tu devrais rester ici.
+optionB_VTN=Đúng vậy. Ông nên ở lại đây.
+optionB_TRK=Haklısın. Burada kalmalısın.
+optionB_POL=Masz rację. Lepiej zostań tutaj.
+optionB_KOR=좋은 지적이야. 여기 계시는 게 낫겠어.
+optionB_JAP=それも一理ある。ここに残った方がいい。
+optionB_GER=Guter Einwand. Du solltest hier bleiben.
+optionB_ARB=نقطة جيدة. يجب أن تبقى هنا.
 optionB_POR=Bom ponto. Você deveria ficar aqui.
 optionB_RUS=Хорошая точка зрения. Тебе стоит остаться здесь.
 optionB_IND=Poin yang bagus. Anda harus tetap di sini.
@@ -55,6 +122,15 @@ boxPosition=-97.39141,-257.9131
 
 [9]
 otherspeak=A wise decision.
+otherspeak_ITA=Una decisione saggia.
+otherspeak_FRN=Une décision sage.
+otherspeak_VTN=Một quyết định khôn ngoan.
+otherspeak_TRK=Akıllıca bir karar.
+otherspeak_POL=Mądra decyzja.
+otherspeak_KOR=현명한 결정이네.
+otherspeak_JAP=賢明な判断だ。
+otherspeak_GER=Eine weise Entscheidung.
+otherspeak_ARB=قرار حكيم.
 otherspeak_POR=Uma decisão sábia.
 otherspeak_RUS=Мудрое решение.
 otherspeak_IND=Keputusan yang bijaksana.
@@ -70,6 +146,15 @@ boxPosition=-206.6086,-326.0002
 
 [6]
 otherspeak=Very well, fearless leader!
+otherspeak_ITA=Molto bene, capo impavido!
+otherspeak_FRN=Très bien, chef intrépide !
+otherspeak_VTN=Rất tốt, thủ lĩnh dũng cảm!
+otherspeak_TRK=Pekala, korkusuz lider!
+otherspeak_POL=Bardzo dobrze, nieustraszony przywódco!
+otherspeak_KOR=좋습니다, 용감한 대장님!
+otherspeak_JAP=承知しました、恐れを知らぬリーダー！
+otherspeak_GER=Sehr wohl, furchtloser Anführer!
+otherspeak_ARB=حسنًا جدًا، أيها القائد الجريء!
 otherspeak_POR=Muito bem, líder destemido!
 otherspeak_RUS=Ну что ж, бесстрашный лидер!
 otherspeak_IND=Baiklah, pemimpin yang tak kenal takut!
@@ -80,6 +165,15 @@ boxPosition=-308.1739,-395.1739
 
 [7]
 otherspeak=Hmm.. you have too many followers
+otherspeak_ITA=Hmm.. hai troppi seguaci
+otherspeak_FRN=Hmm... tu as trop de compagnons
+otherspeak_VTN=Hừm... bạn có quá nhiều người theo
+otherspeak_TRK=Hmm... çok fazla takipçin var
+otherspeak_POL=Hmm... masz za wielu towarzyszy
+otherspeak_KOR=흠... 추종자가 너무 많구먼
+otherspeak_JAP=うーん…仲間が多すぎるな。
+otherspeak_GER=Hmm... du hast zu viele Gefolgsleute
+otherspeak_ARB=همم.. لديك الكثير من التابعين
 otherspeak_POR=Hmm .. você tem muitos seguidores
 otherspeak_RUS=Хм .. у вас слишком много подписчиков
 otherspeak_IND=Hmm .. Anda memiliki terlalu banyak pengikut
@@ -91,6 +185,15 @@ boxPosition=-75.13046,-398.2607
 [8]
 *EXIT_WITH_POPUP*
 popuptext=You can only have 2 followers at a time!
+popuptext_ITA=Puoi avere solo 2 seguaci alla volta!
+popuptext_FRN=Tu ne peux avoir que 2 compagnons à la fois !
+popuptext_VTN=Bạn chỉ có thể có 2 người theo cùng lúc!
+popuptext_TRK=Aynı anda yalnızca 2 takipçin olabilir!
+popuptext_POL=Możesz mieć jednocześnie tylko 2 towarzyszy!
+popuptext_KOR=한 번에 추종자는 최대 2명만 가질 수 있습니다!
+popuptext_JAP=同時に連れて行ける仲間は2人までです！
+popuptext_GER=Du kannst nur 2 Gefolgsleute gleichzeitig haben!
+popuptext_ARB=يمكنك أن تملك تابعين فقط في وقت واحد!
 popuptext_POR=Você só pode ter 2 seguidores por vez!
 popuptext_RUS=У вас может быть только 2 подписчика одновременно!
 popuptext_IND=Anda hanya dapat memiliki 2 pengikut dalam satu waktu!

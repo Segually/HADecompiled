@@ -3,6 +3,15 @@ Name_POR = Gerador - Conchas Azuis
 Name_SPN = Generador - Conchas Azules
 Name_RUS = Спавнер - Синие Ракушки
 Name_IND = Pemijahan - Kulit Biru
+Name_ARB = مولد القذائف الزرقاء
+Name_GER = Spawner - Blaue Panzer
+Name_JAP = 青い甲羅スポナー
+Name_KOR = 블루 쉘 생성기
+Name_POL = Generator niebieskich muszli
+Name_TRK = Mavi Kabuk Üreticisi
+Name_VTN = Máy sinh - Vỏ Xanh
+Name_FRN = Générateur de carapaces bleues
+Name_ITA = Generatore - Conchiglie Blu
 
 Type = Place_in_world
 World_obj_path = Buildables/BiomeBuildables/Spawner - Blue Shells
@@ -10,5 +19,7 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+Inventory_sprite_path = item seashell blue
+item_display_str = Spawner

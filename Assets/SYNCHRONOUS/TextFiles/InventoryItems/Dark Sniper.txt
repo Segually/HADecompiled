@@ -1,0 +1,51 @@
+Name_ARB = قناص الظلام
+Description_ARB = قناص أسود حالك ذو حضور مهدد ومقلق
+Name_TRK = Karanlık Keskin Nişancı
+Description_TRK = Zifiri siyah bir keskin nişancı; tehditkâr ve huzursuz edici bir varlık.
+Name_KOR = 암흑 저격수
+Description_KOR = 위협적이고 섬뜩한 존재감을 풍기는 새까만 저격수.
+Name_POL = Mroczny snajper
+Description_POL = Snajper czarny jak smoła, emanujący złowrogą i niepokojącą aurą.
+Name_VTN = Xạ thủ Hắc Ám
+Description_VTN = Một xạ thủ đen kịt, tỏa ra vẻ đe dọa và khiến người ta rợn người.
+Name_FRN = Sniper Ténébreux
+Description_FRN = Sniper d'un noir absolu, dégageant une présence menaçante et perturbante.
+Name_IND = Sniper Gelap
+Description_IND = Sniper hitam pekat dengan kehadiran yang mengancam dan menggelisahkan.
+Name_JAP = 漆黒のスナイパー
+Description_JAP = 漆黒の容姿を持ち、威圧的で不穏な存在感を放つスナイパー。
+Name_ITA = Cecchino Oscuro
+Description_ITA = Un cecchino nero pece, dalla presenza minacciosa e inquietante.
+Name_TAI = สไนเปอร์มืด
+Description_TAI = สไนเปอร์สีดำสนิท เปี่ยมด้วยบารมีข่มขวัญที่ชวนขนลุก
+Name_GER = Finsterer Scharfschütze
+Description_GER = Pechschwarzer Scharfschütze mit einer bedrohlichen und unheimlichen Präsenz.
+Name_SPN = Francotirador Tenebroso
+Description_SPN = De negro azabache, emana una presencia amenazante e inquietante.
+Name_POR = Sniper Sombrio
+Description_POR = Sniper negro como breu, de presença ameaçadora e inquietante.
+Description = Pitch-black sniper with a menacing and unsettling presence
+
+Crafting_ingredient_A = Dark Shard
+Crafting_ingredient_A_count = 3
+Craft_required_lvl = 102
+Type = Holdable
+World_obj_path = Equipment/holdables/new-weapon-models/Sniper
+Equip_required_stat = Attack
+Equip_required_stat_lvl = 66
+Market Cost = CALCULATE
+
+Ranged Weapon = true
+Ranged_weapon_projectile_speed = 0.6
+Damage Base = 25
+
+CopyPaintLayout = Ancient Sniper
+Default Coloring = Weapon - Dark
+
+Vendor0 = Ranged Weapons
+NumSell = 1
+
+show_model3d = true
+Copy3dModelPosition = Ancient Sniper
+
+weapon_display_copy = Ancient Sniper

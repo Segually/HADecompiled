@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!43 &4300000
 Mesh:
-  serializedVersion: 10
+  serializedVersion: 11
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31,7 +31,7 @@ Mesh:
   m_VariableBoneCountWeights:
     m_Data:
   m_MeshCompression: 3
-  m_IsReadable: 1
+  m_IsReadable: 0
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
@@ -107,9 +107,9 @@ Mesh:
       m_BitSize: 10
     m_UV:
       m_NumItems: 260
-      m_Range: 0.99996674
+      m_Range: 0.9892154
       m_Start: 0
-      m_Data: 07da00da00d007d82ad832d032da2ada06f307f307fb03ff00f300fd0dff0dfb2ada07da07d82ad80cf60df90dfb07fb09f307f3ac9fbf9fbfb9aca453a440b9409f539faf60ac5fac4bb840bf60bf469f409f4b539fac9faca453a4a1589f509f4bac4ba75eac5fabddbcddbcc6abd95ad949c649dd5add743478378c238a0b64247d0ba32598305addabddabd95ad9893a943598308c237e3a783770f773f773fc70f860f85dfc5df760f770ec70ec70e872e673ec73e76ee66ee879fb8efb8efc79fc8beb8be98be88ee88cec8eec00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      m_Data: 3a773277326d3a755d75656d65775d7739903a913a99359d3290329b3f9d3f995d773a773a755d753e943f973f993a993c913a91aea1c1a1c1bbaea654a640bb40a154a1b161ae60ae4cba40c161c147a141a14c54a1aea1aea654a6a359a151a14cae4ca95fae60ade0bee0bec9addb5bdb49c949e05be0753579378d238c0c65257f0ba5259a305be0ade0addb5bdb8b3b95359a308d237f3b793771fa75fa75ff71fb61fb5eff5efa61fa72ee71ee71eb73e975ee75ea6fe96feb7afe8ffe8fff7aff8ded8ceb8cea8fea8eef8fef00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
       m_BitSize: 8
     m_Normals:
       m_NumItems: 52
@@ -154,9 +154,10 @@ Mesh:
     m_Center: {x: 0, y: -0.051766753, z: 0}
     m_Extent: {x: 1.0019531, y: 0.9501864, z: 0.001953125}
   m_MeshUsageFlags: 0
+  m_CookingOptions: 30
   m_BakedConvexCollisionMesh:
   m_BakedTriangleCollisionMesh:
-  m_MeshMetrics[0]: 104.89973
+  m_MeshMetrics[0]: 104.90001
   m_MeshMetrics[1]: 16.040419
   m_MeshOptimizationFlags: -1
   m_StreamData:

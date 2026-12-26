@@ -3,6 +3,15 @@ Name_POR = Pequena Estalagmite Oceânica
 Name_SPN = Pequeña estalagmita oceánica
 Name_RUS = Маленький океанский сталагмит
 Name_IND = Stalagmit Laut Kecil
+Name_ARB = نتوء كهفي بحري صغير
+Name_GER = Kleiner Ozeanstalagmit
+Name_JAP = 小さな海の石筍
+Name_KOR = 작은 바다 석순
+Name_POL = Mały oceaniczny stalagmit
+Name_TRK = Küçük Okyanus Stalagmiti
+Name_VTN = Măng đá biển nhỏ
+Name_FRN = Petite stalagmite marine
+Name_ITA = Piccola stalagmite oceanica
 
 Inventory_sprite_path = item bonsai tree
 Type = Place_in_world
@@ -11,5 +20,8 @@ World_geometry = 1_by_1
 
 tool_required_to_move = Drill
 
-not_obtainable = true
+not_obtainable = creative_only
 
+show_model3d = true
+Copy3dModelPosition = Small Black Stalagmite
+model3d_override_glow_col = faint_white

@@ -1,0 +1,140 @@
+Name_POR=O Festeiro
+Name_RUS=Мистер Вечеринка
+Name_IND=Si Tukang Pesta
+Name_SPN=El Amo de la Fiesta
+Name_TAI=ปาร์ตี้แมน
+Name_ARB=رجل الحفلة
+Name_GER=Der Partymann
+Name_JAP=パーティーマン
+Name_KOR=파티맨
+Name_POL=Imprezowicz
+Name_TRK=Parti Adamı
+Name_VTN=Anh Chàng Tiệc Tùng
+Name_FRN=Le Fêtard
+Name_ITA=L'Uomo della Festa
+
+----- DIALOGUE -----
+[0]
+otherspeak=IT'S PARTY TIME!!!
+otherspeak_ITA=È ORA DI FESTA!!!
+otherspeak_FRN=C'EST L'HEURE DE LA FÊTE!!!
+otherspeak_VTN=TIỆC BẮT ĐẦU!!!
+otherspeak_TRK=PARTİ ZAMANI!!!
+otherspeak_POL=CZAS NA IMPREZĘ!!!
+otherspeak_KOR=파티 타임이다!!!
+otherspeak_JAP=パーティータイムだ！！！
+otherspeak_GER=JETZT IST PARTYZEIT!!!
+otherspeak_ARB=حان وقت الحفلة!!!
+otherspeak_POR=É HORA DA FESTA!!!
+otherspeak_RUS=ВРЕМЯ ВЕЧЕРИНКИ!!!
+otherspeak_IND=WAKTUNYA PESTA!!!
+otherspeak_SPN=¡¡¡ES HORA DE LA FIESTA!!!
+otherspeak_TAI=ได้เวลาปาร์ตี้แล้ว!!!
+goto=001
+
+[1]
+otherspeak=Do you have any gift codes to redeem?
+otherspeak_ITA=Hai dei codici regalo da riscattare?
+otherspeak_FRN=Tu as des codes cadeaux à échanger ?
+otherspeak_VTN=Bạn có mã quà tặng để đổi không?
+otherspeak_TRK=Kullanacak hediye kodun var mı?
+otherspeak_POL=Masz jakieś kody do zrealizowania?
+otherspeak_KOR=교환할 선물 코드가 있나요?
+otherspeak_JAP=引き換えるギフトコードは持ってる？
+otherspeak_GER=Hast du Geschenkcodes zum Einlösen?
+otherspeak_ARB=هل لديك أي أكواد هدايا لاستبدالها؟
+otherspeak_POR=Você tem algum código de presente para resgatar?
+otherspeak_RUS=Есть промокоды для активации?
+otherspeak_IND=Punya kode redeem yang mau ditukarkan?
+otherspeak_SPN=¿Tienes algún código de regalo para canjear?
+otherspeak_TAI=มีโค้ดของขวัญมาแลกไหม?
+goto=002
+
+[2]
+optionA=Yes
+optionA_ITA=Sì
+optionA_FRN=Oui
+optionA_VTN=Có
+optionA_TRK=Evet
+optionA_POL=Tak
+optionA_KOR=예
+optionA_JAP=はい
+optionA_GER=Ja
+optionA_ARB=نعم
+optionA_POR=Sim
+optionA_RUS=Да
+optionA_IND=Ya
+optionA_SPN=Sí
+optionA_TAI=มี
+optionB=No. Where do I get gift codes?
+optionB_ITA=No. Dove posso ottenere codici regalo?
+optionB_FRN=Non. Où puis-je obtenir des codes cadeaux ?
+optionB_VTN=Không. Tôi lấy mã quà tặng ở đâu?
+optionB_TRK=Hayır. Hediye kodlarını nereden alabilirim?
+optionB_POL=Nie. Skąd mam wziąć kody upominkowe?
+optionB_KOR=아니요. 선물 코드는 어디서 받나요?
+optionB_JAP=いいえ。ギフトコードはどこで入手できるの？
+optionB_GER=Nein. Wo bekomme ich Geschenkcodes her?
+optionB_ARB=لا. من أين أحصل على أكواد هدايا؟
+optionB_POR=Não. Onde consigo códigos de presente?
+optionB_RUS=Нет. Где взять промокоды?
+optionB_IND=Tidak. Di mana saya bisa mendapatkan kode redeem?
+optionB_SPN=No. ¿Dónde consigo códigos de regalo?
+optionB_TAI=ไม่มี แล้วจะหาโค้ดจากที่ไหน?
+gotoA=003
+gotoB=999
+
+[3]
+otherspeak=SHOW ME YOUR CODES!!!
+otherspeak_ITA=MOSTRAMI I TUOI CODICI!!!
+otherspeak_FRN=MONTRE-MOI TES CODES!!!
+otherspeak_VTN=CHO TÔI XEM MÃ CỦA BẠN!!!
+otherspeak_TRK=KODLARINI GÖSTER!!!
+otherspeak_POL=POKAŻ MI SWOJE KODY!!!
+otherspeak_KOR=너의 코드를 보여줘!!!
+otherspeak_JAP=コードを見せてくれ！！！
+otherspeak_GER=ZEIG MIR DEINE CODES!!!
+otherspeak_ARB=أرني أكوادك!!!
+otherspeak_POR=ME MOSTRE SEUS CÓDIGOS!!!
+otherspeak_RUS=ДАВАЙ СВОИ КОДЫ!!!
+otherspeak_IND=TUNJUKKAN KODEMU!!!
+otherspeak_SPN=¡¡¡MUÉSTRAME TUS CÓDIGOS!!!
+otherspeak_TAI=โชว์โค้ดมาเลย!!!
+goto=-123
+
+[999]
+otherspeak=You can receive gift codes by participating in Community Competitions!
+otherspeak_ITA=Puoi ricevere codici regalo partecipando alle Competizioni della Community!
+otherspeak_FRN=Tu peux recevoir des codes cadeaux en participant aux compétitions communautaires !
+otherspeak_VTN=Bạn có thể nhận mã quà tặng bằng cách tham gia các cuộc thi cộng đồng!
+otherspeak_TRK=Topluluk yarışmalarına katılarak hediye kodları alabilirsin!
+otherspeak_POL=Możesz otrzymać kody, biorąc udział w konkursach społeczności!
+otherspeak_KOR=커뮤니티 대회에 참여하면 선물 코드를 받을 수 있어요!
+otherspeak_JAP=コミュニティ大会に参加するとギフトコードがもらえるよ！
+otherspeak_GER=Du kannst Geschenkcodes erhalten, indem du an Community-Wettbewerben teilnimmst!
+otherspeak_ARB=يمكنك الحصول على أكواد هدايا بالمشاركة في مسابقات المجتمع!
+otherspeak_POR=Você pode receber códigos de presente participando das Competições da Comunidade!
+otherspeak_RUS=Промокоды можно получить, участвуя в конкурсах сообщества!
+otherspeak_IND=Kamu bisa dapat kode redeem dengan ikut Kompetisi Komunitas!
+otherspeak_SPN=¡Puedes obtener códigos de regalo participando en concursos de la comunidad!
+otherspeak_TAI=คุณสามารถรับโค้ดของขวัญได้โดยเข้าร่วมกิจกรรมการแข่งขันของคอมมูนิตี้!
+goto=1000
+
+[1000]
+otherspeak=Click the 'Community' button on the main menu for more details!
+otherspeak_ITA=Clicca il pulsante 'Community' nel menu principale per maggiori dettagli!
+otherspeak_FRN=Clique sur le bouton 'Community' dans le menu principal pour plus de détails !
+otherspeak_VTN=Nhấn nút 'Cộng đồng' trên menu chính để biết thêm chi tiết!
+otherspeak_TRK=Daha fazla bilgi için ana menüdeki 'Topluluk' butonuna tıkla!
+otherspeak_POL=Kliknij przycisk 'Społeczność' w menu głównym, aby uzyskać więcej informacji!
+otherspeak_KOR=자세한 내용은 메인 메뉴에서 'Community' 버튼을 클릭하세요!
+otherspeak_JAP=詳細はメインメニューの「コミュニティ」ボタンをクリックしてね！
+otherspeak_GER=Klicke im Hauptmenü auf die Schaltfläche 'Community' für mehr Details!
+otherspeak_ARB=اضغط زر 'المجتمع' في القائمة الرئيسية لمزيد من التفاصيل!
+otherspeak_POR=Clique no botão "Comunidade" no menu principal para mais detalhes!
+otherspeak_RUS=Нажми кнопку «Сообщество» в главном меню, чтобы узнать подробности!
+otherspeak_IND=Klik tombol "Komunitas" di menu utama untuk info lebih lanjut!
+otherspeak_SPN=¡Haz clic en el botón 'Comunidad' del menú principal para más detalles!
+otherspeak_TAI=คลิกปุ่ม 'Community' ที่เมนูหลักเพื่อดูรายละเอียดเพิ่มเติม!
+goto=-1
+

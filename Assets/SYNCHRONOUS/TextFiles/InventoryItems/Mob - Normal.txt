@@ -3,7 +3,17 @@ Name_POR = Criatura - Normal
 Name_SPN = Enemigo - Normal
 Name_RUS = Моб - Нормальный
 Name_IND = Gerombolan - Normal
+Name_ARB = وحش - عادي
+Name_GER = Gegner - Normal
+Name_JAP = 通常モブ
+Name_KOR = 일반 몹
+Name_POL = Zwykły mob
+Name_TRK = Düşman - Normal
+Name_VTN = Quái - Bình thường
+Name_FRN = Monstre - Normal
+Name_ITA = Nemico - Normale
 
+Inventory_sprite_path = item mob normal
 Type = Place_in_world
 DEBUG_World_obj_path = Buildables/DEBUG-mob-spawn
 World_geometry = 1_by_1
@@ -12,7 +22,7 @@ tool_required_to_move = Drill
 
 is_simple_mob = true
 
-not_obtainable = true
+not_obtainable = creative_only
 
 
 Pollinator Regen Level = 3

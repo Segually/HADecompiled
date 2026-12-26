@@ -8,6 +8,24 @@ Name_POR = Lança de Magma
 Name_SPN = Hasta de Magma
 Name_RUS = Магма Хаста
 Name_IND = Magma Hasta
+Name_ARB = رمح الصهارة
+Description_ARB = رمح من الصهارة يشعل الأعداء مع كل طعنة
+Name_FRN = Lance de magma
+Description_FRN = Une lance en magma qui embrase les ennemis à chaque estoc.
+Name_GER = Magma-Hasta
+Description_GER = Eine feurige Hasta, die bei jedem Stoß Gegner in Flammen setzt.
+Name_ITA = Lancia Lavica
+Description_ITA = Una lancia infuocata che può bruciare i nemici a ogni colpo.
+Name_JAP = 溶岩の槍
+Description_JAP = 一突きごとに敵を燃やす、炎を宿した槍
+Name_KOR = 마그마 창
+Description_KOR = 찌를 때마다 적을 불태우는 화염의 창
+Name_POL = Magmowa włócznia
+Description_POL = Ognista włócznia, która przy każdym pchnięciu podpala wrogów.
+Name_TRK = Lav Mızrağı
+Description_TRK = Her saplamada düşmanları yakabilen alevli mızrak.
+Name_VTN = Giáo Dung Nham
+Description_VTN = Chiếc giáo rực lửa, mỗi nhát đâm đều thiêu đốt kẻ địch.
 Description = A fiery hasta that can set enemies ablaze with each thrust
 
 Crafting_ingredient_A = Magmite Ore
@@ -23,7 +41,7 @@ Vendor0 = Weapons
 
 Damage Base = 20
 Damage Perk = perk_ignite
-Damage Perk Odds = 0.5
+Damage Perk Odds = 0.25
 
 CopyPaintLayout = Ice Hasta
 Default Coloring = Weapon - Magma
