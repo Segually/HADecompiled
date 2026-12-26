@@ -487,7 +487,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 					return false;
 				}
 			}
-			else if (flag && chunkData.floor_model_id == 0)
+			else if (InventoryUtils.IsCaveObject(ZoneDataControl.Instance.curr_zonedata.house_item.item_name) && chunkData.floor_model_id == 0)
 			{
 				return false;
 			}

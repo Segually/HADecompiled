@@ -479,7 +479,7 @@ public class CombatControl : MonoBehaviour, OrderedStart
 
 	public static int GetHpMaxMob(int mob_level)
 	{
-		return (int)((float)(mob_level - 3) * 2f) + 2;
+		return (int)((float)(int)Mathf.Max(mob_level - 3, 0f) * 2f) + 2;
 	}
 
 	public static int GetHpRegenPlayer(int player_hp_max, float hp_regen_slider)

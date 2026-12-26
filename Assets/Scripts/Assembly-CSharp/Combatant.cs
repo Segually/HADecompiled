@@ -692,7 +692,7 @@ public class Combatant : MonoBehaviour
 			yellow_width = Mathf.Lerp(yellow_width, yellow_goto_width, Time.deltaTime * 7f);
 			yellow_X = Mathf.Lerp(yellow_X, yellow_goto_X, Time.deltaTime * 7f);
 			healthbarYellow.rectTransform.sizeDelta = new Vector2(yellow_width, 9.4f);
-			healthbarYellow.transform.localPosition = new Vector3(yellow_X, healthbarYellow.transform.localPosition.y, healthbarYellow.transform.localPosition.z);
+			healthbarYellow.transform.localPosition = new Vector3(yellow_X, healthbarYellow.transform.localPosition.y, 0f);
 		}
 	}
 
@@ -832,7 +832,7 @@ public class Combatant : MonoBehaviour
 		if (healthbarGreen != null)
 		{
 			healthbarGreen.rectTransform.sizeDelta = new Vector2(yellow_goto_width, 9.4f);
-			healthbarGreen.transform.localPosition = new Vector3(yellow_goto_X, healthbarGreen.transform.localPosition.y, healthbarGreen.transform.localPosition.z);
+			healthbarGreen.transform.localPosition = new Vector3(yellow_goto_X, healthbarGreen.transform.localPosition.y, 0f);
 		}
 		if (mob_type == TYPE_T.creature)
 		{
