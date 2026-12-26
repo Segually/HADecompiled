@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AudioControl : MonoBehaviour, OrderedStart
+public class AudioControl : MonoBehaviour
 {
 	public static AudioControl Instance;
 
@@ -83,33 +83,6 @@ public class AudioControl : MonoBehaviour, OrderedStart
 	private bool music_paused;
 
 	private bool battle_music_playing;
-
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-		}
-	}
-
-	public void Start_1()
-	{
-		if (this == Instance)
-		{
-			source_background_music = base.gameObject.AddComponent<AudioSource>();
-			source_custom_music = base.gameObject.AddComponent<AudioSource>();
-			source_custom_music.loop = true;
-			source_effects = base.gameObject.AddComponent<AudioSource>();
-			source_rand = base.gameObject.AddComponent<AudioSource>();
-			source_player_footsteps0 = base.gameObject.AddComponent<AudioSource>();
-			source_player_footsteps1 = base.gameObject.AddComponent<AudioSource>();
-			source_player_footsteps2 = base.gameObject.AddComponent<AudioSource>();
-			source_otherGiant_footsteps0 = base.gameObject.AddComponent<AudioSource>();
-			source_otherGiant_footsteps1 = base.gameObject.AddComponent<AudioSource>();
-			source_otherGiant_footsteps2 = base.gameObject.AddComponent<AudioSource>();
-			PlayMenuMusic();
-		}
-	}
 
 	public void PlayFootstepSound(GameObject obj, string sfx_name, int index, float pitch, float vol)
 	{
@@ -385,6 +358,37 @@ public class AudioControl : MonoBehaviour, OrderedStart
 				StopCoroutine(iterate_tracks_t);
 			}
 			iterate_tracks_t = null;
+		}
+	}
+
+
+	public void Init()
+	{
+		TrySetDefaults();
+		source_background_music = base.gameObject.AddComponent<AudioSource>();
+		source_custom_music = base.gameObject.AddComponent<AudioSource>();
+		source_custom_music.loop = true;
+		source_effects = base.gameObject.AddComponent<AudioSource>();
+		source_rand = base.gameObject.AddComponent<AudioSource>();
+		source_player_footsteps0 = base.gameObject.AddComponent<AudioSource>();
+		source_player_footsteps1 = base.gameObject.AddComponent<AudioSource>();
+		source_player_footsteps2 = base.gameObject.AddComponent<AudioSource>();
+		source_otherGiant_footsteps0 = base.gameObject.AddComponent<AudioSource>();
+		source_otherGiant_footsteps1 = base.gameObject.AddComponent<AudioSource>();
+		source_otherGiant_footsteps2 = base.gameObject.AddComponent<AudioSource>();
+		PlayMenuMusic();
+	}
+
+
+	private void TrySetDefaults()
+	{
+		if (PlayerPrefs.GetInt("volume_defaults_set") == 0)
+		{
+			PlayerPrefs.SetInt("volume_BGmusic", 6);
+			PlayerPrefs.SetInt("volume_sfx", 6);
+			PlayerPrefs.SetInt("volume_footsteps", 6);
+			PlayerPrefs.SetInt("volume_musicBoxes", 6);
+			PlayerPrefs.SetInt("volume_defaults_set", 1);
 		}
 	}
 }

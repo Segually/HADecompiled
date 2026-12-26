@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -583,13 +584,13 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 		this.curr_NPC_display_name = curr_NPC_display_name;
 		this.curr_NPC_combo_text = curr_NPC_combo_text;
 		this.focus_type = focus_type;
+		GraphicsControl.Instance.TryEnableFog();
 		switch (focus_type)
 		{
 		case focus_type_t.stationary_npc:
 			if (npc_obj.transform.Find("creature-go-here").childCount > 0)
 			{
 				curr_NPC_obj = npc_obj.transform.Find("creature-go-here").GetChild(0).gameObject;
-				curr_NPC_obj.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
 			}
 			else
 			{
@@ -600,7 +601,6 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 		{
 			LiteModel myCreatureModel = npc_obj.GetComponent<SharedCreature>().myCreatureModel;
 			curr_NPC_obj = myCreatureModel.gameObject;
-			myCreatureModel.animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
 			break;
 		}
 		case focus_type_t.painting:
@@ -627,8 +627,8 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 		GameController.Instance.player.GetComponent<SharedCreature>().myCreatureModel.gameObject.SetActive(false);
 		WindowPrefabsControl.Instance.CreateScreen("Dialogue - header", WindowPrefabsControl.build_into_t.GAME_CTR);
 		WindowPrefabsControl.Instance.GetScreen("Dialogue - header").GetComponent<Animation>().Play("dialoguebobble");
-		Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("Dialogue - header", "npc name");
-		Text textLegacy2 = WindowPrefabsControl.Instance.GetTextLegacy("Dialogue - header", "npc combo");
+		TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("Dialogue - header", "npc name");
+		TextMeshProUGUI textLegacy2 = WindowPrefabsControl.Instance.GetText("Dialogue - header", "npc combo");
 		Image image = WindowPrefabsControl.Instance.GetImage("Dialogue - header", "backdrop");
 		textLegacy.text = curr_NPC_display_name;
 		textLegacy2.text = curr_NPC_combo_text;
@@ -660,7 +660,7 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 
 	private void NewShowText(string voice)
 	{
-		WindowPrefabsControl.Instance.GetTextMeshPro("Dialogue - other talk", "text").text = "";
+		WindowPrefabsControl.Instance.GetText("Dialogue - other talk", "text").text = "";
 		string text = (string)curr_other_dialogue["type"];
 		string text2 = (string)curr_other_dialogue["text"];
 		switch (text)
@@ -684,6 +684,13 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			InventoryItem inventoryItem = QuestControl.Instance.GetCollectablesRemaining(quest_name, progress)[index];
 			text2 += inventoryItem.item_name;
 			WindowPrefabsControl.Instance.GetObject("Dialogue - other talk", "item").GetComponent<ItemSprite>().RedrawBasic(inventoryItem, 1);
+			curr_dialogue_animation = new DialogueAnimation(text2, voice, -1, -1, "", true);
+			break;
+		}
+		case "show_item":
+		{
+			InventoryItem item = new InventoryItem((string)curr_other_dialogue["item_name"]);
+			WindowPrefabsControl.Instance.GetObject("Dialogue - other talk", "item").GetComponent<ItemSprite>().RedrawBasic(item, 1);
 			curr_dialogue_animation = new DialogueAnimation(text2, voice, -1, -1, "", true);
 			break;
 		}
@@ -751,7 +758,7 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			case -77:
 			{
 				bool flag = DevBuildControl.Instance.IsLockedByDev(GameController.Instance.interacting_element_item);
-				bool flag2 = inventory_ctr.Instance.is_locked_by_player(GameController.Instance.interacting_element_item);
+				bool flag2 = inventory_ctr.Instance.IsLockedByPlayer(GameController.Instance.interacting_element_item);
 				if (!flag)
 				{
 					if (!flag2)
@@ -771,46 +778,37 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			case -66:
 			{
 				GameController.Instance.interacting_element_item.GetString("npc_display_name");
-				string @string = GameController.Instance.interacting_element_item.GetString("companion_owner");
-				int num = 0;
-				if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host && !LandClaimControl.Instance.LandOwnedByMe(ChunkControl.Instance.player_zone, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ))
+				GameController.Instance.interacting_element_item.GetString("companion_owner");
+				int count = CompanionController.Instance.active_companions.Count;
+				if (count < 2)
 				{
-					num = ((@string != PlayerData.Instance.GetGlobalString("username_lower")) ? 4 : 0);
-				}
-				if (!GameServerConnector.Instance.FullyInGame() || CompanionController.Instance.active_companions.Count + 1 <= GameServerReceiver.Instance.max_companions)
-				{
-					if (num == 0)
-					{
-						if (CompanionController.Instance.active_companions.Count < 2)
-						{
-							CompanionController.Instance.AcceptCompanionFollow();
-							num = 0;
-						}
-						else
-						{
-							num = 1;
-						}
-					}
-				}
-				else
-				{
-					num = 2;
+					CompanionController.Instance.AcceptCompanionFollow();
 				}
 				WindowControl.Instance.PressClose();
-				switch (num)
+				if (count >= 2)
 				{
-				case 4:
-					PopupControl.Instance.ShowMessage("Cannot Follow!\n<color=#aaaaaa>Companion belongs to " + @string + "</color>", PopupControl.context.message);
-					break;
-				case 2:
-					PopupControl.Instance.ShowMessage("You can't have more than " + GameServerReceiver.Instance.max_companions + " followers on this server!", PopupControl.context.message);
-					break;
-				case 1:
 					PopupControl.Instance.ShowMessage("You can only have 2 followers at a time!", PopupControl.context.message);
-					break;
 				}
 				return;
 			}
+			case -456:
+				if (WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.youtube_subscribe))
+				{
+					GameObject gameObject = WindowPrefabsControl.Instance.CreateScreen("Youtube Subscribe", WindowPrefabsControl.build_into_t.mini_window);
+					YoutubeSubscribeCtr.Instance = gameObject.GetComponent<YoutubeSubscribeCtr>();
+					YoutubeSubscribeCtr.Instance.Init();
+					CloseWithIntentionOfMiniwindow(false);
+				}
+				return;
+			case -123:
+				if (WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.gift_receive))
+				{
+					GameObject gameObject2 = WindowPrefabsControl.Instance.CreateScreen("Gifts", WindowPrefabsControl.build_into_t.mini_window);
+					GiftsControl.Instance = gameObject2.GetComponent<GiftsControl>();
+					GiftsControl.Instance.Init();
+					CloseWithIntentionOfMiniwindow(false);
+				}
+				return;
 			case -55:
 				CompanionController.Instance.AcceptFreeCompanion();
 				break;
@@ -833,7 +831,7 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 		{
 			int key2 = (int)curr_dialogue_data_[key]["goto_success"];
 			int key3 = (int)curr_dialogue_data_[key]["goto_failure"];
-			ProceedTo((!GameServerConnector.Instance.FullyInGame() || GameServerConnector.Instance.is_host) ? key2 : key3);
+			ProceedTo(key2);
 			return;
 		}
 		case "test_has_all_quest_items":
@@ -992,8 +990,8 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			if (text3 != "")
 			{
 				WindowPrefabsControl.Instance.CreateScreen("Dialogue - 2 options", WindowPrefabsControl.build_into_t.GAME_CTR);
-				Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("Dialogue - 2 options", "option text L");
-				Text textLegacy2 = WindowPrefabsControl.Instance.GetTextLegacy("Dialogue - 2 options", "option text R");
+				TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("Dialogue - 2 options", "option text L");
+				TextMeshProUGUI textLegacy2 = WindowPrefabsControl.Instance.GetText("Dialogue - 2 options", "option text R");
 				textLegacy.text = text2;
 				textLegacy2.text = text3;
 				if (num3 == -99)
@@ -1040,7 +1038,7 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			else
 			{
 				WindowPrefabsControl.Instance.CreateScreen("Dialogue - 1 option", WindowPrefabsControl.build_into_t.GAME_CTR);
-				Text textLegacy3 = WindowPrefabsControl.Instance.GetTextLegacy("Dialogue - 1 option", "option text");
+				TextMeshProUGUI textLegacy3 = WindowPrefabsControl.Instance.GetText("Dialogue - 1 option", "option text");
 				textLegacy3.text = text2;
 				if (num3 == -99)
 				{
@@ -1065,9 +1063,18 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			}
 			return;
 		}
+		case "test_global_bool":
+		{
+			string key2 = (string)curr_dialogue_data_[key]["global_bool_name"];
+			int key3 = (int)curr_dialogue_data_[key]["goto_success"];
+			int key4 = (int)curr_dialogue_data_[key]["goto_failure"];
+			ProceedTo((PlayerData.Instance.GetGlobalShort(key2) == 1) ? key3 : key4);
+			return;
+		}
 		case "NPC_speak":
 		case "important_speak":
 		case "show_quest_item":
+		case "show_item":
 		case "show_quest_reward":
 			curr_other_dialogue = curr_dialogue_data_[key];
 			BlobbleCurrText();
@@ -1080,17 +1087,21 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 	{
 		if ((focus_type == focus_type_t.stationary_npc || focus_type == focus_type_t.moving_npc) && curr_NPC_obj != null && curr_NPC_obj.GetComponent<LiteModel>() != null)
 		{
-			curr_NPC_obj.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.DefaultAnimationChoppiness();
 		}
-		curr_NPC_obj = null;
 		focus_type = focus_type_t.none;
+		GraphicsControl.Instance.TryDisableFog();
+		curr_NPC_obj = null;
 		GameController.Instance.player.GetComponent<SharedCreature>().myCreatureModel.gameObject.SetActive(true);
 		if (delayed_initial_blobble_t != null)
 		{
 			StopCoroutine(delayed_initial_blobble_t);
 			delayed_initial_blobble_t = null;
 		}
-		curr_dialogue_animation = null;
+		if (curr_dialogue_animation != null)
+		{
+			curr_dialogue_animation.Stop();
+			curr_dialogue_animation = null;
+		}
 		WindowPrefabsControl.Instance.DestroyScreen("Dialogue - header");
 		WindowPrefabsControl.Instance.DestroyScreen("Dialogue - other talk");
 		WindowPrefabsControl.Instance.DestroyScreen("Dialogue - next");
@@ -1102,11 +1113,6 @@ public class DialogueControl : MonoBehaviour, OrderedStart
 			GameplayGUIControl.Instance.ShowNotif(QuestControl.Instance.quest_notif_on_exit_dialogue, DevBuildControl.Instance.quest_updated_ico, new OnNotifClick(OnNotifClick.type.quests));
 			QuestControl.Instance.quest_notif_on_exit_dialogue = "";
 		}
-		if (send_release_object)
-		{
-			GameServerSender.Instance.SendReleaseInteractingObject();
-		}
-		GameServerReceiver.Instance.HideReportObjectButton();
 	}
 
 	public void BlobbleCurrText()

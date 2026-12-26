@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -55,6 +56,18 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		public Vector3 pos;
 
 		public float time_til_deload = -1f;
+
+
+		public bool playback_started;
+
+
+		public bool is_waiting_for_notes;
+
+
+		public Coroutine play_start_routine;
+
+
+		public HashSet<string> reserved_note_paths = new HashSet<string>();
 	}
 
 	public class schedule_action
@@ -225,7 +238,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 	{
 		save_screen_open = false;
 		PopupControl.Instance.SetButtonWasPressed();
-		Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("MusicBox-savescreen", "save_recordname_inputtext");
+		TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("MusicBox-savescreen", "save_recordname_inputtext");
 		Image image = WindowPrefabsControl.Instance.GetImage("MusicBox-savescreen", "customize_record_header_rec");
 		ExtraInventoryData extraInventoryData = new ExtraInventoryData();
 		extraInventoryData.SetShort("record_col_R", (int)(image.color.r * 100f));
@@ -452,9 +465,9 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	public void ClearLoadedSongs()
 	{
-		if (AnySongPlaying())
+		foreach (string item in new List<string>(song_instances.Keys))
 		{
-			StopAllNotesAllSongs();
+			stop_song(item, false);
 		}
 		song_instances.Clear();
 	}
@@ -498,13 +511,13 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 			WindowPrefabsControl.Instance.GetObject("MusicBox-savescreen", "color_swatch_" + i).GetComponent<Image>().color = record_save_possible_colors[i];
 		}
 		WindowPrefabsControl.Instance.GetImage("MusicBox-savescreen", "customize_record_header_rec").color = record_save_possible_colors[0];
-		WindowPrefabsControl.Instance.GetTextLegacy("MusicBox-savescreen", "save_recordname_inputtext").transform.parent.GetComponent<InputField>().SetTextWithoutNotify("New Song");
+		WindowPrefabsControl.Instance.GetText("MusicBox-savescreen", "save_recordname_inputtext").transform.parent.GetComponent<TMP_InputField>().SetTextWithoutNotify("New Song");
 	}
 
 	private void open_record_select_screen(string text)
 	{
 		WindowPrefabsControl.Instance.CreateScreen("INVENTORY-pickItem", WindowPrefabsControl.build_into_t.mini_window);
-		WindowPrefabsControl.Instance.GetTextLegacy("INVENTORY-pickItem", "saveload_text").text = text;
+		WindowPrefabsControl.Instance.GetText("INVENTORY-pickItem", "saveload_text").text = text;
 		inventory_ctr.Instance.LayOutInvSlots(false, false, inventory_ctr.slots_positionings.show_15_centered, false, inventory_ctr.Instance.NumPlayerPages(), false, "", inventory_ctr.fusion_button.hide);
 		inventory_ctr.Instance.RedrawInventorySlots();
 		WindowPrefabsControl.Instance.DestroyScreen("MusicBox");
@@ -565,7 +578,6 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		WindowPrefabsControl.Instance.DestroyScreen("MusicBox");
 		WindowPrefabsControl.Instance.DestroyScreen("MusicBox-savescreen");
 		WindowPrefabsControl.Instance.DestroyScreen("INVENTORY-pickItem");
-		GameServerSender.Instance.SendReleaseInteractingObject();
 	}
 
 	public void HideAllNotes()
@@ -599,7 +611,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	private void set_song_speed_text()
 	{
-		WindowPrefabsControl.Instance.GetTextLegacy("MusicBox", "song_speed_text").text = song_open.song_speed * 10 + "%";
+		WindowPrefabsControl.Instance.GetText("MusicBox", "song_speed_text").text = song_open.song_speed * 10 + "%";
 	}
 
 	public void press_octave(int octave)
@@ -716,7 +728,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	private void reset_page_number()
 	{
-		WindowPrefabsControl.Instance.GetTextLegacy("MusicBox", "page_number").text = "Page " + (curr_page + 1) + "/" + song_open.slice_structs.Count / time_slices_length;
+		WindowPrefabsControl.Instance.GetText("MusicBox", "page_number").text = "Page " + (curr_page + 1) + "/" + song_open.slice_structs.Count / time_slices_length;
 	}
 
 	public void press_song_speed_button(int dir)
@@ -773,7 +785,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	private void set_instrument_text()
 	{
-		Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("MusicBox", "instrument_text");
+		TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("MusicBox", "instrument_text");
 		textLegacy.text = instruments[instrument_selected].name;
 		textLegacy.color = instruments[instrument_selected].color;
 		WindowPrefabsControl.Instance.GetObject("MusicBox", "instrument_minus").GetComponent<CanvasGroup>().alpha = ((instrument_selected != 0) ? 1f : 0.35f);
@@ -821,7 +833,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 	{
 		if (song_instances.ContainsKey(song_key))
 		{
-			StopAllNotesOneSong(song_instances[song_key]);
+			stop_song(song_key, false);
 			song_instances.Remove(song_key);
 		}
 	}
@@ -854,6 +866,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 			}
 			foreach (string item in list)
 			{
+				stop_song(item, false);
 				song_instances.Remove(item);
 			}
 		}
@@ -991,7 +1004,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	private void redraw_note_ticks(int slice_id)
 	{
-		Texture2D texture2D = new Texture2D(8, 80, TextureFormat.ARGB32, false);
+		Texture2D texture2D = SpriteCreateUtil.CreateTexture2D(8, 80, TextureFormat.ARGB32, "music_box_slice_tex");
 		texture2D.filterMode = FilterMode.Point;
 		Color[] array = new Color[640];
 		for (int i = 0; i < 640; i++)
@@ -1019,7 +1032,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		}
 		texture2D.SetPixels(0, 0, 8, 80, array);
 		texture2D.Apply();
-		Sprite sprite = Sprite.Create(texture2D, new Rect(0f, 0f, texture2D.width, texture2D.height), new Vector2(0.5f, 0.5f));
+		Sprite sprite = SpriteCreateUtil.CreateSpriteFromGeneratedTexture(texture2D, "music_box_slice_spr");
 		WindowPrefabsControl.Instance.GetObject("MusicBox", "timeslice_" + slice_id % time_slices_length).transform.Find("note_ticks").GetComponent<Image>().sprite = sprite;
 	}
 
@@ -1111,7 +1124,6 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		gameObject.GetComponent<MusicNote>().PlayNote(octave_start + key_id, instrument_selected, false, 0f);
 		gameObject.GetComponent<MusicNote>().DoSpecialFunctionality();
 		gameObject.transform.SetParent(music_notes_parent_obj.transform);
-		GameServerSender.Instance.SendMusicBoxRealtimeNotePress(octave_start, key_id, instrument_selected, 1);
 		remove_fingernote_if_exists(key_id);
 		finger_presses.Add(key_id, gameObject.GetComponent<MusicNote>());
 	}
@@ -1257,10 +1269,6 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		{
 			return;
 		}
-		if (GameServerConnector.Instance.FullyInGame() && finger_presses.ContainsKey(key_id))
-		{
-			GameServerSender.Instance.SendMusicBoxRealtimeNotePress(get_octave_start(), key_id, instrument_selected, 0);
-		}
 		remove_fingernote_if_exists(key_id);
 		if (song_open.slice_selected_ == -1 || curr_is_npcbox)
 		{
@@ -1354,14 +1362,14 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		set_playpause_button();
 	}
 
-	public void AutoplaySong(string box_key, Vector3 pos)
+	public void AutoplaySong(string box_key)
 	{
 		play_song(song_instances[box_key], true);
 	}
 
 	public void Update()
 	{
-		mouse_down = GamepadInput.Instance.GetMouseButton();
+		mouse_down = GamepadInput.Instance.GetLMB();
 		if (WindowControl.Instance.curr_miniwindow != WindowControl.miniwindow_type_t.musicbox || save_screen_open || load_screen_open || song_open.is_playing)
 		{
 			return;
@@ -1389,7 +1397,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 				}
 			}
 		}
-		if (GamepadInput.Instance.GetMouseButtonDown())
+		if (GamepadInput.Instance.GetLMBDown())
 		{
 			check_press_in = 2;
 		}
@@ -1427,9 +1435,9 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	public void StopAllNotesAllSongs()
 	{
-		foreach (KeyValuePair<string, song_struct> song_instance in song_instances)
+		foreach (string item in new List<string>(song_instances.Keys))
 		{
-			StopAllNotesOneSong(song_instance.Value);
+			stop_song(item, false);
 		}
 	}
 
@@ -1448,28 +1456,22 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 
 	public void play_song(song_struct song, bool try_pause_bg_music)
 	{
-		if (try_pause_bg_music && all_music_box_volume_mod != 0f)
+		if (song != null && !song.playback_started && !song.is_waiting_for_notes)
 		{
-			AudioControl.Instance.PauseBackgroundMusic();
+			song.is_playing = true;
+			song.play_start_routine = StartCoroutine(PlaySong_WhenNotesReady(song, try_pause_bg_music));
 		}
-		song.is_playing = true;
-		song.schedule_iterator = 1;
-		song.new_multinote_in = 0;
-		song.play_schedule = new Dictionary<int, List<schedule_action>>();
-		for (int i = 0; i < song.slice_structs.Count; i++)
-		{
-			song.play_schedule.Add(i, new List<schedule_action>());
-		}
-		int num = ((song.slice_selected_ != -1) ? (song.slice_selected_ + 1) : 0);
-		int n_slices = Mathf.Min(multi_note_every_n_slices - num % multi_note_every_n_slices, song.slice_structs.Count - num);
-		play_multi_note(song, num, n_slices);
 	}
 
 	public void stop_song(string song_key, bool try_resume_bg_music)
 	{
 		if (song_instances.ContainsKey(song_key))
 		{
-			StopAllNotesOneSong(song_instances[song_key]);
+			song_struct song = song_instances[song_key];
+			CancelSongPendingStart(song);
+			StopAllNotesOneSong(song);
+			song.playback_started = false;
+			ReleaseSongReservedNotes(song);
 		}
 		if (try_resume_bg_music)
 		{
@@ -1501,7 +1503,7 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 		foreach (KeyValuePair<string, song_struct> song_instance in song_instances)
 		{
 			song_struct value = song_instance.Value;
-			if (!value.is_playing || value.time_til_deload != -1f)
+			if (!value.playback_started || value.time_til_deload != -1f)
 			{
 				continue;
 			}
@@ -1582,5 +1584,131 @@ public class MusicBoxControl : MonoBehaviour, OrderedStart
 			}
 			VisuallySelectTimeslice(value.slice_selected_ % time_slices_length);
 		}
+	}
+
+
+	private List<string> BuildRequiredMusicBoxNotePaths(song_struct song)
+	{
+		HashSet<int> hashSet = new HashSet<int>();
+		for (int i = 0; i < song.slice_structs.Count; i++)
+		{
+			foreach (KeyValuePair<int, instrument_data> instruments_datum in song.slice_structs[i].instruments_data)
+			{
+				hashSet.Add(instruments_datum.Key);
+			}
+		}
+		HashSet<string> hashSet2 = new HashSet<string>();
+		foreach (int item in hashSet)
+		{
+			instrument instrument = instruments[item];
+			if (instrument.non_resource_sfx != null)
+			{
+				continue;
+			}
+			if (!instrument.single_source)
+			{
+				if (!Startup.StringNullOrEmpty(instrument.low_c_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.low_c_path + ".mp3");
+				}
+				if (!Startup.StringNullOrEmpty(instrument.low_f_sh_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.low_f_sh_path + ".mp3");
+				}
+				if (!Startup.StringNullOrEmpty(instrument.middle_c_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.middle_c_path + ".mp3");
+				}
+				if (!Startup.StringNullOrEmpty(instrument.middle_f_sh_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.middle_f_sh_path + ".mp3");
+				}
+				if (!Startup.StringNullOrEmpty(instrument.high_c_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.high_c_path + ".mp3");
+				}
+				if (!Startup.StringNullOrEmpty(instrument.high_f_sh_path))
+				{
+					hashSet2.Add("Assets/Sounds/" + instrument.high_f_sh_path + ".mp3");
+				}
+			}
+			else if (!Startup.StringNullOrEmpty(instrument.middle_c_path))
+			{
+				hashSet2.Add("Assets/Sounds/" + instrument.middle_c_path + ".mp3");
+			}
+		}
+		return new List<string>(hashSet2);
+	}
+
+
+	private void ReleaseSongReservedNotes(song_struct song)
+	{
+		if (song == null || song.reserved_note_paths == null)
+		{
+			return;
+		}
+		foreach (string reserved_note_path in song.reserved_note_paths)
+		{
+			ResourceControl.Instance.ReleaseSfx(reserved_note_path);
+		}
+		song.reserved_note_paths.Clear();
+	}
+
+
+	private void CancelSongPendingStart(song_struct song)
+	{
+		if (song != null)
+		{
+			song.is_waiting_for_notes = false;
+			if (song.play_start_routine != null)
+			{
+				StopCoroutine(song.play_start_routine);
+				song.play_start_routine = null;
+			}
+		}
+	}
+
+
+	private IEnumerator PlaySong_WhenNotesReady(song_struct song, bool try_pause_bg_music)
+	{
+		song.is_waiting_for_notes = true;
+		List<string> list = BuildRequiredMusicBoxNotePaths(song);
+		song.reserved_note_paths.Clear();
+		for (int i = 0; i < list.Count; i++)
+		{
+			song.reserved_note_paths.Add(list[i]);
+		}
+		yield return StartCoroutine(ResourceControl.Instance.PreloadAndReserveSfx(list));
+		song.play_start_routine = null;
+		song.is_waiting_for_notes = false;
+		if (!song.is_playing || song.time_til_deload != -1f)
+		{
+			ReleaseSongReservedNotes(song);
+		}
+		else
+		{
+			PlaySong_Internal(song, try_pause_bg_music);
+		}
+	}
+
+
+	private void PlaySong_Internal(song_struct song, bool try_pause_bg_music)
+	{
+		if (try_pause_bg_music && all_music_box_volume_mod != 0f)
+		{
+			AudioControl.Instance.PauseBackgroundMusic();
+		}
+		song.is_playing = true;
+		song.playback_started = true;
+		song.schedule_iterator = 1;
+		song.new_multinote_in = 0;
+		song.play_schedule = new Dictionary<int, List<schedule_action>>();
+		for (int i = 0; i < song.slice_structs.Count; i++)
+		{
+			song.play_schedule.Add(i, new List<schedule_action>());
+		}
+		int num = ((song.slice_selected_ != -1) ? (song.slice_selected_ + 1) : 0);
+		int n_slices = Mathf.Min(multi_note_every_n_slices - num % multi_note_every_n_slices, song.slice_structs.Count - num);
+		play_multi_note(song, num, n_slices);
 	}
 }

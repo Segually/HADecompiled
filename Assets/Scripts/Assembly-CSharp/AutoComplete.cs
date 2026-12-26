@@ -117,19 +117,7 @@ public class AutoComplete : MonoBehaviour
 
 	public void RedrawNibs(string typed_string)
 	{
-		string value = typed_string.ToLower();
-		List<string> list = new List<string>();
-		foreach (KeyValuePair<string, string> item in item_list)
-		{
-			if (item.Key.Contains(value))
-			{
-				list.Add(item.Value);
-				if (list.Count == 2)
-				{
-					break;
-				}
-			}
-		}
+		List<string> list = GetClosestMatches(item_list, typed_string, 2);
 		switch (list.Count)
 		{
 		case 0:
@@ -150,30 +138,59 @@ public class AutoComplete : MonoBehaviour
 		}
 	}
 
-	public void LoadList()
+	public void LoadList(list_type_t list_type = list_type_t.normal)
 	{
+		item_list.Clear();
 		string text;
 		switch (TranslationControl.Instance.use_language)
 		{
 		case TranslationControl.languages.Russian:
-			text = "auto_fill_RUS";
+			text = "RUS";
 			break;
 		case TranslationControl.languages.Portuguese:
-			text = "auto_fill_POR";
+			text = "POR";
 			break;
 		case TranslationControl.languages.Indonesian:
-			text = "auto_fill_IND";
+			text = "IND";
 			break;
 		case TranslationControl.languages.Spanish:
-			text = "auto_fill_SPN";
+			text = "SPN";
 			break;
 		case TranslationControl.languages.Thai:
-			text = "auto_fill_TAI";
+			text = "TAI";
+			break;
+		case TranslationControl.languages.Arabic:
+			text = "ARB";
+			break;
+		case TranslationControl.languages.German:
+			text = "GER";
+			break;
+		case TranslationControl.languages.Japanese:
+			text = "JAP";
+			break;
+		case TranslationControl.languages.Korean:
+			text = "KOR";
+			break;
+		case TranslationControl.languages.Polish:
+			text = "POL";
+			break;
+		case TranslationControl.languages.Turkish:
+			text = "TRK";
+			break;
+		case TranslationControl.languages.Vietnamese:
+			text = "VTN";
+			break;
+		case TranslationControl.languages.French:
+			text = "FRN";
+			break;
+		case TranslationControl.languages.Italian:
+			text = "ITA";
 			break;
 		default:
-			text = "auto_fill_ENG";
+			text = "ENG";
 			break;
 		}
+		text = ((list_type == list_type_t.creative) ? "auto_fill_creative_" : "auto_fill_") + text;
 		bool file_exists = false;
 		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("AutoGen/(Auto Gen) " + text, ref file_exists);
 		if (!file_exists)
@@ -196,5 +213,33 @@ public class AutoComplete : MonoBehaviour
 				}
 			}
 		}
+	}
+
+	public enum list_type_t
+	{
+		normal = 0,
+		creative = 1
+	}
+
+
+	public static List<string> GetClosestMatches(Dictionary<string, string> item_list, string typed_string, int max_matches)
+	{
+		List<string> list = new List<string>();
+		if (item_list != null && max_matches > 0)
+		{
+			string value = ((typed_string != null) ? typed_string : "").ToLower();
+			foreach (KeyValuePair<string, string> item in item_list)
+			{
+				if (item.Key.Contains(value))
+				{
+					list.Add(item.Value);
+					if (list.Count == max_matches)
+					{
+						break;
+					}
+				}
+			}
+		}
+		return list;
 	}
 }

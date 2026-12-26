@@ -181,19 +181,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 
 	public const float chunk_width = 10f;
 
-	private int old_chunk_X;
-
-	private int old_chunk_z;
-
-	public int player_chunk_X;
-
-	public int player_chunk_Z;
-
 	private string player_zone_cache = "overworld";
-
-	private GameObject cached_follow_obj;
-
-	public float view_zoom = 1f;
 
 	public static int newest_biomemap_v = 7;
 
@@ -208,8 +196,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 	public static int curr_chunk_version = 7;
 
 	private Dictionary<string, Chunk> Chunks = new Dictionary<string, Chunk>();
-
-	private string curr_chunk_loading = "";
 
 	public List<GameObject> enable_on_accept = new List<GameObject>();
 
@@ -229,18 +215,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public GameObject follow_obj
-	{
-		get
-		{
-			if (cached_follow_obj == null && GameController.Instance.player != null)
-			{
-				cached_follow_obj = GameController.Instance.player;
-			}
-			return cached_follow_obj;
-		}
-	}
-
 	public void Start_0()
 	{
 		Instance = this;
@@ -249,7 +223,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 	public void Start_1()
 	{
 		LoadGenericBiomeMap();
-		StartCoroutine(TrackPlayerChunk());
 		StartCoroutine(SavePlayerLocationPeriodically());
 		StartCoroutine(TickAllRespawnWatchers());
 		edge_mat_block = new MaterialPropertyBlock();
@@ -690,7 +663,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 				{
 					ChunkGeneratorClouds.GenerateUnexplored(chunkData, chunkX, chunkZ, zone, zoneData.house_item, zoneData.interior_model_chunkX, zoneData.interior_model_chunkZ, zoneData.interior_model_innerX, zoneData.interior_model_innerZ, dictionary);
 				}
-				else if (InventoryUtils.IsPureDimension(zoneData.house_item.item_name) || zoneData.house_item.item_name == "Pocket World Basement")
+				else if (InventoryUtils.IsPureDimension(zoneData.house_item.item_name) || zoneData.house_item.item_name == "Pocket World Basement" || zoneData.house_item.item_name == "Pocket World Basement (Auto Teleport)")
 				{
 					if (zoneData.house_item.item_name == "Pocket World Snow")
 					{
@@ -700,7 +673,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 					{
 						ChunkGeneratorOverworld.GenerateUnexplored(chunkData, chunkX, chunkZ, zone, 3, "frog", "frog", true, dictionary);
 					}
-					else if (zoneData.house_item.item_name == "Pocket World Basement")
+					else if (zoneData.house_item.item_name == "Pocket World Basement" || zoneData.house_item.item_name == "Pocket World Basement (Auto Teleport)")
 					{
 						ChunkGeneratorIndoors.GenerateUnexplored(chunkData, chunkX, chunkZ, zone, zoneData.house_item, zoneData.interior_model_chunkX, zoneData.interior_model_chunkZ, zoneData.interior_model_innerX, zoneData.interior_model_innerZ, dictionary);
 					}
@@ -772,30 +745,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void ClearCachedFollowObj()
-	{
-		cached_follow_obj = null;
-	}
-
-	public void OverrideFollowObject(GameObject to_follow)
-	{
-		cached_follow_obj = to_follow;
-	}
-
-	private IEnumerator TrackPlayerChunk()
-	{
-		while (true)
-		{
-			yield return new WaitForSeconds(0.5f);
-			CalcPlayerChunk();
-			if (old_chunk_X != player_chunk_X || old_chunk_z != player_chunk_Z)
-			{
-				GameplayGUIControl.Instance.UpdateDistanceDisplay();
-				UpdateTerrain(false);
-			}
-		}
-	}
-
 	public void SavePlayerLocation()
 	{
 		if (ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") == "true")
@@ -813,26 +762,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		{
 			return;
 		}
-		if (GameServerConnector.Instance.FullyInGame())
-		{
-			if (!GameServerConnector.Instance.is_host)
-			{
-				if (!GameServerReceiver.Instance.waiting_on_initial_zone_data)
-				{
-					string server_name = GameServerConnector.Instance.server_name;
-					PlayerData.Instance.SetGlobalString(server_name + "player_zone", player_zone_cache);
-					PlayerData.Instance.SetGlobalShort(server_name + "player_chunk_x", value);
-					PlayerData.Instance.SetGlobalShort(server_name + "player_chunk_z", value2);
-					PlayerData.Instance.SetGlobalShort(server_name + "player_inner_x", value3);
-					PlayerData.Instance.SetGlobalShort(server_name + "player_inner_z", value4);
-				}
-				return;
-			}
-		}
-		else if (GameServerConnector.Instance.MidConnect())
-		{
-			return;
-		}
 		PlayerData.Instance.SetSlotString("player_zone", player_zone_cache, PlayerData.filename_t.playerpos);
 		PlayerData.Instance.SetSlotShort("player_chunk_x", value, PlayerData.filename_t.playerpos);
 		PlayerData.Instance.SetSlotShort("player_chunk_z", value2, PlayerData.filename_t.playerpos);
@@ -847,7 +776,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		{
 			yield return new WaitForSeconds(3f);
 			bool flag = GameController.Instance.player == null;
-			if (!GameServerReceiver.Instance.waiting_on_initial_zone_data && !flag && Vector3.Distance(GameController.Instance.player.transform.position, prev_location) > 2.5f)
+			if (!flag && Vector3.Distance(GameController.Instance.player.transform.position, prev_location) > 2.5f)
 			{
 				SavePlayerLocation();
 				prev_location = GameController.Instance.player.transform.position;
@@ -855,9 +784,9 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public Vector3 GetChunkCoords(Vector3 V)
+	public Vector3Int GetChunkCoords(Vector3 V)
 	{
-		return new Vector3(Mathf.FloorToInt(V.x / 10f), 0f, Mathf.FloorToInt(V.z / 10f));
+		return new Vector3Int(Mathf.FloorToInt(V.x / 10f), 0, Mathf.FloorToInt(V.z / 10f));
 	}
 
 	public Vector3 GetInner(Vector3 V)
@@ -882,14 +811,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		return "chunk(" + zone + "," + X + ", " + Z + ")";
 	}
 
-	public void CalcPlayerChunk()
-	{
-		Vector3 vector = ((!(follow_obj != null)) ? GameController.Instance.prev_player_pos : follow_obj.transform.position);
-		Vector3 chunkCoords = GetChunkCoords(vector + new Vector3(-2.8f, 0f, 2.8f));
-		player_chunk_X = (int)chunkCoords.x;
-		player_chunk_Z = (int)chunkCoords.z;
-	}
-
 	public bool QuestChunkExists(int chunkX, int chunkZ)
 	{
 		string chunkString = GetChunkString("overworld", chunkX, chunkZ);
@@ -906,7 +827,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 
 	public void DestroyAllTerrain()
 	{
-		curr_chunk_loading = "";
+		active_chunk_builds.Clear();
 		foreach (KeyValuePair<string, Chunk> chunk in Chunks)
 		{
 			DeleteChunk(chunk.Key);
@@ -923,103 +844,6 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 				chunk.Value.chunk_data.SaveLandClaimChunkTimersToDisk(chunk.Key);
 			}
 		}
-	}
-
-	public bool ShowExtendedRange()
-	{
-		if (GameController.Instance.player.GetComponent<PerkReceiver>().HasPerkRemaining("perk_eagle_eye"))
-		{
-			return true;
-		}
-		return GameController.Instance.player.GetComponent<PerkReceiver>().HasPerkRemaining("perk_giant");
-	}
-
-	private void TryAddToSurroundingList(string zone, int X, int Z, ref Dictionary<string, ChunkCoordinates> chunks_surrounding_me_now)
-	{
-		if (DevBuildControl.Instance.debug_bandit_camp_data == null || (X >= 0 && Z >= 0 && X < DevBuildControl.Instance.debug_bandit_camp_W && Z < DevBuildControl.Instance.debug_bandit_camp_H) || !(zone == "overworld"))
-		{
-			chunks_surrounding_me_now.Add(GetChunkString(zone, X, Z), new ChunkCoordinates(zone, X, Z));
-		}
-	}
-
-	public void UpdateTerrain(bool calc_chunk)
-	{
-		if (calc_chunk)
-		{
-			CalcPlayerChunk();
-		}
-		bool flag = (GameServerConnector.Instance.FullyInGame() && BreedControl.Instance.state_t != BreedControl.state.none) || GameServerConnector.Instance.MidConnect();
-		Dictionary<string, ChunkCoordinates> chunks_surrounding_me_now = new Dictionary<string, ChunkCoordinates>();
-		Dictionary<string, ChunkCoordinates> dictionary = new Dictionary<string, ChunkCoordinates>();
-		if (!flag)
-		{
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X, player_chunk_Z, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X + 1, player_chunk_Z, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X - 1, player_chunk_Z, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X, player_chunk_Z + 1, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X, player_chunk_Z - 1, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X + 1, player_chunk_Z + 1, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X + 1, player_chunk_Z - 1, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X - 1, player_chunk_Z + 1, ref chunks_surrounding_me_now);
-			TryAddToSurroundingList(player_zone_cache, player_chunk_X - 1, player_chunk_Z - 1, ref chunks_surrounding_me_now);
-			bool flag2 = GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host && (DateTime.UtcNow - GameServerConnector.Instance.slow_load_chunks_begin).TotalSeconds < 4.0;
-			if (!flag2 && BreedControl.Instance.state_t == BreedControl.state.none && ((GraphicsControl.Instance.GraphicsLevel() == 4) ? ShowExtendedRange() : (GraphicsControl.Instance.GraphicsLevel() > 4)))
-			{
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 2, player_chunk_Z + 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 1, player_chunk_Z + 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X, player_chunk_Z + 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 1, player_chunk_Z + 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 2, player_chunk_Z + 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 2, player_chunk_Z + 1, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 2, player_chunk_Z + 1, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 2, player_chunk_Z, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 2, player_chunk_Z, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 2, player_chunk_Z - 1, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 2, player_chunk_Z - 1, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 2, player_chunk_Z - 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X - 1, player_chunk_Z - 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X, player_chunk_Z - 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 1, player_chunk_Z - 2, ref chunks_surrounding_me_now);
-				TryAddToSurroundingList(player_zone_cache, player_chunk_X + 2, player_chunk_Z - 2, ref chunks_surrounding_me_now);
-			}
-		}
-		foreach (KeyValuePair<string, ChunkCoordinates> item in chunks_surrounding_me_now)
-		{
-			dictionary.Add(item.Key, item.Value);
-		}
-		List<string> list = new List<string>();
-		List<string> list2 = new List<string>();
-		foreach (KeyValuePair<string, Chunk> chunk in Chunks)
-		{
-			if (chunks_surrounding_me_now.ContainsKey(chunk.Key))
-			{
-				dictionary.Remove(chunk.Key);
-			}
-			else if (chunk.Value.status >= Chunk.status_t.async_building_ && chunk.Value.status <= Chunk.status_t.complete)
-			{
-				list.Add(chunk.Key);
-			}
-			else if (chunk.Value.status >= Chunk.status_t.pls_load_and_build && chunk.Value.status <= Chunk.status_t.MP_got_data)
-			{
-				list2.Add(chunk.Key);
-			}
-		}
-		foreach (string item2 in list)
-		{
-			DeleteChunk(item2);
-			Chunks.Remove(item2);
-		}
-		foreach (string item3 in list2)
-		{
-			Chunks.Remove(item3);
-		}
-		foreach (KeyValuePair<string, ChunkCoordinates> item4 in dictionary)
-		{
-			Chunks.Add(item4.Key, new Chunk(Chunk.status_t.pls_load_and_build, item4.Value.zone, item4.Value.X, item4.Value.Z, false));
-		}
-		MobControl.Instance.TryDeloadDistantMobs();
-		old_chunk_X = player_chunk_X;
-		old_chunk_z = player_chunk_Z;
 	}
 
 	public void DevRebuildChunkAt(Vector3 V)
@@ -1059,7 +883,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		else if (chunk.status == Chunk.status_t.complete)
 		{
 			chunk.chunk_obj.DeleteObjects(chunk.X, chunk.Z, chunk.zone);
-			if (GameServerConnector.Instance.ShouldSaveLocally())
+			if (GameController.ShouldSaveLocally())
 			{
 				chunk.chunk_data.SaveLandClaimChunkTimersToDisk(chunkStr);
 			}
@@ -1504,81 +1328,25 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 
 	private void FixedUpdate()
 	{
-		bool flag = false;
-		bool flag2 = false;
-		Connection game_server_connection = GameServerConnector.Instance.game_server_connection;
-		if (game_server_connection == null)
+		CleanupFinishedChunkBuilds();
+		int num = useCodexOptimizations ? Mathf.Max(max_parallel_chunk_builds, 1) : 1;
+		while (active_chunk_builds.Count < num)
 		{
-			flag2 = true;
-		}
-		else
-		{
-			switch (game_server_connection.GetStatus())
+			Chunk nearestChunkWithTag = GetNearestChunkWithTag(Chunk.status_t.pls_load_and_build);
+			if (nearestChunkWithTag == null)
 			{
-			case Connection.connection_status.not_connected:
-				flag2 = true;
 				break;
-			case Connection.connection_status.connecting:
-				if (!GameServerConnector.Instance.is_host)
-				{
-					return;
-				}
-				flag2 = true;
-				break;
-			case Connection.connection_status.connected:
-				if (GameServerConnector.Instance.is_host)
-				{
-					flag2 = true;
-					break;
-				}
-				if (!GameServerConnector.Instance.completely_logged_in || GameServerReceiver.Instance.waiting_on_initial_zone_data)
-				{
-					return;
-				}
-				foreach (KeyValuePair<string, Chunk> chunk3 in Chunks)
-				{
-					if (chunk3.Value.status == Chunk.status_t.pls_load_and_build)
-					{
-						GameServerSender.Instance.SendRequestChunkAt(chunk3.Value.zone, chunk3.Value.X, chunk3.Value.Z);
-						ChangeChunkStatus(chunk3.Key, Chunk.status_t.MP_requested);
-					}
-				}
-				flag = true;
-				break;
-			default:
-				return;
 			}
-		}
-		if (curr_chunk_loading != "" && (!Chunks.ContainsKey(curr_chunk_loading) || Chunks[curr_chunk_loading].status == Chunk.status_t.complete))
-		{
-			curr_chunk_loading = "";
-		}
-		if (flag2)
-		{
-			if (curr_chunk_loading == "")
-			{
-				Chunk nearestChunkWithTag = GetNearestChunkWithTag(Chunk.status_t.pls_load_and_build);
-				if (nearestChunkWithTag != null)
-				{
-					curr_chunk_loading = GetChunkString(nearestChunkWithTag.zone, nearestChunkWithTag.X, nearestChunkWithTag.Z);
-					nearestChunkWithTag.chunk_data = HostGetChunk(nearestChunkWithTag.zone, nearestChunkWithTag.X, nearestChunkWithTag.Z);
-					nearestChunkWithTag.AsyncBuildAndAdd(this);
-				}
-			}
-		}
-		else if (flag && curr_chunk_loading == "")
-		{
-			Chunk nearestChunkWithTag2 = GetNearestChunkWithTag(Chunk.status_t.MP_got_data);
-			if (nearestChunkWithTag2 != null)
-			{
-				curr_chunk_loading = GetChunkString(nearestChunkWithTag2.zone, nearestChunkWithTag2.X, nearestChunkWithTag2.Z);
-				nearestChunkWithTag2.AsyncBuildAndAdd(this);
-			}
+			active_chunk_builds.Add(GetChunkString(nearestChunkWithTag.zone, nearestChunkWithTag.X, nearestChunkWithTag.Z));
+			nearestChunkWithTag.chunk_data = HostGetChunk(nearestChunkWithTag.zone, nearestChunkWithTag.X, nearestChunkWithTag.Z);
+			nearestChunkWithTag.AsyncBuildAndAdd(this);
 		}
 	}
 
 	private IEnumerator BuildPass(ChunkData chunk_data, ChunkObj chunk_obj, Chunk chunk, build_pass_type_t build_pass_type, Action on_complete)
 	{
+		int build_work_units_since_yield = 0;
+		float build_work_started_at = Time.realtimeSinceStartup;
 		for (int x = 0; x < 10; x++)
 		{
 			for (int z = 0; z < 10; z++)
@@ -1633,6 +1401,10 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 						buildable_created = true;
 					});
 					while (!buildable_created)
+					{
+						yield return null;
+					}
+					if (useCodexOptimizations && ShouldYieldChunkWork(ref build_work_units_since_yield, ref build_work_started_at, 5))
 					{
 						yield return null;
 					}
@@ -1790,7 +1562,7 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 				}
 			});
 		}
-		else if (ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement")
+		else if (ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement" || ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement (Auto Teleport)")
 		{
 			GameObject check_not_null5 = floor_parent_obj;
 			ResourceControl.Instance.AsyncInstantiateWorldObjectPrefab("BiomePrefabs/biome-all/floor-basic", chunk, delegate(GameObject basement_floor_instance)
@@ -1816,7 +1588,14 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		{
 			biome_floor_loaded = true;
 		}
-		CreateAllEdgePieces();
+		if (useCodexOptimizations)
+		{
+			CreateNearbyEdgePieces(chunk);
+		}
+		else
+		{
+			CreateAllEdgePieces();
+		}
 		while (!biome_floor_loaded)
 		{
 			yield return null;
@@ -1837,6 +1616,10 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 						ModularObjectControl.Instance.ModularChangedAt(i, j, ModularObjectControl.type.WALLS, chunk_data.zone, chunk_data.X, chunk_data.Z);
 					}
 				}
+			}
+			if (useCodexOptimizations)
+			{
+				yield return null;
 			}
 		}
 		chunk.all_modulars_accounted_for = true;
@@ -1867,6 +1650,8 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		bool flag2 = InventoryUtils.IsCaveObject(ZoneDataControl.Instance.curr_zonedata.house_item.item_name);
 		if (((flag && !Startup.StringNullOrWhitespace(overworld_biome.grass_prefab_path)) || (flag2 && (!Startup.StringNullOrWhitespace(cave_biome.grass_biomePrefab_path) || !Startup.StringNullOrWhitespace(cave_biome.grass_cavePrefab_path)))) && (!InventoryUtils.IsCaveObject(ZoneDataControl.Instance.curr_zonedata.house_item.item_name) || chunk_data.floor_model_id != 0))
 		{
+			int grass_work_units_since_yield = 0;
+			float grass_work_started_at = Time.realtimeSinceStartup;
 			int density = 0;
 			if (zone == "overworld" || InventoryUtils.IsPureDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name))
 			{
@@ -1937,9 +1722,13 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 				{
 					yield return null;
 				}
+				if (useCodexOptimizations && ShouldYieldChunkWork(ref grass_work_units_since_yield, ref grass_work_started_at, 8))
+				{
+					yield return null;
+				}
 			}
 		}
-		ChangeChunkStatus(curr_chunk_loading, Chunk.status_t.async_building_buildablesComplete);
+		ChangeChunkStatus(chunkStr, Chunk.status_t.async_building_buildablesComplete);
 	}
 
 	public int RemoveUnderlyingWaterForDevPlacedScenics_(int biome_in, string file_path)
@@ -2080,5 +1869,156 @@ public class ChunkControl : MonoBehaviour, OrderedStart
 		gameObject.transform.Rotate(Vector3.up, degrees);
 		G.transform.SetParent(gameObject.transform.parent);
 		UnityEngine.Object.Destroy(gameObject);
+	}
+
+	public enum zoom_type
+	{
+		zoomed_out = 0,
+		partially_zoomed_in = 1,
+		very_zoomed_in = 2
+	}
+
+
+	public zoom_type curr_zoom_type;
+
+
+	public bool useCodexOptimizations = true;
+
+
+	public int max_parallel_chunk_builds = 3;
+
+
+	private const int codex_build_work_units_before_yield = 5;
+
+
+	private const int codex_grass_work_units_before_yield = 8;
+
+
+	private const float codex_chunk_work_budget_ms = 6f;
+
+
+	private readonly HashSet<string> active_chunk_builds = new HashSet<string>();
+
+
+	public GameObject GetClosestInteractable(Vector3 pos, float extra_reach = 0f)
+	{
+		GameObject result = null;
+		float num = float.MaxValue;
+		foreach (KeyValuePair<string, GameObject> active_interactible in Instance.active_interactibles)
+		{
+			GameObject value = active_interactible.Value;
+			if (value == null)
+			{
+				Debug.Log("ERROR: NULL INTERACTABLE");
+				continue;
+			}
+			float num2 = Vector3.Distance(value.transform.position, pos);
+			float num3 = ((value.GetComponent<Interactable>() != null) ? value.GetComponent<Interactable>().circle_size : value.GetComponent<Collectible>().circle_size);
+			float num4 = Mathf.Max(num2 - extra_reach, 0f);
+			if (num4 < num && num4 < num3 * 0.7f)
+			{
+				num = num4;
+				result = value;
+				Interactable component = value.GetComponent<Interactable>();
+				if (component != null && component.redirect_to != null)
+				{
+					result = component.redirect_to;
+				}
+			}
+		}
+		return result;
+	}
+
+	public void FinalizeUpdateTerrain(Dictionary<string, ChunkCoordinates> chunks_surrounding_me_now, Dictionary<string, ChunkCoordinates> chunks_to_load)
+	{
+		List<string> list = new List<string>();
+		List<string> list2 = new List<string>();
+		foreach (KeyValuePair<string, Chunk> chunk in Chunks)
+		{
+			if (chunks_surrounding_me_now.ContainsKey(chunk.Key))
+			{
+				chunks_to_load.Remove(chunk.Key);
+				continue;
+			}
+			Chunk.status_t status = chunk.Value.status;
+			if (status >= Chunk.status_t.async_building_ && status <= Chunk.status_t.complete)
+			{
+				list.Add(chunk.Key);
+			}
+			else if (status >= Chunk.status_t.pls_load_and_build && status <= Chunk.status_t.MP_got_data)
+			{
+				list2.Add(chunk.Key);
+			}
+		}
+		foreach (string item in list)
+		{
+			DeleteChunk(item);
+			Chunks.Remove(item);
+		}
+		foreach (string item2 in list2)
+		{
+			Chunks.Remove(item2);
+		}
+		foreach (KeyValuePair<string, ChunkCoordinates> item3 in chunks_to_load)
+		{
+			Chunks.Add(item3.Key, new Chunk(Chunk.status_t.pls_load_and_build, item3.Value.zone, item3.Value.X, item3.Value.Z, false));
+		}
+		MobControl.Instance.TryDeloadDistantMobs();
+	}
+
+	private void TryCreateEdgePiecesForChunk(string chunkStr)
+	{
+		if (IsChunkFullyLoadedOrMidload(chunkStr))
+		{
+			Chunk chunk = GetChunk(chunkStr);
+			if (chunk.chunk_obj != null && chunk.chunk_data != null)
+			{
+				chunk.chunk_obj.TryCreateEdgePieces(chunk.chunk_data);
+			}
+		}
+	}
+
+	private void CreateNearbyEdgePieces(Chunk chunk)
+	{
+		TryCreateEdgePiecesForChunk(GetChunkString(chunk.zone, chunk.X, chunk.Z));
+		TryCreateEdgePiecesForChunk(GetChunkString(chunk.zone, chunk.X - 1, chunk.Z));
+		TryCreateEdgePiecesForChunk(GetChunkString(chunk.zone, chunk.X, chunk.Z - 1));
+	}
+
+	private bool IsChunkBuildInProgress(Chunk.status_t status)
+	{
+		return status >= Chunk.status_t.async_building_ && status <= Chunk.status_t.async_building_modularsComplete;
+	}
+
+	private void CleanupFinishedChunkBuilds()
+	{
+		if (active_chunk_builds.Count == 0)
+		{
+			return;
+		}
+		List<string> list = new List<string>();
+		foreach (string active_chunk_build in active_chunk_builds)
+		{
+			if (!Chunks.ContainsKey(active_chunk_build) || !IsChunkBuildInProgress(Chunks[active_chunk_build].status))
+			{
+				list.Add(active_chunk_build);
+			}
+		}
+		foreach (string item in list)
+		{
+			active_chunk_builds.Remove(item);
+		}
+	}
+
+	private bool ShouldYieldChunkWork(ref int work_units_since_yield, ref float work_started_at, int max_work_units_before_yield)
+	{
+		work_units_since_yield++;
+		if (work_units_since_yield >= max_work_units_before_yield || (Time.realtimeSinceStartup - work_started_at) * 1000f >= 6f)
+		{
+			work_units_since_yield = 0;
+			work_started_at = Time.realtimeSinceStartup;
+			return true;
+		}
+		return false;
 	}
 }

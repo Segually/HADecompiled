@@ -299,50 +299,62 @@ public class ChunkData
 		case "BIOME_SMALL_STALAGMITE":
 		{
 			BanditCampInstance banditCampInstanceByName4 = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
-			add_element_item_name = ChunkControl.Instance.GetCorrespondingCave(inventory_ctr.BiomeIdToCaveEntrance(banditCampInstanceByName4.biome_id)).small_stalagmite_name;
+			if (banditCampInstanceByName4 != null)
+			{
+				add_element_item_name = ChunkControl.Instance.GetCorrespondingCave(inventory_ctr.BiomeIdToCaveEntrance(banditCampInstanceByName4.biome_id)).small_stalagmite_name;
+			}
 			break;
 		}
 		case "BIOME_LARGE_STALAGMITE":
 		{
 			BanditCampInstance banditCampInstanceByName5 = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
-			add_element_item_name = ChunkControl.Instance.GetCorrespondingCave(inventory_ctr.BiomeIdToCaveEntrance(banditCampInstanceByName5.biome_id)).stalagmite_name;
+			if (banditCampInstanceByName5 != null)
+			{
+				add_element_item_name = ChunkControl.Instance.GetCorrespondingCave(inventory_ctr.BiomeIdToCaveEntrance(banditCampInstanceByName5.biome_id)).stalagmite_name;
+			}
 			break;
 		}
 		case "BIOME_2x2":
 		{
 			BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
-			List<string> list = new List<string>();
-			ChunkControl.biome_obj[] biome_scenic = ChunkControl.Instance.biomes[banditCampInstanceByName.biome_id].biome_scenic;
-			for (int i = 0; i < biome_scenic.Length; i++)
+			if (banditCampInstanceByName != null)
 			{
-				string item_name = biome_scenic[i].item_name;
-				if (!(item_name == "Red Blob") && !(item_name == "Blue Blob") && ConstructionControl.Instance.GetItemGeometry(item_name) == ConstructionControl.object_geometry._2_by_2)
+				List<string> list = new List<string>();
+				ChunkControl.biome_obj[] biome_scenic = ChunkControl.Instance.biomes[banditCampInstanceByName.biome_id].biome_scenic;
+				for (int i = 0; i < biome_scenic.Length; i++)
 				{
-					list.Add(item_name);
+					string item_name = biome_scenic[i].item_name;
+					if (!(item_name == "Red Blob") && !(item_name == "Blue Blob") && ConstructionControl.Instance.GetItemGeometry(item_name) == ConstructionControl.object_geometry._2_by_2)
+					{
+						list.Add(item_name);
+					}
 				}
-			}
-			if (list.Count > 0)
-			{
-				add_element_item_name = list[UnityEngine.Random.Range(0, list.Count)];
+				if (list.Count > 0)
+				{
+					add_element_item_name = list[UnityEngine.Random.Range(0, list.Count)];
+				}
 			}
 			break;
 		}
 		case "BIOME_1x1":
 		{
 			BanditCampInstance banditCampInstanceByName2 = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
-			List<string> list2 = new List<string>();
-			ChunkControl.biome_obj[] biome_scenic2 = ChunkControl.Instance.biomes[banditCampInstanceByName2.biome_id].biome_scenic;
-			for (int j = 0; j < biome_scenic2.Length; j++)
+			if (banditCampInstanceByName2 != null)
 			{
-				string item_name2 = biome_scenic2[j].item_name;
-				if (ConstructionControl.Instance.GetItemGeometry(item_name2) == ConstructionControl.object_geometry._1_by_1)
+				List<string> list2 = new List<string>();
+				ChunkControl.biome_obj[] biome_scenic2 = ChunkControl.Instance.biomes[banditCampInstanceByName2.biome_id].biome_scenic;
+				for (int j = 0; j < biome_scenic2.Length; j++)
 				{
-					list2.Add(item_name2);
+					string item_name2 = biome_scenic2[j].item_name;
+					if (ConstructionControl.Instance.GetItemGeometry(item_name2) == ConstructionControl.object_geometry._1_by_1)
+					{
+						list2.Add(item_name2);
+					}
 				}
-			}
-			if (list2.Count > 0)
-			{
-				add_element_item_name = list2[UnityEngine.Random.Range(0, list2.Count)];
+				if (list2.Count > 0)
+				{
+					add_element_item_name = list2[UnityEngine.Random.Range(0, list2.Count)];
+				}
 			}
 			break;
 		}
@@ -351,7 +363,7 @@ public class ChunkData
 			BanditCampInstance banditCampInstanceByName3 = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
 			if (banditCampInstanceByName3 != null)
 			{
-				add_element_item_name = banditCampInstanceByName3.GetRandomizedGem();
+				add_element_item_name = banditCampInstanceByName3.GetData("RANDOM_BIOME_GEM");
 			}
 			break;
 		}
@@ -360,7 +372,7 @@ public class ChunkData
 			BanditCampInstance banditCampInstanceByName6 = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
 			if (banditCampInstanceByName6 != null)
 			{
-				add_element_item_name = banditCampInstanceByName6.GetRandomizedGemLarge();
+				add_element_item_name = banditCampInstanceByName6.GetData("RANDOM_BIOME_GEM_LARGE");
 			}
 			break;
 		}
@@ -375,22 +387,111 @@ public class ChunkData
 		}
 		case "DEBUG-npc":
 		{
-			Dictionary<string, object> dataForCopying = add_element_item_extra_data.GetDataForCopying();
-			if (dataForCopying.ContainsKey("npc_file"))
+			BanditCampInstance npcCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
+			if (npcCamp == null)
 			{
-				string value = (string)dataForCopying["npc_file"];
-				if (dataForCopying.ContainsKey("npc_is_free_follower") && (string)dataForCopying["npc_is_free_follower"] == "true")
+				Dictionary<string, object> dataForCopying = add_element_item_extra_data.GetDataForCopying();
+				if (dataForCopying.ContainsKey("npc_file"))
 				{
-					string randomCreature = CreatureMorpher.Instance.GetRandomCreature();
-					string randomCreature2 = CreatureMorpher.Instance.GetRandomCreature();
-					value = DevBuildControl.Instance.GetRandomFreeFollowerName();
-					add_element_item_extra_data.SetString("creature_A", randomCreature);
-					add_element_item_extra_data.SetString("creature_B", randomCreature2);
+					string value = (string)dataForCopying["npc_file"];
+					if (dataForCopying.ContainsKey("npc_is_free_follower") && (string)dataForCopying["npc_is_free_follower"] == "true")
+					{
+						string randomCreature = CreatureMorpherUtils.Instance.GetRandomCreature();
+						string randomCreature2 = CreatureMorpherUtils.Instance.GetRandomCreature();
+						value = DevBuildControl.Instance.GetRandomFreeFollowerName();
+						add_element_item_extra_data.SetString("creature_A", randomCreature);
+						add_element_item_extra_data.SetString("creature_B", randomCreature2);
+					}
+					add_element_item_extra_data.SetString("npc_display_name", value);
 				}
-				add_element_item_extra_data.SetString("npc_display_name", value);
+				break;
+			}
+			string npcCreatureA = "";
+			string npcCreatureB = "";
+			ChunkControl.Instance.AssignRandomBiomeMobs(npcCamp.biome_id, ref npcCreatureA, ref npcCreatureB);
+			add_element_item_extra_data.SetString("creature_A", npcCreatureA);
+			add_element_item_extra_data.SetString("creature_B", npcCreatureB);
+			List<string> voices = new List<string>();
+			voices.Add("bongo");
+			voices.Add("default");
+			voices.Add("dragon");
+			voices.Add("fart");
+			voices.Add("female");
+			voices.Add("hedgehog");
+			voices.Add("male");
+			voices.Add("old");
+			voices.Add("panther");
+			voices.Add("pig");
+			add_element_item_extra_data.SetString("voice", voices[UnityEngine.Random.Range(0, voices.Count)]);
+			if (npcCamp.template == "Farm")
+			{
+				add_element_item_extra_data.SetString("npc_display_name", npcCamp.GetData("FARMER_NAME"));
+			}
+			else if (npcCamp.template == "BanditPrison")
+			{
+				add_element_item_extra_data.SetString("npc_display_name", CompanionController.Instance.GetRandomName());
 			}
 			break;
 		}
+		case "Bonsai Tree":
+		{
+			if (BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name) != null)
+			{
+				add_element_item_extra_data.SetShort("bonsai_age", InventoryUtils.GenerateBonsaiAge());
+			}
+			break;
+		}
+		case "Merchant Sign":
+		{
+			BanditCampInstance signCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
+			if (signCamp != null)
+			{
+				if (signCamp.template == "Farm")
+				{
+					add_element_item_extra_data.SetString("sign_header", signCamp.GetData("FARM_TITLE"));
+					add_element_item_extra_data.SetString("sign_text", signCamp.GetData("FARM_MOTTO"));
+				}
+				else if (signCamp.template == "BanditPrison")
+				{
+					string header = "Prison #" + UnityEngine.Random.Range(1, 999).ToString("D3");
+					string text = "Overseen by " + signCamp.GetData("BOSS_NAME");
+					add_element_item_extra_data.SetString("sign_header", header);
+					add_element_item_extra_data.SetString("sign_text", text);
+				}
+			}
+			break;
+		}
+		case "CROP_1x1":
+		{
+			BanditCampInstance cropCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
+			if (cropCamp != null && cropCamp.template == "Farm")
+			{
+				add_element_item_name = cropCamp.GetData("CROP_1x1");
+			}
+			break;
+		}
+		}
+		if (MobControl.Instance.HasMobFile(add_element_item_name))
+		{
+			MobFile mobFile = MobControl.Instance.GetMobFile(MobControl.Instance.ItemToMobFileName(add_element_item_name, bandit_camp_instance_name));
+			if (mobFile.Entries.ContainsKey("creature_A") && mobFile.Entries["creature_A"] == "RANDOM_BIOME_MOB")
+			{
+				BanditCampInstance mobCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
+				int mobBiome = mobCamp != null ? mobCamp.biome_id : biome;
+				string mobA = "";
+				string mobB = "";
+				ChunkControl.Instance.AssignRandomBiomeMobs(mobBiome, ref mobA, ref mobB);
+				add_element_item_extra_data.SetString("creature_A", mobA);
+			}
+			if (mobFile.Entries.ContainsKey("creature_B") && mobFile.Entries["creature_B"] == "RANDOM_BIOME_MOB")
+			{
+				BanditCampInstance mobCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance_name);
+				int mobBiome = mobCamp != null ? mobCamp.biome_id : biome;
+				string mobA = "";
+				string mobB = "";
+				ChunkControl.Instance.AssignRandomBiomeMobs(mobBiome, ref mobA, ref mobB);
+				add_element_item_extra_data.SetString("creature_B", mobB);
+			}
 		}
 		add_element_item_extra_data.SetString("tag", set_items_tag);
 		InventoryItem item;
@@ -437,7 +538,7 @@ public class ChunkData
 				{
 					value2 = (int)dataForCopying2["shack_id"];
 				}
-				int newUniqueId = ConstructionControl.Instance.GetNewUniqueId();
+				int newUniqueId = ConstructionControl.Instance.GetNewUniqueId(false);
 				add_element_item_extra_data.SetLong("shack_id", newUniqueId);
 				add_element_item_extra_data.SetShort("outer_item_chunkX", X);
 				add_element_item_extra_data.SetShort("outer_item_chunkZ", Z);
@@ -784,78 +885,6 @@ public class ChunkData
 		}
 	}
 
-	public void PackForWeb(Packet outgoing)
-	{
-		outgoing.PutShort(X);
-		outgoing.PutShort(Z);
-		outgoing.PutString(zone);
-		outgoing.PutShort(biome);
-		outgoing.PutShort(floor_rotation);
-		outgoing.PutShort(floor_texture_index);
-		outgoing.PutShort(floor_model_id);
-		outgoing.PutString(biome_mobA);
-		outgoing.PutString(biome_mobB);
-		Dictionary<Vector3, List<ChunkElement>> cells = new Dictionary<Vector3, List<ChunkElement>>();
-		for (int x = 0; x < 10; x++)
-			for (int z = 0; z < 10; z++)
-			{
-				List<ChunkElement> elements = GetElementsAt(x, z);
-				if (elements.Count != 0) cells.Add(new Vector3(x, z, 0f), elements);
-			}
-		outgoing.PutByte((byte)cells.Count);
-		foreach (KeyValuePair<Vector3, List<ChunkElement>> cell in cells)
-		{
-			outgoing.PutByte((byte)cell.Key.x);
-			outgoing.PutByte((byte)cell.Key.y);
-			outgoing.PutShort(cell.Value.Count);
-			foreach (ChunkElement element in cell.Value)
-			{
-				outgoing.PutByte((byte)element.rot);
-				element.item.PackForWeb(outgoing);
-			}
-		}
-		outgoing.PutShort(land_claim_chunk_timers_.Count);
-		foreach (LandClaimChunkTimer timer in land_claim_chunk_timers_.Values)
-		{
-			outgoing.PutString(timer.land_claim_str);
-			outgoing.PutString(timer.land_claim_user0);
-			outgoing.PutString(timer.land_claim_user1);
-			outgoing.PutString(timer.land_claim_user2);
-			outgoing.PutShort(timer.when_to_expire.Second);
-			outgoing.PutShort(timer.when_to_expire.Minute);
-			outgoing.PutShort(timer.when_to_expire.Hour);
-			outgoing.PutShort(timer.when_to_expire.Day);
-			outgoing.PutShort(timer.when_to_expire.Month);
-			outgoing.PutShort(timer.when_to_expire.Year);
-		}
-		List<string> camps = DetermineBanditCampsWithinChunk(ZoneDataControl.Instance.LoadZoneDataFromDisk(zone).house_item);
-		outgoing.PutByte((byte)camps.Count);
-		foreach (string camp in camps) outgoing.PutString(camp);
-	}
-
-	public List<string> DetermineBanditCampsWithinChunk(InventoryItem zone_item)
-	{
-		List<string> list = new List<string>();
-		for (int i = 0; i < 10; i++)
-		{
-			for (int j = 0; j < 10; j++)
-			{
-				foreach (ChunkElement item in GetElementsAt(i, j))
-				{
-					if (item.item.GetString("bandit_camp_instance") != "" && !list.Contains(item.item.GetString("bandit_camp_instance")))
-					{
-						list.Add(item.item.GetString("bandit_camp_instance"));
-					}
-				}
-			}
-		}
-		if (zone_item.GetString("bandit_camp_instance") != "")
-		{
-			list.Add(zone_item.GetString("bandit_camp_instance"));
-		}
-		return list;
-	}
-
 	public Dictionary<string, LandClaimChunkTimer> GetAllLandClaimTimers()
 	{
 		Dictionary<string, LandClaimChunkTimer> dictionary = new Dictionary<string, LandClaimChunkTimer>();
@@ -864,47 +893,5 @@ public class ChunkData
 			dictionary.Add(item.Key, CloneLandClaimChunkTimer(item.Value));
 		}
 		return dictionary;
-	}
-
-	public void UnpackFromWeb(Packet incoming)
-	{
-		X = incoming.GetShort();
-		Z = incoming.GetShort();
-		zone = incoming.GetString();
-		biome = incoming.GetShort();
-		floor_rotation = incoming.GetShort();
-		floor_texture_index = incoming.GetShort();
-		floor_model_id = incoming.GetShort();
-		biome_mobA = incoming.GetString();
-		biome_mobB = incoming.GetString();
-		int cells = incoming.GetByte();
-		for (int i = 0; i < cells; i++)
-		{
-			int x = incoming.GetByte();
-			int z = incoming.GetByte();
-			int count = incoming.GetShort();
-			for (int j = 0; j < count; j++)
-			{
-				byte rotation = incoming.GetByte();
-				InventoryItem item = InventoryItem.UnpackFromWeb(incoming);
-				mp_chunk_size += item.DataSize();
-				AddElement(x, z, new ChunkElement(item, rotation));
-			}
-		}
-		string chunkStr = ChunkControl.Instance.GetChunkString(zone, X, Z);
-		int timers = incoming.GetShort();
-		for (int i = 0; i < timers; i++)
-		{
-			string key = incoming.GetString();
-			string user0 = incoming.GetString();
-			string user1 = incoming.GetString();
-			string user2 = incoming.GetString();
-			int days = incoming.GetShort();
-			int hours = incoming.GetShort();
-			int minutes = incoming.GetShort();
-			int seconds = incoming.GetShort();
-			DateTime expire = DateTime.UtcNow.AddDays(days).AddHours(hours).AddMinutes(minutes).AddSeconds(seconds);
-			AddLandClaimChunkTimer(key, user0, user1, user2, chunkStr, expire, true);
-		}
 	}
 }

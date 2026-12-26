@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class PoolGameControl : MonoBehaviour
 {
@@ -164,7 +165,7 @@ public class PoolGameControl : MonoBehaviour
 
 	public bool other_player_ready;
 
-	public Text thinking_text;
+	public TextMeshProUGUI thinking_text;
 
 	public List<accuracy> CPU_accuracy_schedule = new List<accuracy>();
 
@@ -264,7 +265,7 @@ public class PoolGameControl : MonoBehaviour
 	private void RedrawPowerSlider()
 	{
 		Image image = WindowPrefabsControl.Instance.GetImage("POOL GAME - lower", "power_slider");
-		Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("POOL GAME - lower", "power_text");
+		TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("POOL GAME - lower", "power_text");
 		float x = Mathf.Lerp(-77f, 0f, power);
 		image.rectTransform.sizeDelta = new Vector2(power * 153f, 23f);
 		image.rectTransform.anchoredPosition = new Vector2(x, 0f);
@@ -564,7 +565,6 @@ public class PoolGameControl : MonoBehaviour
 		{
 			if (MP_stream_cue_position_counter == 0)
 			{
-				GameServerSender.Instance.SendUpdatePoolCuePosition();
 				MP_stream_cue_position_counter = 25;
 			}
 			MP_stream_cue_position_counter--;
@@ -600,7 +600,7 @@ public class PoolGameControl : MonoBehaviour
 			}
 			RedrawPowerSlider();
 		}
-		else if (GamepadInput.Instance.GetMouseButton() && !PopupControl.Instance.GetButtonWasPressed())
+		else if (GamepadInput.Instance.GetLMB() && !PopupControl.Instance.GetButtonWasPressed())
 		{
 			clicker.transform.localPosition = new Vector2((mousePosition.x - (float)Screen.width * 0.5f) / WindowControl.Instance.gui_canvas.scaleFactor, (mousePosition.y - (float)Screen.height * 0.5f) / WindowControl.Instance.gui_canvas.scaleFactor);
 			RedrawPoolCue();
@@ -963,23 +963,22 @@ public class PoolGameControl : MonoBehaviour
 		if (player_team != team_t.undefined)
 		{
 			WindowPrefabsControl.Instance.CreateScreen("POOL GAME - upper", WindowPrefabsControl.build_into_t.GAME_CTR);
-			Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("POOL GAME - upper", "sink_text");
+			TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("POOL GAME - upper", "sink_text");
 			if (player_team == team_t.blue)
 			{
 				textLegacy.text = "Sink the Blue balls!";
-				WindowPrefabsControl.Instance.GetObject("POOL GAME - upper", "ball").GetComponent<MeshRenderer>().material = blue_mat;
+				MaterialSetUtil.SetMaterial(WindowPrefabsControl.Instance.GetObject("POOL GAME - upper", "ball").GetComponent<MeshRenderer>(), blue_mat);
 			}
 			else
 			{
 				textLegacy.text = "Sink the Green balls!";
-				WindowPrefabsControl.Instance.GetObject("POOL GAME - upper", "ball").GetComponent<MeshRenderer>().material = green_mat;
+				MaterialSetUtil.SetMaterial(WindowPrefabsControl.Instance.GetObject("POOL GAME - upper", "ball").GetComponent<MeshRenderer>(), green_mat);
 			}
 		}
 		NewTurn();
 		GamePhase = set_phase;
 		if (set_phase == GamePhase_t.MP_self_turn)
 		{
-			GameServerSender.Instance.SendPoolPlaceWhiteBall(real_pool_balls_physics[0].localPosition);
 		}
 		WindowPrefabsControl.Instance.CreateScreen("POOL GAME - lower", WindowPrefabsControl.build_into_t.GAME_CTR);
 		RedrawPowerSlider();
@@ -1090,7 +1089,6 @@ public class PoolGameControl : MonoBehaviour
 		if (GamePhase == GamePhase_t.MP_self_turn)
 		{
 			GamePhase = GamePhase_t.MP_self_turn_animated_hit;
-			GameServerSender.Instance.SendPoolShoot(cueAngle, power, poolGameRecording.pack_for_web());
 		}
 		else if (GamePhase == GamePhase_t.your_turn)
 		{
@@ -1213,7 +1211,6 @@ public class PoolGameControl : MonoBehaviour
 			MinigameMenu.Instance.ShowNotif("You go first!");
 			return;
 		case GamePhase_t.MP_other_turn_intro:
-			GameServerSender.Instance.SendPoolSyncReady();
 			if (other_player_ready)
 			{
 				other_player_ready = false;
@@ -1237,7 +1234,6 @@ public class PoolGameControl : MonoBehaviour
 		case GamePhase_t.MP_self_turn_intro:
 			if (!show_team_notif)
 			{
-				GameServerSender.Instance.SendPoolSyncReady();
 				if (other_player_ready)
 				{
 					other_player_ready = false;
@@ -1315,7 +1311,6 @@ public class PoolGameControl : MonoBehaviour
 		}
 		if (GamePhase == GamePhase_t.MP_play_again)
 		{
-			GameServerSender.Instance.SendPlayPoolAgain();
 			GetComponent<Animation>().Stop();
 			MinigameMenu.Instance.HideNotif();
 			GamePhase = GamePhase_t.MP_play_again_SYNC_WAIT;
@@ -1341,7 +1336,7 @@ public class PoolGameControl : MonoBehaviour
 		if (GamePhase == GamePhase_t.MP_play_again || GamePhase == GamePhase_t.play_again)
 		{
 			show_ad_on_close = false;
-			AdvertControl.Instance.TryShowInterstitialAd(AdvertControl.ad_context.FORCED);
+			AdvertControl.Instance.TryAd(AdvertControl.ad_context.FORCED);
 		}
 	}
 

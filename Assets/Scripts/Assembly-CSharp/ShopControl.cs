@@ -62,22 +62,21 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		unlock_with_gems_confirm = 10,
 		vendor_buy_yes_no = 11,
 		vendor_sell_yes_no = 12,
-		vending_machine = 13
+		creative_give_yes_no = 13,
+		vending_machine = 14
 	}
 
 	public static ShopControl Instance;
 
-	public Text shop_your_gems_text;
+	public TextMeshProUGUI shop_your_gems_text;
 
 	public GameObject shop_your_gems_icon;
 
-	public Text[] market_texts_to_translate;
-
-	public string[] purchase_structs_ordering;
+	public TextMeshProUGUI[] market_texts_to_translate;
 
 	public purchase_color_define[] purchase_color_defines;
 
-	private bool is_shop_window_open;
+	public bool is_shop_window_open;
 
 	private shop_state SHOP_STATE;
 
@@ -89,15 +88,15 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	public Sprite button_BG_generic;
 
-	public Text text_GEM_count;
+	public TextMeshProUGUI text_GEM_count;
 
 	public TextMeshProUGUI text_popup;
 
-	public Text text_popup_yes;
+	public TextMeshProUGUI text_popup_yes;
 
-	public Text text_popup_no;
+	public TextMeshProUGUI text_popup_no;
 
-	public Text text_popup_okay;
+	public TextMeshProUGUI text_popup_okay;
 
 	public GameObject Shop_screen;
 
@@ -139,8 +138,6 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	public Transform[] button_model_positions;
 
-	private Dictionary<string, Dictionary<string, string>> loaded_purchaseable_structs = new Dictionary<string, Dictionary<string, string>>();
-
 	public Sprite ring_sprite;
 
 	public GameObject[] sparkles;
@@ -157,7 +154,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	public RectTransform slider;
 
-	public Text slider_text;
+	public TextMeshProUGUI slider_text;
 
 	private int slider_max_buy;
 
@@ -171,9 +168,9 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	public ItemSprite req_2_item_sprite;
 
-	public Text req_1_text;
+	public TextMeshProUGUI req_1_text;
 
-	public Text req_2_text;
+	public TextMeshProUGUI req_2_text;
 
 	public Color popup_button_col_yes_bg;
 
@@ -215,11 +212,11 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	public Image[] button_backdrops;
 
-	public Text[] shop_costs;
+	public TextMeshProUGUI[] shop_costs;
 
-	public Text[] shop_descriptions;
+	public TextMeshProUGUI[] shop_descriptions;
 
-	public Text[] shop_titles;
+	public TextMeshProUGUI[] shop_titles;
 
 	public GameObject[] button_gem_icons;
 
@@ -246,13 +243,19 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	void OrderedStart.Start_1()
 	{
-		InAppPurchaseControl.Instance.SignalToGame();
-		foreach (Text text in market_texts_to_translate)
+		if (InAppPurchaseControl.Instance.initialize_state == InAppPurchaseControl.intialize_state_t.failed)
+		{
+			ShopFailedLoading();
+		}
+		else if (InAppPurchaseControl.Instance.initialize_state == InAppPurchaseControl.intialize_state_t.succeed)
+		{
+			ShopFinishedLoading();
+		}
+		foreach (TextMeshProUGUI text in market_texts_to_translate)
 		{
 			text.text = TranslationControl.Instance.TranslateGeneral(text.text, "Market");
 		}
-		shop_your_gems_icon.transform.localPosition = new Vector3(shop_your_gems_text.transform.localPosition.x + shop_your_gems_text.rectTransform.sizeDelta.x * 0.5f - shop_your_gems_text.preferredWidth - 55f, shop_your_gems_icon.transform.localPosition.y, 0f);
-		popup_slider.SetActive(false);
+		slider_bg_number_prefab.SetActive(false);
 	}
 
 	public static string RandomString()
@@ -297,7 +300,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 	public void RedrawPageButtons()
 	{
 		button_prevpage.SetActive(shopPage != 0);
-		button_nextpage.SetActive(shopPage * 3 + 3 < purchase_structs_ordering.Length);
+		button_nextpage.SetActive(shopPage * 3 + 3 < InAppPurchaseControl.Instance.purchase_structs_ordering.Length);
 	}
 
 	public void DisableNearbyObjects(Vector3 origin, float range, bool keep_player_active)
@@ -347,17 +350,12 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		for (int i = 0; i < 3; i++)
 		{
 			int index = i + shopPage * 3;
-			if (index < purchase_structs_ordering.Length)
+			if (index < InAppPurchaseControl.Instance.purchase_structs_ordering.Length)
 			{
-				string name = purchase_structs_ordering[index];
-				string key = GetPurchaseableKey(name);
-				string path = GetPurchaseableModelPath(name);
-				if (key == "no_ads_subscr" && !AdvertControl.Instance.AdsActive())
-				{
-					GameObject holder = CreateButtonModelHolder(i);
-					OnShopModelLoaded(UnityEngine.Object.Instantiate(model_ads_removed), holder);
-				}
-				else
+				string name = InAppPurchaseControl.Instance.purchase_structs_ordering[index];
+				string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(name);
+				string path = InAppPurchaseUtils.Instance.GetPurchaseableModelPath(name);
+				if (key != "no_ads_subscr")
 				{
 					GameObject holder = CreateButtonModelHolder(i);
 					if (!Startup.StringNullOrWhitespace(path))
@@ -377,6 +375,32 @@ public class ShopControl : MonoBehaviour, OrderedStart
 					{
 						OnShopModelLoaded(new GameObject("Error"), holder);
 					}
+				}
+				else if (InAppPurchaseControl.Instance.curr_subscription_status == InAppPurchaseControl.subscription_status.NOT_SUBSCRIBED)
+				{
+					GameObject holder = CreateButtonModelHolder(i);
+					if (!Startup.StringNullOrWhitespace(path))
+					{
+						GameObject check_not_null = holder;
+						ResourceControl.Instance.AsyncInstantiateShopModel(path, delegate(GameObject new_model)
+						{
+							if (check_not_null == null)
+							{
+								UnityEngine.Object.Destroy(new_model);
+								return;
+							}
+							OnShopModelLoaded(new_model, holder);
+						});
+					}
+					else
+					{
+						OnShopModelLoaded(new GameObject("Error"), holder);
+					}
+				}
+				else if (InAppPurchaseControl.Instance.curr_subscription_status == InAppPurchaseControl.subscription_status.SUBSCRIBED)
+				{
+					GameObject holder = CreateButtonModelHolder(i);
+					OnShopModelLoaded(UnityEngine.Object.Instantiate(model_ads_removed), holder);
 				}
 			}
 		}
@@ -429,95 +453,10 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		return purchase_color_defines[0].col;
 	}
 
-	public string GetPurchaseableKey(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("IAP_KEY") ? loaded_purchaseable_structs[iap_name]["IAP_KEY"] : "";
-	}
-
-	public string GetPurchaseableModelPath(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Model_path") ? loaded_purchaseable_structs[iap_name]["Model_path"] : "";
-	}
-
-	public string GetPurchaseableAltKey(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Alt_IAP_KEY") ? loaded_purchaseable_structs[iap_name]["Alt_IAP_KEY"] : "";
-	}
-
-	public string GetPurchaseableGemPrice(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Gem_price") ? loaded_purchaseable_structs[iap_name]["Gem_price"] : "";
-	}
-
-	public string GetPurchaseableDescription(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Description") ? loaded_purchaseable_structs[iap_name]["Description"] : "";
-	}
-
-	public string GetPurchaseableBgColor(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Bg_color") ? loaded_purchaseable_structs[iap_name]["Bg_color"] : "";
-	}
-
-	public string GetPurchaseableType(string iap_name)
-	{
-		if (!loaded_purchaseable_structs.ContainsKey(iap_name))
-		{
-			LoadIapStruct(iap_name);
-		}
-		return loaded_purchaseable_structs[iap_name].ContainsKey("Type") ? loaded_purchaseable_structs[iap_name]["Type"] : "";
-	}
-
-	private void LoadIapStruct(string iap_name)
-	{
-		Dictionary<string, string> values = new Dictionary<string, string>();
-		bool file_exists = false;
-		List<string> lines = ResourceControl.Instance.GetTextFileLines("PurchaseStructs/" + iap_name, ref file_exists);
-		if (file_exists)
-		{
-			foreach (string line in lines)
-			{
-				if (!Startup.StringNullOrWhitespace(line))
-				{
-					int index = line.IndexOf('=');
-					if (index != -1)
-					{
-						values.Add(line.Substring(0, index - 1), line.Substring(index + 2, line.Length - (index + 2)));
-					}
-				}
-			}
-		}
-		loaded_purchaseable_structs.Add(iap_name, values);
-	}
-
 	public string GetCashCost(string iap_name)
 	{
-		string key = GetPurchaseableKey(iap_name);
-		string alt_key = GetPurchaseableAltKey(iap_name);
+		string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(iap_name);
+		string alt_key = InAppPurchaseUtils.Instance.GetPurchaseableAltKey(iap_name);
 		if (InAppPurchaseControl.Instance.price_infos.ContainsKey(key))
 		{
 			return InAppPurchaseControl.Instance.price_infos[key];
@@ -546,33 +485,20 @@ public class ShopControl : MonoBehaviour, OrderedStart
 	{
 		if (PopupControl.Instance.popup_open) return;
 		int index = shopPage * 3 + buttonIndex;
-		string name = purchase_structs_ordering[index];
-		string key = GetPurchaseableKey(name);
-		string alt = GetPurchaseableAltKey(name);
-		string type = GetPurchaseableType(name);
-		int gems = GetGemCost(GetPurchaseableGemPrice(name));
+		string name = InAppPurchaseControl.Instance.purchase_structs_ordering[index];
+		string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(name);
+		string alt = InAppPurchaseUtils.Instance.GetPurchaseableAltKey(name);
+		string type = InAppPurchaseUtils.Instance.GetPurchaseableType(name);
+		int gems = GetGemCost(InAppPurchaseUtils.Instance.GetPurchaseableGemPrice(name));
 		string cash = GetCashCost(name);
-		Color color = GetColor(GetPurchaseableBgColor(name));
-		string path = GetPurchaseableModelPath(name);
-		if (!InAppPurchaseControl.Instance.IsPurchased(key, alt))
+		Color color = GetColor(InAppPurchaseUtils.Instance.GetPurchaseableBgColor(name));
+		string path = InAppPurchaseUtils.Instance.GetPurchaseableModelPath(name);
+		if (!InAppPurchaseUtils.Instance.IsPurchased(key, alt))
 		{
 			if (gems == 0 && cash == "") return;
 			AudioControl.Instance.PlayGenericClick();
 			if (key == "doCOMPANION")
 			{
-				if (GameServerConnector.Instance.FullyInGame())
-				{
-					if (GameServerReceiver.Instance.max_companions == 0)
-					{
-						PopupControl.Instance.ShowMessage("Companions are not allowed on this server.", PopupControl.context.message);
-						return;
-					}
-					if (GameServerReceiver.Instance.max_companions < CompanionController.Instance.active_companions.Count + 1)
-					{
-						PopupControl.Instance.ShowMessage("You may only have " + GameServerReceiver.Instance.max_companions + " companions on this server.", PopupControl.context.message);
-						return;
-					}
-				}
 				if (CompanionController.Instance.active_companions.Count >= 2)
 				{
 					PopupControl.Instance.ShowMessage("You can only have 2 followers at a time!", PopupControl.context.message);
@@ -586,7 +512,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 			}
 			if (gems != 0 && cash == "")
 			{
-				attempt_buy_name = purchase_structs_ordering[index];
+				attempt_buy_name = InAppPurchaseControl.Instance.purchase_structs_ordering[index];
 				if (HasEnoughGems()) BuyUsingGems();
 				else ShowNotEnoughGemsPopup();
 				return;
@@ -607,7 +533,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 				});
 			}
 			else OnShopModelLoaded(new GameObject("Error"), holder);
-			attempt_buy_name = purchase_structs_ordering[index];
+			attempt_buy_name = InAppPurchaseControl.Instance.purchase_structs_ordering[index];
 			ShowShopPopup(TranslationControl.Instance.TranslateGeneral("Pay with cash", "Market"), button_color_t.price_white, TranslationControl.Instance.TranslateGeneral("Use gems", "Market"), button_color_t.gems_cyan, true, "<color=#eeeeee>" + TranslationControl.Instance.TranslateGeneral("How would you like to get", "Market") + "</color>\n" + TranslationControl.Instance.TranslateGeneral(name, "Market"), color, button_BG_generic, Color.white, ring_sprite, new Color(1f, 1f, 1f, 0.6f), color, popup_context.payment_options);
 			DestroyShopModels();
 		}
@@ -625,13 +551,12 @@ public class ShopControl : MonoBehaviour, OrderedStart
 	{
 		PopupControl.Instance.ShowConnecting("Processing Transaction", PopupControl.context.loading_NO_TIMEOUT);
 		on_pressed_buy = true;
-		AdvertControl.Instance.DONT_DISCONNECT = true;
 		InAppPurchaseControl.Instance.BuyProductID(iap_key);
 	}
 
 	private bool HasEnoughGems()
 	{
-		int cost = GetGemCost(GetPurchaseableGemPrice(attempt_buy_name));
+		int cost = GetGemCost(InAppPurchaseUtils.Instance.GetPurchaseableGemPrice(attempt_buy_name));
 		return cost <= PlayerData.Instance.GetGlobalShort("GEMS");
 	}
 
@@ -735,7 +660,11 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		if (num != inventory_ctr.Instance.trying_to_craft.count || force_redraw)
 		{
 			inventory_ctr.Instance.trying_to_craft = new ItemCountPair(inventory_ctr.Instance.trying_to_craft.item, num);
-			if (curr_popup_context == popup_context.vendor_sell_yes_no)
+			if (curr_popup_context == popup_context.creative_give_yes_no)
+			{
+				popup_item.RedrawBasic(inventory_ctr.Instance.trying_to_craft.item, inventory_ctr.Instance.trying_to_craft.count);
+			}
+			else if (curr_popup_context == popup_context.vendor_sell_yes_no)
 			{
 				popup_item.RedrawAsSellPopupHeader(inventory_ctr.Instance.trying_to_craft.item, inventory_ctr.Instance.trying_to_craft.count);
 			}
@@ -843,15 +772,15 @@ public class ShopControl : MonoBehaviour, OrderedStart
 				gameObject.SetActive(true);
 				if (i == 0)
 				{
-					gameObject.GetComponent<Text>().text = "1";
+					gameObject.GetComponent<TextMeshProUGUI>().text = "1";
 				}
 				else if (i == num2 - 1)
 				{
-					gameObject.GetComponent<Text>().text = slider_max_buy.ToString() ?? "";
+					gameObject.GetComponent<TextMeshProUGUI>().text = slider_max_buy.ToString() ?? "";
 				}
 				else
 				{
-					gameObject.GetComponent<Text>().text = ((int)(Mathf.Max(num3, 0f) * ((float)slider_max_buy - 1f) + 1f)).ToString() ?? "";
+					gameObject.GetComponent<TextMeshProUGUI>().text = ((int)(Mathf.Max(num3, 0f) * ((float)slider_max_buy - 1f) + 1f)).ToString() ?? "";
 				}
 				instantiated_slider_bg_nums.Add(gameObject);
 			}
@@ -946,7 +875,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		popup_bg_outline.rectTransform.sizeDelta = new Vector2(popup_bg_outline.rectTransform.sizeDelta.x, y);
 	}
 
-	private void ColorizeShopPopupButton(GameObject button, Text text, button_color_t col)
+	private void ColorizeShopPopupButton(GameObject button, TextMeshProUGUI text, button_color_t col)
 	{
 		switch (col)
 		{
@@ -985,7 +914,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 			return;
 		}
 		AudioControl.Instance.PlayGenericClick();
-		PopupControl.Instance.ShowRewardAskPopup(AdvertControl.reward_ad_type.on_free_gems_button);
+		PopupControl.Instance.ShowRewardAskPopup(AdvertUtils.reward_ad_type.on_free_gems_button);
 	}
 
 	public void ShopFailedLoading()
@@ -1002,6 +931,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		GameplayGUIControl.Instance.ShowGameplayGui();
 		GameController.Instance.UNPAUSE_GAME();
 		is_shop_window_open = false;
+		GraphicsControl.Instance.TryEnableFog();
 	}
 
 	public void ShopFinishedLoading()
@@ -1034,6 +964,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		free_gems_button.SetActive(true);
 		restore_purchase_button.SetActive(true);
 		text_GEM_count.text = PlayerData.Instance.GetGlobalShort("GEMS").ToString() ?? "";
+		AdjustGemIconPosition();
 		RedrawShopButtons();
 		CreateButtonModels();
 		WindowControl.Instance.OpenWindow(WindowControl.window_type_t.mutant_market);
@@ -1046,6 +977,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		Shop_screen.SetActive(false);
 		free_gems_button.SetActive(false);
 		restore_purchase_button.SetActive(false);
+		GraphicsControl.Instance.TryEnableFog();
 	}
 
 	public void BuyGemsFromRevive(int amount)
@@ -1067,7 +999,6 @@ public class ShopControl : MonoBehaviour, OrderedStart
 	{
 		PopupControl.Instance.ShowConnecting("Processing Transaction", PopupControl.context.loading_NO_TIMEOUT);
 		on_pressed_buy = true;
-		AdvertControl.Instance.DONT_DISCONNECT = true;
 		InAppPurchaseControl.Instance.BuyProductID(product_id);
 	}
 
@@ -1083,18 +1014,17 @@ public class ShopControl : MonoBehaviour, OrderedStart
 	public void OnTransactionSucceed(string definition_id)
 	{
 		PopupControl.Instance.HideAll();
-		if (definition_id.Equals("30gems", StringComparison.Ordinal))
+		if (GameplayGUIControl.Instance != null)
 		{
-			PlayerData.Instance.SetGlobalShort("GEMS", (short)(PlayerData.Instance.GetGlobalShort("GEMS") + 30));
-			blobble_gem_text_on_press_OKAY = true;
+			GameplayGUIControl.Instance.RefreshCreativeModeButton();
 		}
-		else if (definition_id.Equals("60gems", StringComparison.Ordinal))
+		if (definition_id.Equals("30gems", StringComparison.Ordinal) || definition_id.Equals("60gems", StringComparison.Ordinal))
 		{
-			PlayerData.Instance.SetGlobalShort("GEMS", (short)(PlayerData.Instance.GetGlobalShort("GEMS") + 60));
 			blobble_gem_text_on_press_OKAY = true;
 		}
 		else if (definition_id.Equals("no_ads_subscr", StringComparison.Ordinal))
-			AdvertControl.Instance.subscribed_to_remove_ads = true;
+		{
+		}
 		else if (definition_id == "doCOMPANION")
 		{
 			WindowControl.Instance.close_button.SetActive(false);
@@ -1119,14 +1049,13 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		else
 		{
 			bool found = false;
-			foreach (string name in purchase_structs_ordering)
+			foreach (string name in InAppPurchaseControl.Instance.purchase_structs_ordering)
 			{
-				string key = GetPurchaseableKey(name);
-				string alt = GetPurchaseableAltKey(name);
-				string type = GetPurchaseableType(name);
+				string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(name);
+				string alt = InAppPurchaseUtils.Instance.GetPurchaseableAltKey(name);
+				string type = InAppPurchaseUtils.Instance.GetPurchaseableType(name);
 				if ((definition_id.Equals(key, StringComparison.Ordinal) || (!Startup.StringNullOrWhitespace(alt) && definition_id.Equals(alt, StringComparison.Ordinal))) && type == "permanent")
 				{
-					PlayerData.Instance.SetGlobalShort(key, 1);
 					found = true;
 					break;
 				}
@@ -1175,6 +1104,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 			PopupControl.Instance.ShowYesNo("Could not connect to Market.\nTry again?", "Yes", "No", PopupControl.context.failed_init_market);
 			break;
 		}
+		GraphicsControl.Instance.TryDisableFog();
 	}
 
 	private void FromPopupToStore(popup_context prev_context)
@@ -1204,13 +1134,16 @@ public class ShopControl : MonoBehaviour, OrderedStart
 			break;
 		case popup_context.payment_options:
 			FromPopupToStore(popup_context);
-			BuyItem(GetPurchaseableKey(attempt_buy_name));
+			BuyItem(InAppPurchaseUtils.Instance.GetPurchaseableKey(attempt_buy_name));
 			break;
 		case popup_context.vendor_buy_yes_no:
 			inventory_ctr.Instance.AcceptBuy();
 			break;
 		case popup_context.vendor_sell_yes_no:
 			inventory_ctr.Instance.CompleteSell();
+			break;
+		case popup_context.creative_give_yes_no:
+			CreativeModeControl.Instance.AcceptGiveItem();
 			break;
 		case popup_context.vending_machine:
 			VendingMachineControl.Instance.PressAcceptBuy();
@@ -1234,8 +1167,8 @@ public class ShopControl : MonoBehaviour, OrderedStart
 				ShowNotEnoughGemsPopup();
 				break;
 			}
-			string purchaseableKey = GetPurchaseableKey(attempt_buy_name);
-			Color color = GetColor(GetPurchaseableBgColor(attempt_buy_name));
+			string purchaseableKey = InAppPurchaseUtils.Instance.GetPurchaseableKey(attempt_buy_name);
+			Color color = GetColor(InAppPurchaseUtils.Instance.GetPurchaseableBgColor(attempt_buy_name));
 			if (purchaseableKey == "doMUTATE" || purchaseableKey == "doCOMPANION")
 			{
 				FromPopupToStore(popup_context);
@@ -1289,8 +1222,8 @@ public class ShopControl : MonoBehaviour, OrderedStart
 
 	private void BuyUsingGems()
 	{
-		string key = GetPurchaseableKey(attempt_buy_name);
-		int cost = GetGemCost(GetPurchaseableGemPrice(attempt_buy_name));
+		string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(attempt_buy_name);
+		int cost = GetGemCost(InAppPurchaseUtils.Instance.GetPurchaseableGemPrice(attempt_buy_name));
 		PlayerData.Instance.SetGlobalShort("GEMS", PlayerData.Instance.GetGlobalShort("GEMS") - cost);
 		text_GEM_count.text = PlayerData.Instance.GetGlobalShort("GEMS").ToString() ?? "";
 		StartCoroutine(DelayedBuyWithGems(key));
@@ -1321,10 +1254,11 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		PopupControl.Instance.ShowConnecting("Unlocking using gems", PopupControl.context.loading_NO_TIMEOUT);
 		on_pressed_buy = true;
 		yield return new WaitForSeconds(0.3f);
+		InAppPurchaseUtils.Instance.UnlockIfPermanent(iap_key);
 		OnTransactionSucceed(iap_key);
 	}
 
-	private void ResizeCostText(Text cost_text, bool show_gem, GameObject gem_icon)
+	private void ResizeCostText(TextMeshProUGUI cost_text, bool show_gem, GameObject gem_icon)
 	{
 		float icon_width = show_gem ? 50f : 0f;
 		for (int size = 59; size > 10; size -= 2)
@@ -1353,7 +1287,7 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		for (int i = 0; i < 3; i++)
 		{
 			int index = i + shopPage * 3;
-			if (index >= purchase_structs_ordering.Length)
+			if (index >= InAppPurchaseControl.Instance.purchase_structs_ordering.Length)
 			{
 				if (i == 0)
 				{
@@ -1365,18 +1299,18 @@ public class ShopControl : MonoBehaviour, OrderedStart
 				continue;
 			}
 			shop_buttons[i].SetActive(true);
-			string name = purchase_structs_ordering[index];
-			string key = GetPurchaseableKey(name);
-			string alt_key = GetPurchaseableAltKey(name);
-			string description = GetPurchaseableDescription(name);
-			Color color = GetColor(GetPurchaseableBgColor(name));
-			int gem_cost = GetGemCost(GetPurchaseableGemPrice(name));
+			string name = InAppPurchaseControl.Instance.purchase_structs_ordering[index];
+			string key = InAppPurchaseUtils.Instance.GetPurchaseableKey(name);
+			string alt_key = InAppPurchaseUtils.Instance.GetPurchaseableAltKey(name);
+			string description = InAppPurchaseUtils.Instance.GetPurchaseableDescription(name);
+			Color color = GetColor(InAppPurchaseUtils.Instance.GetPurchaseableBgColor(name));
+			int gem_cost = GetGemCost(InAppPurchaseUtils.Instance.GetPurchaseableGemPrice(name));
 			string cash_cost = GetCashCost(name);
-			string type = GetPurchaseableType(name);
-			if (InAppPurchaseControl.Instance.IsPurchased(key, alt_key))
+			string type = InAppPurchaseUtils.Instance.GetPurchaseableType(name);
+			if (InAppPurchaseUtils.Instance.IsPurchased(key, alt_key))
 			{
-				button_rects[i].color = col_rect_ads_removed;
-				button_backdrops[i].color = col_button_ads_removed;
+				ApplyShopButtonRectVisual(button_rects[i], name, true);
+				ApplyShopButtonBackdropVisual(button_backdrops[i], name, col_button_ads_removed);
 				string status = type == "subscription" && PlayerData.Instance.GetGlobalShort("no_ads") != 1 ? "Subscribed" : "Owned";
 				shop_costs[i].text = "<color=#00ff00>" + TranslationControl.Instance.TranslateGeneral(status, "Market") + "</color>";
 				ResizeCostText(shop_costs[i], false, button_gem_icons[i]);
@@ -1387,8 +1321,8 @@ public class ShopControl : MonoBehaviour, OrderedStart
 			}
 			else
 			{
-				button_rects[i].color = col_rect_normal;
-				button_backdrops[i].color = color;
+				ApplyShopButtonRectVisual(button_rects[i], name, false);
+				ApplyShopButtonBackdropVisual(button_backdrops[i], name, color);
 				bool show_gem;
 				if (gem_cost != 0 && cash_cost == "")
 				{
@@ -1428,5 +1362,98 @@ public class ShopControl : MonoBehaviour, OrderedStart
 		{
 			text_GEM_count.text = PlayerData.Instance.GetGlobalShort("GEMS").ToString() ?? "";
 		}
+	}
+
+
+	private IEnumerator adjust_gem_icon_position_routine;
+
+
+	public Sprite spr_rect_ads_removed;
+
+
+	public Sprite spr_rect_normal;
+
+
+	public Sprite creative_spr_rect_normal;
+
+
+	public Color creative_col_rect_normal;
+
+
+	public float regular_rect_pixels_per_unit_multiplier = 1.5f;
+
+
+	public float creative_rect_pixels_per_unit_multiplier = 1f;
+
+
+	private void AdjustGemIconPosition()
+	{
+		if (adjust_gem_icon_position_routine != null)
+		{
+			StopCoroutine(adjust_gem_icon_position_routine);
+			adjust_gem_icon_position_routine = null;
+		}
+		adjust_gem_icon_position_routine = AdjustGemIconPositionRoutine();
+		StartCoroutine(adjust_gem_icon_position_routine);
+	}
+
+
+	private IEnumerator AdjustGemIconPositionRoutine()
+	{
+		yield return new WaitForEndOfFrame();
+		shop_your_gems_icon.transform.localPosition = new Vector3(shop_your_gems_text.transform.localPosition.x + shop_your_gems_text.rectTransform.sizeDelta.x * 0.5f - shop_your_gems_text.preferredWidth - 55f, shop_your_gems_icon.transform.localPosition.y, 0f);
+	}
+
+
+	private bool IsCreativeModePurchaseable(string iap_name)
+	{
+		return iap_name == "Creative Mode";
+	}
+
+
+	private void ApplyShopButtonRectVisual(Image rect_img, string iap_name, bool purchased)
+	{
+		if (rect_img == null)
+		{
+			return;
+		}
+		bool creative = IsCreativeModePurchaseable(iap_name);
+		rect_img.enabled = true;
+		Sprite sprite;
+		Color color;
+		float multiplier = regular_rect_pixels_per_unit_multiplier;
+		if (purchased)
+		{
+			sprite = spr_rect_ads_removed;
+			color = col_rect_ads_removed;
+		}
+		else if (creative)
+		{
+			sprite = creative_spr_rect_normal;
+			color = creative_col_rect_normal;
+			multiplier = creative_rect_pixels_per_unit_multiplier;
+		}
+		else
+		{
+			sprite = spr_rect_normal;
+			color = col_rect_normal;
+		}
+		if (sprite != null)
+		{
+			rect_img.sprite = sprite;
+		}
+		rect_img.color = color;
+		rect_img.pixelsPerUnitMultiplier = multiplier;
+	}
+
+
+	private void ApplyShopButtonBackdropVisual(Image button_backdrop, string iap_name, Color target_color)
+	{
+		if (button_backdrop == null)
+		{
+			return;
+		}
+		button_backdrop.enabled = !IsCreativeModePurchaseable(iap_name);
+		button_backdrop.color = target_color;
 	}
 }

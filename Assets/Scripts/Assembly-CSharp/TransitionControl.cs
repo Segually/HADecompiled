@@ -83,7 +83,7 @@ public class TransitionControl : MonoBehaviour, OrderedStart
 		}
 		else
 		{
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
 			GameplayGUIControl.Instance.HideGameplayGui();
 			GameController.Instance.PAUSE_GAME();
 		}
@@ -124,11 +124,6 @@ public class TransitionControl : MonoBehaviour, OrderedStart
 			}
 			else
 			{
-				if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-				{
-					GameServerSender.Instance.RequestZoneData(CustomTeleporterControl.Instance.click_teleport_zone_to, ZoneDataControl.change_zone_type.custom_position, CustomTeleporterControl.Instance.ClickedTeleposToVec3());
-					break;
-				}
 				new_zone_data3 = ZoneDataControl.Instance.LoadZoneDataFromDisk(CustomTeleporterControl.Instance.click_teleport_zone_to);
 			}
 			ZoneDataControl.Instance.ChangeZone(new_zone_data3, ZoneDataControl.change_zone_type.custom_position, CustomTeleporterControl.Instance.ClickedTeleposToVec3(), StartFadeBackInSilent, true, false);
@@ -143,25 +138,13 @@ public class TransitionControl : MonoBehaviour, OrderedStart
 			}
 			else
 			{
-				if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-				{
-					GameServerSender.Instance.RequestZoneData(ZoneDataControl.Instance.curr_zonedata.outer_item_zone, ZoneDataControl.change_zone_type.place_at_exit);
-					break;
-				}
 				new_zone_data = ZoneDataControl.Instance.LoadZoneDataFromDisk(ZoneDataControl.Instance.curr_zonedata.outer_item_zone);
 			}
 			ZoneDataControl.Instance.ChangeZone(new_zone_data, ZoneDataControl.change_zone_type.place_at_exit, StartFadeBackInWithDoorSound, true, false);
 			break;
 		}
 		case transition_type.on_enter_house:
-			if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-			{
-				GameServerSender.Instance.RequestZoneData(zone_entering, ZoneDataControl.change_zone_type.place_at_entrance);
-			}
-			else
-			{
 				ZoneDataControl.Instance.ChangeZone(ZoneDataControl.Instance.LoadZoneDataFromDisk(zone_entering), ZoneDataControl.change_zone_type.place_at_entrance, StartFadeBackInSilent, true, false);
-			}
 			break;
 		case transition_type.on_quest_progression:
 		{
@@ -173,12 +156,7 @@ public class TransitionControl : MonoBehaviour, OrderedStart
 			{
 				ZoneDataControl.Instance.ChangeZone(ZoneDataControl.Instance.LoadOverworld(), ZoneDataControl.change_zone_type.custom_position, vector, StartFadeBackInSilent, true, false);
 			}
-			else if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-			{
-				GameServerSender.Instance.RequestZoneData(parsed_position.zone, ZoneDataControl.change_zone_type.custom_position, vector);
-			}
-			else
-			{
+			else 			{
 				ZoneDataControl.Instance.ChangeZone(ZoneDataControl.Instance.LoadZoneDataFromDisk(parsed_position.zone), ZoneDataControl.change_zone_type.custom_position, vector, StartFadeBackInSilent, true, false);
 			}
 			quest_transition_name = "";
@@ -254,15 +232,13 @@ public class TransitionControl : MonoBehaviour, OrderedStart
 		}
 		if (!initial_loading_screen)
 		{
-			GameController.Instance.SnapCam(0.65f);
+			CameraAnglesControl.Instance.SnapCam(0.65f);
 			return;
 		}
 		initial_loading_screen = false;
 		BreedControl.Instance.PlayBreedWhoosh();
-		GameController.Instance.SnapCam(0f);
+		CameraAnglesControl.Instance.SnapCam(0f);
 		PopupControl.Instance.HideAll();
-		FriendServerInterface.Instance.ShowNumFriendsOnline();
-		FriendServerInterface.Instance.ShowNewGiftsNotif();
 	}
 
 	public void TransitionComplete()

@@ -99,7 +99,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 				continue;
 			}
 			string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(path);
-			Dictionary<string, string> item_entries = DebugParseItemEntries(File.ReadAllLines(path));
+			Dictionary<string, string> item_entries = DebugParseItemEntries(File.ReadAllLines(path), fileNameWithoutExtension);
 			price_type_t price_type = price_type_t.UNKNOWN;
 			List<string> list16 = new List<string>();
 			bool paintable = false;
@@ -203,7 +203,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 		list.Add(item2);
 	}
 
-	private static Dictionary<string, string> DebugParseItemEntries(string[] lines)
+	private static Dictionary<string, string> DebugParseItemEntries(string[] lines, string item_name)
 	{
 		Dictionary<string, string> dictionary = new Dictionary<string, string>();
 		foreach (string text in lines)
@@ -218,7 +218,14 @@ public class LootControl : MonoBehaviour, OrderedStart
 					key = text.Substring(0, num).Trim();
 					value = text.Substring(num + 1, text.Length - (num + 1)).Trim();
 				}
-				dictionary.Add(key, value);
+				try
+				{
+					dictionary.Add(key, value);
+				}
+				catch (System.Exception)
+				{
+					Debug.Log("ERROR in DebugParseItemEntries on item=" + item_name + ", prefix=" + key + ", suffix=" + value);
+				}
 			}
 		}
 		return dictionary;
@@ -306,14 +313,14 @@ public class LootControl : MonoBehaviour, OrderedStart
 					bool dont_paint_on_sell2 = false;
 					int max_stack2 = 0;
 					bool flag = text3 != "";
-					Dictionary<string, string> item_entries2 = DebugParseItemEntries(File.ReadAllLines(Application.dataPath + "/SYNCHRONOUS/TextFiles/InventoryItems/" + text2 + ".txt"));
+					Dictionary<string, string> item_entries2 = DebugParseItemEntries(File.ReadAllLines(Application.dataPath + "/SYNCHRONOUS/TextFiles/InventoryItems/" + text2 + ".txt"), text2);
 					if (num3 == -1 || !flag)
 					{
 						num = DebugGetPrice(text2, false, ref price_type2, lists2, ref paintable2, ref dont_paint_on_sell2, ref max_stack2, item_entries2) * num2;
 					}
 					else
 					{
-						Dictionary<string, string> item_entries3 = DebugParseItemEntries(File.ReadAllLines(Application.dataPath + "/SYNCHRONOUS/TextFiles/InventoryItems/" + text3 + ".txt"));
+						Dictionary<string, string> item_entries3 = DebugParseItemEntries(File.ReadAllLines(Application.dataPath + "/SYNCHRONOUS/TextFiles/InventoryItems/" + text3 + ".txt"), text3);
 						num = DebugGetPrice(text2, false, ref price_type2, lists2, ref paintable2, ref dont_paint_on_sell2, ref max_stack2, item_entries2) * num2 + DebugGetPrice(text3, false, ref price_type2, lists2, ref paintable2, ref dont_paint_on_sell2, ref max_stack2, item_entries3) * num3;
 					}
 					float num6 = num;
@@ -348,7 +355,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 			break;
 		}
 		case "Egg":
-			data.SetString("egg_monster", CreatureMorpher.Instance.GetRandomCreature());
+			data.SetString("egg_monster", CreatureMorpherUtils.Instance.GetRandomCreature());
 			break;
 		case "Painting":
 		{
@@ -361,7 +368,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 			break;
 		}
 		case "Fossil":
-			data.SetString("fossil_monster", CreatureMorpher.Instance.GetRandomCreature());
+			data.SetString("fossil_monster", CreatureMorpherUtils.Instance.GetRandomCreature());
 			break;
 		case "Bonsai Tree":
 			data.SetShort("bonsai_age", InventoryUtils.GenerateBonsaiAge());
@@ -372,7 +379,21 @@ public class LootControl : MonoBehaviour, OrderedStart
 				BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(original_chest_item.GetString("bandit_camp_instance"));
 				if (banditCampInstanceByName != null)
 				{
-					inventory_ctr.Instance.FillOutBookData(BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id), ref data);
+					string book_id = "";
+					switch (banditCampInstanceByName.template)
+					{
+					case "BanditMines":
+					case "BanditPrison":
+						book_id = BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id, "BANDIT_FACTION");
+						break;
+					case "StormWizards":
+						book_id = BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id, "STORM_FACTION");
+						break;
+					case "Farm":
+						book_id = BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id, "FARMER_FACTION");
+						break;
+					}
+					inventory_ctr.Instance.FillOutBookData(book_id, ref data);
 				}
 			}
 			break;
@@ -483,7 +504,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 		{
 			max_slots = num2;
 		}
-		List<int> permittedContainerSlots = inventory_ctr.Instance.GetPermittedContainerSlots(inventory_ctr.container_style_t.world_container, generate_as_if_chest_is, inventory_ctr.ptype.firstPage);
+		List<int> permittedContainerSlots = inventory_ctr.Instance.GetPermittedContainerSlots(generate_as_if_chest_is, inventory_ctr.container_style_t.world_container, inventory_ctr.ptype.firstPage);
 		if (max_slots <= 0)
 		{
 			return;
@@ -499,7 +520,7 @@ public class LootControl : MonoBehaviour, OrderedStart
 			if (original_chest_item.GetString("bandit_camp_instance") != "" && UnityEngine.Random.value < 0.04f)
 			{
 				BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(original_chest_item.GetString("bandit_camp_instance"));
-				if (banditCampInstanceByName != null && BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id) != "")
+				if (banditCampInstanceByName != null && (banditCampInstanceByName.template == "BanditMines" || banditCampInstanceByName.template == "BanditPrison") && BanditCampsControl.Instance.GetRandomLoreFromFaction(banditCampInstanceByName.biome_id, "BANDIT_FACTION") != "")
 				{
 					ExtraInventoryData extraInventoryData = new ExtraInventoryData();
 					ResolveLootExtraData("Book", extraInventoryData, original_chest_item);

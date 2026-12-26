@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -400,31 +401,31 @@ public class QuestControl : MonoBehaviour, OrderedStart
 		nib.transform.localRotation = Quaternion.identity;
 		nib.transform.localPosition = new Vector3(0f, 263 - i * 114, 0f);
 		nib.GetComponent<QuestNib>().index = i;
-		nib.transform.Find("quest name").GetComponent<Text>().text = quest_display_name;
+		nib.transform.Find("quest name").GetComponent<TextMeshProUGUI>().text = quest_display_name;
 		if (status == quest_status.complete)
 		{
 			int count = PlayerData.Instance.GetSlotShort(quest_key + "_completions", PlayerData.filename_t.global_quest_data);
 			string completed = TranslationControl.Instance.TranslateGeneral("COMPLETED", "GUI");
-			nib.transform.Find("quest progress").GetComponent<Text>().text = count < 2 ? completed : completed + " (x" + count + ")";
-			nib.transform.Find("quest progress").GetComponent<Text>().color = new Color(0.27f, 1f, 0.25f, 1f);
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().text = count < 2 ? completed : completed + " (x" + count + ")";
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().color = new Color(0.27f, 1f, 0.25f, 1f);
 			nib.transform.Find("background").GetComponent<Image>().color = new Color(0.47f, 0.59f, 0.44f, 0.85f);
 			nib.transform.Find("icon inner").GetComponent<Image>().color = new Color(0.27f, 1f, 0.25f, 1f);
-			nib.transform.Find("quest name").GetComponent<Text>().color = Color.white;
+			nib.transform.Find("quest name").GetComponent<TextMeshProUGUI>().color = Color.white;
 			if (IsQuestReadyToRepeat(quest_key)) nib.transform.Find("repeat star").gameObject.SetActive(true);
 		}
 		else if (status == quest_status.in_progress)
 		{
 			WindowControl.miniwindow_layout layout = WindowControl.Instance.GetMiniwindowLayout("achieves");
-			nib.transform.Find("quest progress").GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral("In Progress", "GUI");
-			nib.transform.Find("quest progress").GetComponent<Text>().color = layout.header_L_col;
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral("In Progress", "GUI");
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().color = layout.header_L_col;
 			nib.transform.Find("background").GetComponent<Image>().color = new Color(0.5f, 0.47f, 0.32f, 0.8f);
 			nib.transform.Find("icon inner").GetComponent<Image>().color = layout.header_L_col;
-			nib.transform.Find("quest name").GetComponent<Text>().color = new Color(1f, 1f, 0.25f, 1f);
+			nib.transform.Find("quest name").GetComponent<TextMeshProUGUI>().color = new Color(1f, 1f, 0.25f, 1f);
 		}
 		else if (status == quest_status.not_started)
 		{
-			nib.transform.Find("quest progress").GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral("Not Started", "GUI");
-			nib.transform.Find("quest progress").GetComponent<Text>().color = new Color(1f, 0.697f, 0.254f, 1f);
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral("Not Started", "GUI");
+			nib.transform.Find("quest progress").GetComponent<TextMeshProUGUI>().color = new Color(1f, 0.697f, 0.254f, 1f);
 		}
 		instantiated_quest_nibs.Add(nib);
 	}

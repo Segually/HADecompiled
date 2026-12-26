@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class inventory_ctr : MonoBehaviour, OrderedStart
 {
@@ -141,7 +142,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	private BasketContents curr_container = new BasketContents();
 
-	public Text text_loot_respawn_in;
+	public TextMeshProUGUI text_loot_respawn_in;
 
 	public static int hand_index = 15;
 
@@ -263,7 +264,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public GameObject start_fuser_button;
 
-	public Text txt_fuser_startbutton;
+	public TextMeshProUGUI txt_fuser_startbutton;
 
 	public int page_inventory = 1;
 
@@ -271,9 +272,9 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public GameObject pageSwitchers;
 
-	public Text text_page1;
+	public TextMeshProUGUI text_page1;
 
-	public Text text_page2;
+	public TextMeshProUGUI text_page2;
 
 	public Image invp1;
 
@@ -319,17 +320,17 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public RectTransform hover_item_parent;
 
-	public Text hover_text_title;
+	public TextMeshProUGUI hover_text_title;
 
-	public Text hover_text_desc;
+	public TextMeshProUGUI hover_text_desc;
 
 	public GameObject hover_button;
 
 	public GameObject hover_button_2;
 
-	public Text hover_button_text;
+	public TextMeshProUGUI hover_button_text;
 
-	public Text hover_button_2_text;
+	public TextMeshProUGUI hover_button_2_text;
 
 	public Image hover_button_inner;
 
@@ -702,7 +703,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(text5);
 				if (banditCampInstanceByName != null)
 				{
-					return banditCampInstanceByName.GetRandomizedBossEntry("BOSS_NAME") + "'s Key";
+					return banditCampInstanceByName.GetData("BOSS_NAME") + "'s Key";
 				}
 				return "Boss Key";
 			}
@@ -739,135 +740,22 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		return GetItemOverwriteName(item.item_name);
 	}
 
-	public GameObject GenerateCustomModel(InventoryItem item)
-	{
-		GameObject gameObject = new GameObject("CUSTOM MODEL");
-		gameObject.AddComponent<MeshFilter>();
-		gameObject.AddComponent<MeshRenderer>();
-		List<Vector3> list = new List<Vector3>();
-		List<int> list2 = new List<int>();
-		List<Vector3> list3 = new List<Vector3>();
-		List<Vector2> list4 = new List<Vector2>();
-		int @long = item.GetLong("n_mesh_verts");
-		for (int i = 0; i < @long; i++)
-		{
-			list.Add(new Vector3((float)item.GetLong("mesh_vX" + i) / 100f, (float)item.GetLong("mesh_vY" + i) / 100f, (float)item.GetLong("mesh_vZ" + i) / 100f));
-		}
-		int long2 = item.GetLong("n_mesh_tris");
-		for (int j = 0; j < long2; j++)
-		{
-			list2.Add(item.GetLong("mesh_tri" + j));
-		}
-		int long3 = item.GetLong("n_mesh_normals");
-		for (int k = 0; k < long3; k++)
-		{
-			list3.Add(new Vector3((float)item.GetLong("mesh_nX" + k) / 100f, (float)item.GetLong("mesh_nY" + k) / 100f, (float)item.GetLong("mesh_nZ" + k) / 100f));
-		}
-		int long4 = item.GetLong("n_mesh_uvs");
-		for (int l = 0; l < long4; l++)
-		{
-			list4.Add(new Vector2((float)item.GetLong("mesh_uX" + l) / 100f, (float)item.GetLong("mesh_uY" + l) / 100f));
-		}
-		Mesh mesh = new Mesh();
-		mesh.vertices = list.ToArray();
-		mesh.triangles = list2.ToArray();
-		mesh.normals = list3.ToArray();
-		mesh.uv = list4.ToArray();
-		gameObject.GetComponent<MeshFilter>().mesh = mesh;
-		gameObject.GetComponent<MeshRenderer>().material = new Material(mobile_diffuse);
-		int long5 = item.GetLong("n_tex_bts");
-		byte[] array = new byte[long5];
-		byte[] array2 = null;
-		int num = 0;
-		int num2 = 0;
-		for (int m = 0; m < long5; m++)
-		{
-			if (array2 == null)
-			{
-				array2 = BitConverter.GetBytes(item.GetLong("Tb" + num2));
-			}
-			array[m] = array2[num];
-			num++;
-			if (num == 4)
-			{
-				num = 0;
-				array2 = null;
-				num2++;
-			}
-		}
-		Texture2D texture2D = new Texture2D(64, 64);
-		texture2D.LoadImage(array);
-		gameObject.GetComponent<MeshRenderer>().material.mainTexture = texture2D;
-		if (item.GetShort("has_particles") != 1)
-		{
-			return gameObject;
-		}
-		GameObject gameObject2 = new GameObject("CUSTOM PARTICLES");
-		gameObject2.transform.SetParent(gameObject.transform);
-		gameObject2.transform.localPosition = Vector3.zero;
-		gameObject2.transform.localScale = Vector3.one;
-		gameObject2.transform.localRotation = Quaternion.identity;
-		ParticleSystem particleSystem = gameObject2.AddComponent<ParticleSystem>();
-		ParticleSystem.MainModule main = particleSystem.main;
-		main.startSpeed = (float)item.GetShort("particle_speed") / 10f;
-		main.startLifetime = (float)item.GetShort("particle_lifetime") / 10f;
-		main.startSize = (float)item.GetShort("particle_size") / 10f;
-		if (item.GetString("particle_space") == "world")
-		{
-			main.simulationSpace = ParticleSystemSimulationSpace.World;
-		}
-		Color color = new Color((float)item.GetShort("particle_color1_r") / 255f, (float)item.GetShort("particle_color1_g") / 255f, (float)item.GetShort("particle_color1_b") / 255f);
-		Color color2 = new Color((float)item.GetShort("particle_color2_r") / 255f, (float)item.GetShort("particle_color2_g") / 255f, (float)item.GetShort("particle_color2_b") / 255f);
-		if (color != Color.black || color2 != Color.black)
-		{
-			if (color2 != Color.black)
-			{
-				main.startColor = new ParticleSystem.MinMaxGradient(color, color2);
-			}
-			else
-			{
-				main.startColor = color;
-			}
-		}
-		ParticleSystem.ShapeModule shape = particleSystem.shape;
-		if (item.GetString("particle_shape_type") == "sphere")
-		{
-			shape.shapeType = ParticleSystemShapeType.Sphere;
-		}
-		shape.radius = (float)item.GetShort("particle_shape_radius") / 10f;
-		particleSystem.GetComponent<ParticleSystemRenderer>().material = default_particles;
-		return gameObject;
-	}
-
 	public void NestedApplyMaterial(GameObject G, Material mat)
 	{
 		MeshRenderer component = G.GetComponent<MeshRenderer>();
 		if (component != null)
 		{
-			Material[] materials = component.materials;
+			Material[] materials = new Material[MaterialSetUtil.GetMaterialsLength(component)];
 			for (int i = 0; i < materials.Length; i++)
 			{
 				materials[i] = mat;
 			}
-			component.materials = materials;
+			MaterialSetUtil.SetMaterials(component, materials);
 		}
 		for (int j = 0; j < G.transform.childCount; j++)
 		{
 			NestedApplyMaterial(G.transform.GetChild(j).gameObject, mat);
 		}
-	}
-
-	public bool is_locked_by_player(InventoryItem item)
-	{
-		if (!DevBuildControl.Instance.all_doors_unlocked)
-		{
-			string text = item.GetString("password");
-			if (text != "" && text != "DEV_LOCKED")
-			{
-				return true;
-			}
-		}
-		return false;
 	}
 
 	public int BonsaiBonus(int bonsai_age)
@@ -909,7 +797,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 	{
 		if (!item.HasActiveOrExpiredRespawn("fuser_spawn"))
 		{
-			egg_fuser_text.GetComponent<Text>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>???</color></size>";
+			egg_fuser_text.GetComponent<TextMeshProUGUI>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>???</color></size>";
 			return;
 		}
 		DateTime respawnDateTime = item.GetRespawnDateTime("fuser_spawn");
@@ -919,11 +807,11 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		int num3 = (int)(respawnDateTime - utcNow).TotalSeconds - num * 3600 - num2 * 60;
 		if (num2 > 0)
 		{
-			egg_fuser_text.GetComponent<Text>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>" + num2 + "m " + num3 + "s</color></size>";
+			egg_fuser_text.GetComponent<TextMeshProUGUI>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>" + num2 + "m " + num3 + "s</color></size>";
 		}
 		else if (num3 > 0)
 		{
-			egg_fuser_text.GetComponent<Text>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>" + num3 + "s</color></size>";
+			egg_fuser_text.GetComponent<TextMeshProUGUI>().text = "<size=40><color=#00ff00>Mixing eggs...</color>\n<color=#7B7B7B>Done in </color><color=#ffffff>" + num3 + "s</color></size>";
 		}
 		else
 		{
@@ -987,23 +875,9 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			crafting_page_right.GetComponent<Animation>().Play();
 			break;
 		}
-		if (GameServerConnector.Instance.FullyInGame() && WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.teleport && WindowControl.Instance.curr_miniwindow_tab_selected == WindowControl.tab.right && !GameServerConnector.Instance.is_host)
-		{
-			PopupControl.Instance.ShowConnecting("Loading teleporters");
-			if (!CustomTeleporterControl.Instance.in_search_screen)
-			{
-				GameServerSender.Instance.RequestPageOfTeleportersByPageNumber(craft_PAGE + dir, false);
-			}
-			else
-			{
-				GameServerSender.Instance.RequestPageOfTeleportersByPageNumber(CustomTeleporterControl.Instance.search_page + dir, true);
-			}
-			return;
-		}
 		if (page_exists(dir))
 		{
 			craft_PAGE += dir;
-			GameServerConnector.Instance.FullyInGame();
 			if (curr_crafting_list != null)
 			{
 				curr_crafting_list.saved_page += dir;
@@ -1274,28 +1148,6 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 	{
 		string item_name = GameController.Instance.interacting_element_item.item_name;
 		int @long = GameController.Instance.interacting_element_item.GetLong("basket_id");
-		if (GameServerConnector.Instance.FullyInGame())
-		{
-			string obj_str = ChunkControl.Instance.player_zone + "," + chunkX + "," + chunkZ + "," + innerX + "," + innerZ;
-			if (!GameServerInterface.Instance.AnyoneUsing(obj_str))
-			{
-				GameServerSender.chest_request_type chest_request_type_t;
-				if (item_name == "Gold Chest" || item_name == "Titanium Chest" || item_name == "Cave Basket" || item_name == "Cave Chest" || item_name == "Sky Chest" || item_name == "Loot Chest" || item_name == "Loot Basket" || item_name == "Boss Chest")
-				{
-					chest_request_type_t = (((!(item_name == "Sky Chest")) ? ShouldContainerGenerateLoot(container_item) : (container_item.GetShort("loot_generated") == 0)) ? GameServerSender.chest_request_type.unopened_loot : GameServerSender.chest_request_type.normal);
-				}
-				else
-				{
-					chest_request_type_t = ((item_name == "Egg Fuser") ? GameServerSender.chest_request_type.egg_fuser : GameServerSender.chest_request_type.normal);
-				}
-				GameServerSender.Instance.SendRequestCurrContainer(chest_request_type_t, "");
-			}
-			else
-			{
-				PopupControl.Instance.ShowMessage("Can't open " + item_name + "\nSomeone else is using it right now!", PopupControl.context.message);
-			}
-			return;
-		}
 		if ((item_name == "Sky Chest") ? (container_item.GetShort("loot_generated") == 0) : ((item_name == "Gold Chest" || item_name == "Titanium Chest" || item_name == "Cave Basket" || item_name == "Cave Chest" || item_name == "Loot Basket" || item_name == "Loot Chest" || item_name == "Boss Chest") && ShouldContainerGenerateLoot(container_item)))
 		{
 			LootControl.Instance.GenerateLootChest(GameController.Instance.interacting_element_item).SaveToAllAsContainer(@long);
@@ -1303,15 +1155,17 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		}
 		BasketContents basketContents = new BasketContents();
 		basketContents.LoadFromDiskAsContainer(@long);
-		SucceedOpenWorldContainer(@long, basketContents);
+		SucceedOpenWorldContainer(basketContents, @long);
 	}
 
-	public void SucceedOpenWorldContainer(int container_id, BasketContents contents)
+	public void SucceedOpenWorldContainer(BasketContents contents, int container_id)
 	{
 		curr_container = contents;
 		container_style = container_style_t.world_container;
 		page_container = 1;
 		string item_name = GameController.Instance.interacting_element_item.item_name;
+		bool is_loot = item_name == "Gold Chest" || item_name == "Titanium Chest" || item_name == "Sky Chest" || item_name == "Loot Basket" || item_name == "Loot Chest" || item_name == "Boss Chest";
+		AudioControl.Instance.PlayPitch(is_loot ? sfx_open_container_loot : sfx_open_container_chest, UnityEngine.Random.Range(1f, 1.2f), 1f);
 		if (item_name == "Gold Chest" || item_name == "Titanium Chest" || item_name == "Egg Fuser" || item_name == "Cave Basket" || item_name == "Cave Chest" || item_name == "Loot Basket" || item_name == "Loot Chest" || item_name == "Boss Chest")
 		{
 			text_loot_respawn_in.text = "???";
@@ -1380,10 +1234,10 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public void iap_deny_popup(InventoryItem item, string verb)
 	{
-		for (int i = 0; i < ShopControl.Instance.purchase_structs_ordering.Length; i++)
+		for (int i = 0; i < InAppPurchaseControl.Instance.purchase_structs_ordering.Length; i++)
 		{
-			string text = ShopControl.Instance.purchase_structs_ordering[i];
-			if (ShopControl.Instance.GetPurchaseableKey(text) == GetItemIapKeyRequired(item))
+			string text = InAppPurchaseControl.Instance.purchase_structs_ordering[i];
+			if (InAppPurchaseUtils.Instance.GetPurchaseableKey(text) == GetItemIapKeyRequired(item))
 			{
 				string text2 = TranslationControl.Instance.TranslateGeneral("Premium Item", "Market");
 				string newValue = "<color=#62CBFF>" + TranslationControl.Instance.TranslateGeneral(text, "Market") + "</color>";
@@ -1795,8 +1649,8 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		{
 			PerkControl.Instance.mana_available = num;
 		}
-		PerkControl.Instance.UpdateManaVisual();
-		PerkControl.Instance.UpdateMainSlotsColor();
+		GameplayGUIControl.Instance.UpdateManaVisual();
+		GameplayGUIControl.Instance.UpdateMainSlotsColor();
 	}
 
 	public void EquipIfPossible(int slot_index)
@@ -1805,19 +1659,16 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		{
 			show_angular(instantiated_inv_slots[hand_index].transform.localPosition, default_angular_col);
 			GameController.Instance.player.GetComponent<SharedCreature>().hand_ = player_inventory[hand_index].item;
-			GameServerSender.Instance.SendChangeEquipment(2, player_inventory[hand_index].item);
 		}
 		else if (slot_index == hat_index)
 		{
 			show_angular(instantiated_inv_slots[hat_index].transform.localPosition, default_angular_col);
 			GameController.Instance.player.GetComponent<SharedCreature>().hat_ = player_inventory[hat_index].item;
-			GameServerSender.Instance.SendChangeEquipment(0, player_inventory[hat_index].item);
 		}
 		else if (slot_index == body_index)
 		{
 			show_angular(instantiated_inv_slots[body_index].transform.localPosition, default_angular_col);
 			GameController.Instance.player.GetComponent<SharedCreature>().body_ = player_inventory[body_index].item;
-			GameServerSender.Instance.SendChangeEquipment(1, player_inventory[body_index].item);
 		}
 		if (slot_index == hand_index || slot_index == hat_index || slot_index == body_index)
 		{
@@ -1829,17 +1680,14 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 	{
 		if (inv_index == hand_index)
 		{
-			GameServerSender.Instance.SendChangeEquipment(2, new InventoryItem(""));
 			GameController.Instance.player.GetComponent<SharedCreature>().hand_ = new InventoryItem("");
 		}
 		else if (inv_index == hat_index)
 		{
-			GameServerSender.Instance.SendChangeEquipment(0, new InventoryItem(""));
 			GameController.Instance.player.GetComponent<SharedCreature>().hat_ = new InventoryItem("");
 		}
 		else if (inv_index == body_index)
 		{
-			GameServerSender.Instance.SendChangeEquipment(1, new InventoryItem(""));
 			GameController.Instance.player.GetComponent<SharedCreature>().body_ = new InventoryItem("");
 		}
 		if (inv_index == hand_index || inv_index == hat_index || inv_index == body_index)
@@ -2091,7 +1939,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	private void Update()
 	{
-		if (GamepadInput.Instance.GetMouseButtonDown() && !hover_clicked)
+		if (GamepadInput.Instance.GetLMBDown() && !hover_clicked)
 		{
 			hide_selector();
 		}
@@ -2099,7 +1947,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		{
 			hover_clicked = false;
 		}
-		if (GamepadInput.Instance.GetMouseButtonUp())
+		if (GamepadInput.Instance.GetLMBUp())
 		{
 			if (test_for_dragging)
 			{
@@ -2517,7 +2365,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		}
 		if (show_full_notif)
 		{
-			GameController.Instance.showOverheadNotif(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), GameController.Instance.player.transform.position, false, true);
+			GameController.Instance.showOverheadNotifAbovePlayer(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), false, true);
 		}
 		return false;
 	}
@@ -2533,12 +2381,12 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		{
 			if (visual)
 			{
-				GameController.Instance.showOverheadNotif("+" + count + " " + GetFullItemName(item), GameController.Instance.player.transform.position, true, true);
+				GameController.Instance.showOverheadNotifAbovePlayer("+" + count + " " + GetFullItemName(item), true, true);
 			}
 		}
 		else if (visual)
 		{
-			GameController.Instance.showOverheadNotif(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), GameController.Instance.player.transform.position, false, true);
+			GameController.Instance.showOverheadNotifAbovePlayer(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), false, true);
 		}
 		if ((WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_crafting || WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_container || WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_merchant) && WindowControl.Instance.curr_miniwindow_tab_selected == WindowControl.tab.left)
 		{
@@ -2689,6 +2537,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 	public void press_inv_button()
 	{
 		OpenInventoryAndCrafting(WindowControl.tab.left, GetCraftList("Crafting - Default"), "Crafting");
+		AudioControl.Instance.PlayPitch(sfx_inventory_open, UnityEngine.Random.Range(0.95f, 1.15f), 1f);
 	}
 
 	public new_craft_list GetCraftList(string craft_list_file_name)
@@ -2720,10 +2569,10 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		return new_craft_list;
 	}
 
-	public List<int> GetPermittedContainerSlots(container_style_t style, string item_name, ptype page)
+	public List<int> GetPermittedContainerSlots(string item_name, container_style_t style, ptype page)
 	{
 		List<int> list = new List<int>();
-		if (container_style == container_style_t.trading_table || container_style == container_style_t.companion_pockets)
+		if (style == container_style_t.trading_table || style == container_style_t.companion_pockets)
 		{
 			list.Add(0);
 			list.Add(1);
@@ -2735,7 +2584,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			list.Add(11);
 			list.Add(12);
 		}
-		else if (container_style == container_style_t.world_container)
+		else if (style == container_style_t.world_container)
 		{
 			switch (item_name)
 			{
@@ -2839,7 +2688,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		}
 		else
 		{
-			list = GetPermittedContainerSlots(container_style_t.world_container, GameController.Instance.interacting_element_item.item_name, page_type);
+			list = GetPermittedContainerSlots(GameController.Instance.interacting_element_item.item_name, container_style_t.world_container, page_type);
 		}
 		if (itemMaxStack > 1)
 		{
@@ -3082,7 +2931,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				num++;
 			}
 		}
-		Texture2D texture2D = new Texture2D(PaintingControl.n_horizontal_segs * 32, PaintingControl.n_vertical_segs * 32);
+		Texture2D texture2D = SpriteCreateUtil.CreateTexture2D(PaintingControl.n_horizontal_segs * 32, PaintingControl.n_vertical_segs * 32, "painting_loaded_frame");
 		texture2D.filterMode = FilterMode.Point;
 		texture2D.LoadImage(array);
 		return texture2D;
@@ -3115,19 +2964,6 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			RedrawContainerSlots();
 			return;
 		}
-		if (GameServerConnector.Instance.FullyInGame())
-		{
-			if (GameServerReceiver.Instance.max_companions == 0)
-			{
-				PopupControl.Instance.ShowMessage("Companions are not allowed on this server.", PopupControl.context.message);
-				return;
-			}
-			if (GameServerReceiver.Instance.max_companions < CompanionController.Instance.active_companions.Count + 1)
-			{
-				PopupControl.Instance.ShowMessage("You may only have " + GameServerReceiver.Instance.max_companions + " companions on this server.", PopupControl.context.message);
-				return;
-			}
-		}
 		if (CompanionController.Instance.active_companions.Count < 2)
 		{
 			CompanionController.Instance.CreateAnimatedEgg(3, false, curr_container[5].item.GetString("egg_monster"), curr_container[7].item.GetString("egg_monster"));
@@ -3136,7 +2972,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			extraDataCopy2.SetShort("started_fusion", 0);
 			ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem("Egg Fuser", extraDataCopy2), true);
 			curr_container = new BasketContents();
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
 		}
 		else
 		{
@@ -3164,7 +3000,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 	public void ShowRespawnTimer(string prefix)
 	{
 		gui_loot_respawn_time.SetActive(true);
-		gui_loot_respawn_time.transform.Find("Prefix").GetComponent<Text>().text = prefix + ":";
+		gui_loot_respawn_time.transform.Find("Prefix").GetComponent<TextMeshProUGUI>().text = prefix + ":";
 	}
 
 	public void HideRespawnTimer()
@@ -3453,7 +3289,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		if (fuser_text != "")
 		{
 			egg_fuser_text.SetActive(true);
-			egg_fuser_text.GetComponent<Text>().text = fuser_text;
+			egg_fuser_text.GetComponent<TextMeshProUGUI>().text = fuser_text;
 		}
 		else
 		{
@@ -3813,7 +3649,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			HideInventoryTab(true);
 			WindowPrefabsControl.Instance.CreateScreen("INVENTORY-split", WindowPrefabsControl.build_into_t.mini_window);
 			og_split = player_inventory[trueIndex4].count;
-			WindowPrefabsControl.Instance.GetTextLegacy("INVENTORY-split", "OG-count").text = string.Format("{0:n0}", og_split);
+			WindowPrefabsControl.Instance.GetText("INVENTORY-split", "OG-count").text = string.Format("{0:n0}", og_split);
 			split_obj = player_inventory[trueIndex4].item;
 			split_1 = og_split / 2;
 			split_2 = og_split - split_1;
@@ -3833,8 +3669,8 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	private void RedrawSplitGraphic()
 	{
-		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split1-input").GetComponent<InputField>().SetTextWithoutNotify(string.Format("{0:n0}", split_1));
-		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split2-input").GetComponent<InputField>().SetTextWithoutNotify(string.Format("{0:n0}", split_2));
+		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split1-input").GetComponent<TMP_InputField>().SetTextWithoutNotify(string.Format("{0:n0}", split_1));
+		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split2-input").GetComponent<TMP_InputField>().SetTextWithoutNotify(string.Format("{0:n0}", split_2));
 		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "OG-graphic").GetComponent<ItemSprite>().RedrawBasicHideCount(split_obj, og_split);
 		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split1-graphic").GetComponent<ItemSprite>().RedrawBasicHideCount(split_obj, split_1);
 		WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split2-graphic").GetComponent<ItemSprite>().RedrawBasicHideCount(split_obj, split_2);
@@ -3842,7 +3678,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public void edited_split_1()
 	{
-		int num = int.Parse(WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split1-input").transform.Find("Text").GetComponent<Text>().text.Replace(",", ""), Startup.parse_culture);
+		int num = int.Parse(WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split1-input").transform.Find("Text").GetComponent<TextMeshProUGUI>().text.Replace(",", ""), Startup.parse_culture);
 		if (num != -1 && num > 0 && num <= og_split && og_split - num != 0)
 		{
 			split_1 = num;
@@ -3853,7 +3689,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public void edited_split_2()
 	{
-		int num = int.Parse(WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split2-input").transform.Find("Text").GetComponent<Text>().text.Replace(",", ""), Startup.parse_culture);
+		int num = int.Parse(WindowPrefabsControl.Instance.GetObject("INVENTORY-split", "split2-input").transform.Find("Text").GetComponent<TextMeshProUGUI>().text.Replace(",", ""), Startup.parse_culture);
 		if (num != -1 && num > 0 && num <= og_split && og_split - num != 0)
 		{
 			split_2 = num;
@@ -3941,12 +3777,19 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 
 	public void OnClose()
 	{
-		if (WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_container)
+		if (WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_crafting)
+		{
+			if (curr_crafting_list.file_name == "Crafting - Default")
+			{
+				AudioControl.Instance.PlayPitch(sfx_inventory_close, UnityEngine.Random.Range(0.85f, 1.05f), 1f);
+			}
+		}
+		else if (WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_container)
 		{
 			switch (container_style)
 			{
 			case container_style_t.trading_table:
-				foreach (int permittedContainerSlot in GetPermittedContainerSlots(container_style, "Trading Table", ptype.firstPage))
+				foreach (int permittedContainerSlot in GetPermittedContainerSlots("Trading Table", container_style, ptype.firstPage))
 				{
 					if (curr_container[permittedContainerSlot].item.item_name != "")
 					{
@@ -3962,54 +3805,39 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			{
 				string item_name = GameController.Instance.interacting_element_item.item_name;
 				int @long = GameController.Instance.interacting_element_item.GetLong("basket_id");
-				if (GameServerConnector.Instance.FullyInGame())
+				curr_container.SaveToAllAsContainer(@long);
+				if (item_name == "Armor Display" || item_name == "Custom Statue" || item_name == "Weapon Display" || item_name == "Large Weapon Display")
 				{
-					GameServerSender.Instance.SendCloseBasket(@long, curr_container, "");
-				}
-				else if (!GameServerConnector.Instance.MidConnect())
-				{
-					curr_container.SaveToAllAsContainer(@long);
-				}
-				ExtraInventoryData extraDataCopy;
-				if (item_name == "Armor Display")
-				{
-					extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
-					extraDataCopy.SaveSubItem(curr_container[5].item, "hat");
-					extraDataCopy.SaveSubItem(curr_container[7].item, "body");
-				}
-				else if (item_name == "Custom Statue")
-				{
-					extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
-					extraDataCopy.SaveSubItem(curr_container[5].item, "hat");
-					extraDataCopy.SaveSubItem(curr_container[6].item, "wep");
-					extraDataCopy.SaveSubItem(curr_container[7].item, "body");
-				}
-				else if (item_name == "Weapon Display")
-				{
-					extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
-					extraDataCopy.SaveSubItem(curr_container[6].item, "wep");
-				}
-				else
-				{
-					if (!(item_name == "Large Weapon Display"))
+					ExtraInventoryData extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
+					if (item_name == "Armor Display")
 					{
-						break;
+						extraDataCopy.SaveSubItem(curr_container[5].item, "hat");
+						extraDataCopy.SaveSubItem(curr_container[7].item, "body");
 					}
-					extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
-					extraDataCopy.SaveSubItem(curr_container[5].item, "wep");
-					extraDataCopy.SaveSubItem(curr_container[7].item, "wep2");
+					else if (item_name == "Custom Statue")
+					{
+						extraDataCopy.SaveSubItem(curr_container[5].item, "hat");
+						extraDataCopy.SaveSubItem(curr_container[6].item, "wep");
+						extraDataCopy.SaveSubItem(curr_container[7].item, "body");
+					}
+					else if (item_name == "Weapon Display")
+					{
+						extraDataCopy.SaveSubItem(curr_container[6].item, "wep");
+					}
+					else
+					{
+						extraDataCopy.SaveSubItem(curr_container[5].item, "wep");
+						extraDataCopy.SaveSubItem(curr_container[7].item, "wep2");
+					}
+					ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem(item_name, extraDataCopy), true);
 				}
-				ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem(item_name, extraDataCopy), true);
+				AudioControl.Instance.PlayPitch(sfx_close_container_chest, UnityEngine.Random.Range(0.85f, 1f), 1f);
 				break;
 			}
 			}
 			curr_container = new BasketContents();
 		}
 		CancelDragging();
-		if ((WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_container || WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.inventory_and_merchant) && GameServerConnector.Instance.FullyInGame())
-		{
-			GameServerSender.Instance.SendReleaseInteractingObject();
-		}
 		hide_selector();
 		HideInventoryTab(false);
 		HideCraftingTab();
@@ -4108,6 +3936,10 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			{
 				hover_options.Add("split");
 			}
+			if (IsThrowableItem(itemCountPair.item))
+			{
+				hover_options.Add("throw");
+			}
 			if (itemCountPair.item.item_name == "Book")
 			{
 				hover_options.Add("read");
@@ -4117,7 +3949,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				switch (GetItemType(itemCountPair.item))
 				{
 				case inv_type_t.place_in_world:
-					if ((!(ResourceControl.Instance.GetStringFromItemFile(itemCountPair.item.item_name, "not_obtainable") == "true") || PlayerData.Instance.GetGlobalShort("dev_mode") != 0) && (!(itemCountPair.item.item_name == "Trophy") || !(itemCountPair.item.GetString("trophy_VALIDATOR") != FriendServerInterface.Instance.GetTrophyValidatorString(itemCountPair.item.GetString("trophy_name"), itemCountPair.item.GetString("trophy_reason"), itemCountPair.item.GetString("paint"), itemCountPair.item.GetString("trophy_from"), itemCountPair.item.GetString("trophy_for"), itemCountPair.item.GetString("trophy_date")))))
+					if (PlayerData.Instance.GetGlobalShort("dev_mode") == 1 || !(ResourceControl.Instance.GetStringFromItemFile(itemCountPair.item.item_name, "not_obtainable") == "true") || itemCountPair.item.item_name == "Wisdom Chest")
 					{
 						hover_options.Add("place");
 					}
@@ -4141,6 +3973,17 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 					hover_options.Add("eat");
 					break;
 				}
+			}
+		}
+		if (hover_options.Count > 2)
+		{
+			if (hover_options.Contains("throw") && hover_options.Contains("split"))
+			{
+				hover_options.Remove("split");
+			}
+			while (hover_options.Count > 2)
+			{
+				hover_options.RemoveAt(hover_options.Count - 1);
 			}
 		}
 		hover_anm.Stop();
@@ -4192,24 +4035,8 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			hover_item_parent.localScale = Vector3.one * 0.9f;
 			hover_button.SetActive(true);
 			hover_button_2.SetActive(true);
-			for (int i = 0; i < hover_button_cols.Length; i++)
-			{
-				if (hover_button_cols[i].name == hover_options[0])
-				{
-					hover_button_inner.color = hover_button_cols[i].button_col;
-					hover_button_text.text = TranslationControl.Instance.TranslateGeneral(hover_button_cols[i].text, "GUI").ToUpper();
-					break;
-				}
-			}
-			for (int j = 0; j < hover_button_cols.Length; j++)
-			{
-				if (hover_button_cols[j].name == hover_options[1])
-				{
-					hover_button_2_inner.color = hover_button_cols[j].button_col;
-					hover_button_2_text.text = TranslationControl.Instance.TranslateGeneral(hover_button_cols[j].text, "GUI").ToUpper();
-					break;
-				}
-			}
+			ApplyHoverButtonVisual(hover_options[0], hover_button_inner, hover_button_text);
+			ApplyHoverButtonVisual(hover_options[1], hover_button_2_inner, hover_button_2_text);
 			break;
 		case 1:
 			if (index < 5)
@@ -4229,15 +4056,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			hover_item_parent.localScale = Vector3.one * 0.9f;
 			hover_button.SetActive(true);
 			hover_button_2.SetActive(false);
-			for (int k = 0; k < hover_button_cols.Length; k++)
-			{
-				if (hover_button_cols[k].name == hover_options[0])
-				{
-					hover_button_inner.color = hover_button_cols[k].button_col;
-					hover_button_text.text = TranslationControl.Instance.TranslateGeneral(hover_button_cols[k].text, "GUI").ToUpper();
-					break;
-				}
-			}
+			ApplyHoverButtonVisual(hover_options[0], hover_button_inner, hover_button_text);
 			break;
 		case 0:
 			hover_panel.transform.localPosition = new Vector3(0f, 159f, 0f);
@@ -4341,7 +4160,7 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			{
 			case QuestControl.sell_quest_item_result.all_collected:
 				enter_dialogue_on_close = 800;
-				WindowControl.Instance.CloseMiniwindow(false);
+				WindowControl.Instance.CloseMiniwindow(false, false);
 				break;
 			case QuestControl.sell_quest_item_result.new_collected:
 				enter_dialogue_on_close = 800;
@@ -4480,6 +4299,14 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 					}
 				}
 			}
+			else if (action == "throw")
+			{
+				remove_from_inventory_after_use = false;
+				if (!IsThrowableItem(item_pair.item))
+				{
+					yield break;
+				}
+			}
 			else
 			{
 				if (!(action == "eat"))
@@ -4487,11 +4314,6 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 					yield break;
 				}
 				remove_from_inventory_after_use = true;
-				if (item_pair.item.item_name == "Expando Bread" && GameServerConnector.Instance.FullyInGame() && GameServerReceiver.Instance.disabled_perks.Contains("perk_giant"))
-				{
-					PopupControl.Instance.ShowMessage("You may not eat Expando Bread on this server.", PopupControl.context.message);
-					yield break;
-				}
 			}
 		}
 		angular_animation_playing = true;
@@ -4576,14 +4398,14 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			case "Super Carrot":
 				break;
 			case "Rushers":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData3 = PerkControl.Instance.ClonePerkForCasting("perk_sprint", GameController.Instance.player);
 				perkData3.all_effects["EFFECT_SPRINT"].data["Duration"] = "60 seconds";
 				PerkControl.Instance.ApplyInitialCastOnto(perkData3, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Hot Pepper":
 			{
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData2 = PerkControl.Instance.ClonePerkForCasting("perk_ignite", GameController.Instance.player);
 				int num2 = (int)((float)hP_max * 0.1f);
 				if (num2 == 0)
@@ -4595,37 +4417,37 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				break;
 			}
 			case "Matcha":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData4 = PerkControl.Instance.ClonePerkForCasting("perk_cleanse", GameController.Instance.player);
 				PerkControl.Instance.ApplyInitialCastOnto(perkData4, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Expando Bread":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData5 = PerkControl.Instance.ClonePerkForCasting("perk_giant", GameController.Instance.player);
 				perkData5.all_effects["EFFECT_CRUSH_ALL"].data["Duration"] = "60 seconds";
 				perkData5.all_effects["EFFECT_HUGE"].data["Duration"] = "60 seconds";
 				PerkControl.Instance.ApplyInitialCastOnto(perkData5, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Moonberry Juice":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData6 = PerkControl.Instance.ClonePerkForCasting("perk_eagle_eye", GameController.Instance.player);
 				perkData6.all_effects["EFFECT_VISION"].data["Duration"] = "60 seconds";
 				PerkControl.Instance.ApplyInitialCastOnto(perkData6, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Salmonberry Scone":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData7 = PerkControl.Instance.ClonePerkForCasting("perk_defensive_shell", GameController.Instance.player);
 				perkData7.all_effects["EFFECT_DEFEND"].data["Duration"] = "60 seconds";
 				perkData7.all_effects["EFFECT_DEFEND"].data["Damage Percent Mod On Was-Hit"] = "70%";
 				PerkControl.Instance.ApplyInitialCastOnto(perkData7, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Charm Bomb":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData8 = PerkControl.Instance.ClonePerkForCasting("perk_charm", GameController.Instance.player);
 				PerkControl.Instance.ApplyInitialCastOnto(perkData8, 1, "LOCAL", 1, GameController.Instance.player);
 				break;
 			case "Red Curry":
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PerkData perkData9 = PerkControl.Instance.ClonePerkForCasting("perk_fire_storm", GameController.Instance.player);
 				perkData9.all_effects["EFFECT_BURN_ALL"].data["Area Effect Radius"] = "3.5m";
 				perkData9.all_effects["EFFECT_BURN_ALL"].data["Particle Radius"] = "3.5m";
@@ -4634,11 +4456,11 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				break;
 			case "Bone Juice":
 			{
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				GameController.Instance.currentEXP += 30;
 				GameController.Instance.SaveCurrentExpToDisk();
 				GameController.Instance.animate_exp_bar = true;
-				GameController.Instance.showOverheadNotif("+" + 30 + " Exp", GameController.Instance.player.transform.position, true, true);
+				GameController.Instance.showOverheadNotifAbovePlayer("+" + 30 + " Exp", true, true);
 				break;
 			}
 			}
@@ -4647,13 +4469,12 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 				int num3 = (int)(num * 0.01f * (float)hP_max);
 				if (num <= 0f)
 				{
-					WindowControl.Instance.CloseMiniwindow(true);
-					GameController.Instance.player.GetComponent<Combatant>().WasHit(-num3, GameController.Instance.player, false, false, Combatant.hit_col.color_green, true);
+					WindowControl.Instance.CloseMiniwindow(true, true);
+					GameController.Instance.player.GetComponent<Combatant>().WasHit(GameController.Instance.player, -num3, false, false, Combatant.hit_col.color_green, true);
 				}
 				else
 				{
 					GameController.Instance.player.GetComponent<Combatant>().IncreaseHp(num3);
-					GameServerSender.Instance.SendIncreaseHp("LOCAL", num3, "");
 				}
 			}
 
@@ -4661,12 +4482,17 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 		else if (action == "tool")
 		{
 			ConstructionControl.Instance.EnterToolMode(item_pair.item);
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
+		}
+		else if (action == "throw")
+		{
+			BeginThrowableTargeting(inv_index, item_pair.item);
+			WindowControl.Instance.CloseMiniwindow(false, true);
 		}
 		else if (action == "place")
 		{
 			ConstructionControl.Instance.EnterBuildMode(item_pair.item, Vector3.zero, 0, false);
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
 		}
 		if (remove_from_inventory_after_use)
 		{
@@ -4781,5 +4607,345 @@ public class inventory_ctr : MonoBehaviour, OrderedStart
 			yield return new WaitForSeconds(0.01f);
 		}
 		CASCADE_CRAFT_BUTS = null;
+	}
+
+
+	public AudioClip sfx_open_container_chest;
+
+
+	public AudioClip sfx_close_container_chest;
+
+
+	public AudioClip sfx_open_container_loot;
+
+
+	public AudioClip sfx_inventory_open;
+
+
+	public AudioClip sfx_inventory_close;
+
+
+	private int pending_throw_inventory_index = -1;
+
+
+	private InventoryItem pending_throw_item = new InventoryItem("");
+
+
+	public bool IsThrowableItem(InventoryItem item)
+	{
+		return GetItemBool(item.item_name, "Throwable");
+	}
+
+
+	public bool IsRangedWeaponItem(InventoryItem item)
+	{
+		if (item.item_name != "")
+		{
+			return GetItemBool(item.item_name, "Ranged_Weapon");
+		}
+		return false;
+	}
+
+
+	public bool IsBoomerangRangedWeapon(string item_name)
+	{
+		if (item_name != "")
+		{
+			return GetItemBool(item_name, "Boomerang");
+		}
+		return false;
+	}
+
+
+	public bool IsBoomerangRangedWeapon(InventoryItem item)
+	{
+		if (item == null)
+		{
+			return false;
+		}
+		return IsBoomerangRangedWeapon(item.item_name);
+	}
+
+
+	public float GetRangedWeaponProjectileSpeed(InventoryItem item)
+	{
+		string stringFromItemFile = ResourceControl.Instance.GetStringFromItemFile(item.item_name, "Ranged_weapon_projectile_speed");
+		float result;
+		if (stringFromItemFile == "" || !float.TryParse(stringFromItemFile, System.Globalization.NumberStyles.Float, Startup.parse_culture, out result))
+		{
+			result = 0.22f;
+		}
+		return result;
+	}
+
+
+	public int GetThrowableDamage(InventoryItem item)
+	{
+		return Mathf.Max(1, ResourceControl.Instance.GetIntFromItemFile(item.item_name, "Throwable_damage"));
+	}
+
+
+	public float GetThrowableProjectileSpeed(InventoryItem item)
+	{
+		string stringFromItemFile = ResourceControl.Instance.GetStringFromItemFile(item.item_name, "Throwable_projectile_speed");
+		float result;
+		if (stringFromItemFile == "" || !float.TryParse(stringFromItemFile, System.Globalization.NumberStyles.Float, Startup.parse_culture, out result))
+		{
+			result = 0.22f;
+		}
+		return result;
+	}
+
+
+	public string GetThrowableProjectilePrefab(InventoryItem item)
+	{
+		return ResourceControl.Instance.GetStringFromItemFile(item.item_name, "Throwable_projectile_prefab");
+	}
+
+
+	public string GetThrowableCollidePrefab(InventoryItem item)
+	{
+		return ResourceControl.Instance.GetStringFromItemFile(item.item_name, "Throwable_collide_prefab");
+	}
+
+
+	public string GetItemDamagePerk(InventoryItem item)
+	{
+		return ResourceControl.Instance.GetStringFromItemFile(item.item_name, "Damage_Perk");
+	}
+
+
+	public float GetItemDamagePerkOdds(InventoryItem item)
+	{
+		if (string.IsNullOrEmpty(GetItemDamagePerk(item)))
+		{
+			return 0f;
+		}
+		return ResourceControl.Instance.GetFloatFromItemFile(item.item_name, "Damage_Perk_Odds");
+	}
+
+
+	public bool IsLockedByPlayer(InventoryItem item)
+	{
+		if (!DevBuildControl.Instance.all_doors_unlocked)
+		{
+			string password = item.GetString("password");
+			if (password != "" && password != "DEV_LOCKED")
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+
+	private bool TryGetHoverButtonStyle(string option_name, ref hover_button_col style)
+	{
+		for (int i = 0; i < hover_button_cols.Length; i++)
+		{
+			if (hover_button_cols[i].name == option_name)
+			{
+				style = hover_button_cols[i];
+				return true;
+			}
+		}
+		return false;
+	}
+
+
+	private void ApplyHoverButtonVisual(string option_name, Image target_image, TextMeshProUGUI target_text)
+	{
+		hover_button_col style = default(hover_button_col);
+		bool found = TryGetHoverButtonStyle(option_name, ref style);
+		if (found || (option_name == "throw" && TryGetHoverButtonStyle("tool", ref style)))
+		{
+			target_image.color = style.button_col;
+			if (!found)
+			{
+				target_text.text = "THROW";
+				return;
+			}
+			target_text.text = TranslationControl.Instance.TranslateGeneral(style.text, "GUI").ToUpper();
+		}
+		else
+		{
+			target_image.color = Color.white;
+			target_text.text = option_name.ToUpper();
+		}
+	}
+
+
+	public bool HasPendingThrowable()
+	{
+		if (pending_throw_inventory_index == -1)
+		{
+			return false;
+		}
+		return pending_throw_item.item_name != "";
+	}
+
+
+	public void CancelPendingThrowable()
+	{
+		pending_throw_inventory_index = -1;
+		pending_throw_item = new InventoryItem("");
+	}
+
+
+	private void BeginThrowableTargeting(int inventory_index, InventoryItem item)
+	{
+		pending_throw_inventory_index = inventory_index;
+		pending_throw_item = item;
+		MovementInteractionControl.Instance.BeginCastProjectileAtEnemy();
+		GameController.Instance.PAUSE_GAME();
+		GameplayGUIControl.Instance.HideGameplayGui();
+		ConstructionControl.Instance.ShowDoneButton("CANCEL", ConstructionControl.button_state.THROW_ITEM_AT_ENEMY);
+		ConstructionControl.Instance.click_to_place.SetActive(true);
+		ConstructionControl.Instance.click_to_place_txt.text = "Click on an enemy!";
+	}
+
+
+	public void PlayerThrowItemAtTarget(GameObject target)
+	{
+		if (HasPendingThrowable() && !(target == null))
+		{
+			InventoryItem item = pending_throw_item;
+			int start_remove_from_slot = pending_throw_inventory_index;
+			CancelPendingThrowable();
+			player_inventory.RemoveItemExact(item, 1, start_remove_from_slot);
+			RedrawInventorySlots();
+			LaunchThrowableProjectile(item, target);
+		}
+	}
+
+
+	private void LaunchThrowableProjectile(InventoryItem thrown_item, GameObject target)
+	{
+		string projectile_prefab = GetThrowableProjectilePrefab(thrown_item);
+		if (projectile_prefab == "")
+		{
+			ApplyThrowableHit(thrown_item, target, target.transform.position);
+			return;
+		}
+		Vector3 start_pos = GameController.Instance.player.transform.position;
+		Vector3 end_pos = target.transform.position;
+		int damage = GetThrowableDamage(thrown_item);
+		float projectile_speed = GetThrowableProjectileSpeed(thrown_item);
+		string collide_prefab = GetThrowableCollidePrefab(thrown_item);
+		ResourceControl.Instance.AsyncInstantiateRangedObj(projectile_prefab, delegate(GameObject projectile_instance)
+		{
+			projectile_instance.transform.position = new Vector3(start_pos.x, 0.6f, start_pos.z);
+			GameObject destroy_root = CreateCenteredThrowableProjectileRoot(projectile_instance, projectile_instance.transform.position, projectile_instance.transform.rotation);
+			ThrowableProjectile projectile = projectile_instance.GetComponent<ThrowableProjectile>();
+			if (projectile == null)
+			{
+				projectile = projectile_instance.AddComponent<ThrowableProjectile>();
+			}
+			if (projectile.hide_on_collide == null)
+			{
+				projectile.hide_on_collide = projectile_instance;
+			}
+			projectile.SetDestroyRoot(destroy_root);
+			projectile.ShootAt(thrown_item, damage, projectile_speed, end_pos, target, GameController.Instance.player, collide_prefab);
+			AudioSource audioSource = projectile_instance.GetComponent<AudioSource>();
+			if (audioSource != null)
+			{
+				audioSource.volume = AudioControl.Instance.general_sfx_volume;
+				audioSource.Play();
+			}
+		});
+	}
+
+
+	private GameObject CreateCenteredThrowableProjectileRoot(GameObject projectile_model_instance, Vector3 projectile_pos, Quaternion projectile_rot)
+	{
+		if (projectile_model_instance == null)
+		{
+			return null;
+		}
+		GameObject root = new GameObject(projectile_model_instance.name + "_flight");
+		root.transform.position = projectile_pos;
+		root.transform.rotation = projectile_rot;
+		root.transform.localScale = Vector3.one;
+		projectile_model_instance.transform.SetParent(root.transform, true);
+		CenterThrowableProjectileModelOnRoot(projectile_model_instance, root.transform);
+		return root;
+	}
+
+
+	private void CenterThrowableProjectileModelOnRoot(GameObject projectile_model_instance, Transform projectile_root)
+	{
+		if (projectile_model_instance == null || projectile_root == null)
+		{
+			return;
+		}
+		bool has_bounds = false;
+		Bounds bounds = default(Bounds);
+		foreach (Renderer renderer in projectile_model_instance.GetComponentsInChildren<Renderer>(true))
+		{
+			if (renderer == null || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer))
+			{
+				continue;
+			}
+			if (!has_bounds)
+			{
+				bounds = renderer.bounds;
+				has_bounds = true;
+			}
+			else
+			{
+				bounds.Encapsulate(renderer.bounds);
+			}
+		}
+		if (has_bounds)
+		{
+			projectile_model_instance.transform.position += projectile_root.position - bounds.center;
+		}
+	}
+
+
+	public void ApplyThrowableHit(InventoryItem thrown_item, GameObject target, Vector3 collision_position)
+	{
+		if (target == null)
+		{
+			return;
+		}
+		Combatant combatant = target.GetComponent<Combatant>();
+		if (combatant == null)
+		{
+			return;
+		}
+		combatant.WasHit(GameController.Instance.player, GetThrowableDamage(thrown_item), false, false, Combatant.hit_col.color_red, true);
+		if (target == null)
+		{
+			return;
+		}
+		string perk_key = GetItemDamagePerk(thrown_item);
+		if (string.IsNullOrEmpty(perk_key))
+		{
+			return;
+		}
+		float odds = GetItemDamagePerkOdds(thrown_item);
+		if (!(odds <= 0f) && !(UnityEngine.Random.value < odds))
+		{
+			return;
+		}
+		PerkReceiver perkReceiver = target.GetComponent<PerkReceiver>();
+		if (perkReceiver == null || perkReceiver.HasPerkRemaining(perk_key))
+		{
+			return;
+		}
+		Combatant caster = GameController.Instance.player.GetComponent<Combatant>();
+		PerkData perk_data = PerkControl.Instance.ClonePerkForCasting(perk_key, GameController.Instance.player);
+		if (perk_key == "perk_ignite")
+		{
+			int burn_damage = (int)((float)caster.HP_max * 0.1f);
+			if (burn_damage == 0)
+			{
+				burn_damage = 1;
+			}
+			perk_data.all_effects["EFFECT_BURN"].data["Damage"] = burn_damage.ToString();
+		}
+		PerkControl.Instance.ApplyInitialCastOnto(perk_data, 1, caster.combat_name, 1, target, true, collision_position);
 	}
 }

@@ -73,7 +73,7 @@ public class ShopModelGeneratorFurniture : MonoBehaviour
 				instance.GetComponent<PaintableObject>().Colorize(inventory_ctr.Instance.GetPaintFromItemOrUseDefault(item), inventory_ctr.Instance.GetStampFromItem(item), inventory_ctr.Instance.GetLayoutItemFromItem(item_name), item_name);
 			}
 			ConstructionControl.Instance.DeleteUnnecessaryComponents(item, instance);
-			ConstructionControl.Instance.AdjustBuildableInstance(instance, item, ConstructionControl.usage_context_t.on_mouseObj_or_storeModel, delegate
+			ConstructionControl.Instance.AdjustBuildableInstance(instance, item, ConstructionControl.usage_context_t.on_storeModel, delegate
 			{
 				if (this != null)
 				{

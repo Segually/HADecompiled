@@ -72,13 +72,13 @@ public class PerkReceiver : MonoBehaviour
 	{
 		if (base.gameObject == GameController.Instance.player && perk_data.GetFloat("Player Vision", effect_name, perk_level, caster_level, "%") != -1f)
 		{
-			GameController.Instance.ReCalcVisionMod();
+			CameraAnglesControl.Instance.ReCalcVisionMod();
 		}
 		if (!(my_combatant == null) && my_combatant.mob_type == Combatant.TYPE_T.creature)
 		{
 			if (perk_data.GetFloat("Walk Speed", effect_name, perk_level, caster_level, "%") != -1f)
 			{
-				GetComponent<SharedCreature>().ReCalcWalkSpeedMod();
+				GetComponent<SharedCreature>().ReCalcWalkSpeedMod_();
 			}
 			if (perk_data.GetFloat("Player Size", effect_name, perk_level, caster_level, "%") != -1f)
 			{
@@ -92,6 +92,11 @@ public class PerkReceiver : MonoBehaviour
 	}
 
 	public void ApplyPerkEffect(bool on_duration_reapply, string effect_name, PerkData perk_data, int perk_level, string caster_id, int caster_level, bool send)
+	{
+		ApplyPerkEffect(on_duration_reapply, effect_name, perk_data, perk_level, caster_id, caster_level, send, false, Vector3.zero);
+	}
+
+	public void ApplyPerkEffect(bool on_duration_reapply, string effect_name, PerkData perk_data, int perk_level, string caster_id, int caster_level, bool send, bool use_drop_position_override, Vector3 drop_position_override)
 	{
 		if (!on_duration_reapply)
 		{
@@ -215,10 +220,15 @@ public class PerkReceiver : MonoBehaviour
 		}
 		else if (string4 == "Drop Effect" && PerkControl.Instance.ShouldApplyEffectRightNow(caster_id))
 		{
-			Vector3 position = base.transform.position;
-			Vector3 vector = base.transform.rotation * (perk_data.GetVector3("Drop Unit Circle Offset", effect_name, perk_level) * base.transform.localScale.x);
-			Vector3 vector2 = base.transform.rotation * perk_data.GetVector3("Drop Additional Offset", effect_name, perk_level);
-			PerkControl.Instance.CreateDrop(position + vector + vector2, effect_name, perk_data, perk_level, caster_id, caster_level, true);
+			Vector3 drop_position = drop_position_override;
+			if (!use_drop_position_override)
+			{
+				Vector3 position = base.transform.position;
+				Vector3 vector = base.transform.rotation * (perk_data.GetVector3("Drop Unit Circle Offset", effect_name, perk_level) * base.transform.localScale.x);
+				Vector3 vector2 = base.transform.rotation * perk_data.GetVector3("Drop Additional Offset", effect_name, perk_level);
+				drop_position = position + vector + vector2;
+			}
+			PerkControl.Instance.CreateDrop(drop_position, effect_name, perk_data, perk_level, caster_id, caster_level, true);
 		}
 		if (!on_duration_reapply)
 		{
@@ -230,7 +240,6 @@ public class PerkReceiver : MonoBehaviour
 		}
 		if (send && my_combatant != null)
 		{
-			GameServerSender.Instance.SendApplyPerk(effect_name, my_combatant.combat_name, caster_id, caster_level, perk_data, perk_level, on_duration_reapply, "");
 		}
 	}
 
@@ -254,7 +263,6 @@ public class PerkReceiver : MonoBehaviour
 			{
 				if (!(spawned_minion == null))
 				{
-					spawned_minion.GetComponent<SharedCreature>().Deload(true);
 					UnityEngine.Object.Destroy(spawned_minion);
 				}
 			}
@@ -569,7 +577,7 @@ public class PerkReceiver : MonoBehaviour
 				new_instance.GetComponent<PaintableObject>().Colorize(paintFromItemOrUseDefault, stampFromItem, layoutItemFromItem, item.item_name);
 			}
 			ConstructionControl.Instance.DeleteUnnecessaryComponents(item, new_instance);
-			ConstructionControl.Instance.AdjustBuildableInstance(new_instance, item, ConstructionControl.usage_context_t.on_mouseObj_or_storeModel);
+			ConstructionControl.Instance.AdjustBuildableInstance(new_instance, item, ConstructionControl.usage_context_t.on_mouseObj);
 			new_instance.AddComponent<DurationParticleSnapper>();
 			on_particle_loaded(new_instance);
 		});
@@ -688,17 +696,16 @@ public class PerkReceiver : MonoBehaviour
 		for (int i = 0; i < n_summon; i++)
 		{
 			string text3 = ShopControl.RandomString();
-			CreatureStruct creature = new CreatureStruct(text3, creatureList, num, critterSize_, SharedCreature.brain_type_t.wolf_pack, summonedCreatureWalkSpeed, CreatureStruct.DEFAULT_HP_REGEN, CreatureStruct.DEFAULT_HP_MAX, CreatureStruct.DEFAULT_HP_CURR, CreatureStruct.DEFAULT_AI_LOCKON, CreatureStruct.DEFAULT_WANDER_DIST, new InventoryItem(@string), new InventoryItem(string2), new InventoryItem(string3), text, 0, string4, new InventoryItem(""), 0, 2, "overworld", 0, 0, 0, 0, 0, 0);
+			CreatureStruct_ creature = new CreatureStruct_(text3, creatureList, num, critterSize_, SharedCreature.brain_type_t.wolf_pack, summonedCreatureWalkSpeed, CreatureStruct_.DEFAULT_HP_REGEN, CreatureStruct_.DEFAULT_HP_MAX, CreatureStruct_.DEFAULT_HP_CURR, CreatureStruct_.DEFAULT_AI_LOCKON, CreatureStruct_.DEFAULT_WANDER_DIST, new InventoryItem(@string), new InventoryItem(string2), new InventoryItem(string3), text, 0, string4, new InventoryItem(""), 0, 2, "overworld", 0, 0, 0, 0, 0, 0, "");
 			int index = UnityEngine.Random.Range(0, list.Count);
 			float num2 = list[index];
 			list.RemoveAt(index);
 			Vector3 vector = base.transform.rotation * new Vector3(Mathf.Cos(num2 * ((float)System.Math.PI / 180f)), 0f, Mathf.Sin(num2 * ((float)System.Math.PI / 180f)));
-			GameObject gameObject = MobControl.Instance.SpawnLocalMob(creature, base.transform.position + vector * 10f);
+			GameObject gameObject = MobControl.Instance.SpawnLocalMob_(creature, base.transform.position + vector * 10f, LiteModel.context.creature_summon);
 			gameObject.GetComponent<CreatureBrainWolfPack>().follow_dist = follow_dist;
 			gameObject.GetComponent<CreatureBrainWolfPack>().follow_angle = num2;
 			new_timer.spawned_minions.Add(gameObject);
 			gameObject.GetComponent<CreatureBrainWolfPack>().extra_agression = @bool;
-			GameServerSender.Instance.SendCreatedLocalMob(text3);
 			if (text2 != "")
 			{
 				gameObject.GetComponent<PerkReceiver>().ApplyPerkEffect(false, text2, perk_Data, perk_level, caster_id, caster_level, true);
@@ -721,10 +728,9 @@ public class PerkReceiver : MonoBehaviour
 		GameObject gameObject = (MobControl.Instance.active_combatants.ContainsKey(caster_id) ? MobControl.Instance.active_combatants[caster_id] : null);
 		if (my_combatant != null)
 		{
-			my_combatant.WasHit(steal_hp, gameObject, false, false, col_, true);
+			my_combatant.WasHit(gameObject, steal_hp, false, false, col_, true);
 		}
 		gameObject.GetComponent<Combatant>().IncreaseHp(steal_hp);
-		GameServerSender.Instance.SendIncreaseHp(gameObject.GetComponent<Combatant>().combat_name, steal_hp, "");
 	}
 
 	private void ProcessPerkDamageAndSend(int damage, PerkData perk_data, string effect_name, int perk_level, string caster_id)
@@ -739,7 +745,7 @@ public class PerkReceiver : MonoBehaviour
 		GameObject attacker = (MobControl.Instance.active_combatants.ContainsKey(caster_id) ? MobControl.Instance.active_combatants[caster_id] : null);
 		if (my_combatant != null)
 		{
-			my_combatant.WasHit(damage2, attacker, false, false, col_, true);
+			my_combatant.WasHit(attacker, damage2, false, false, col_, true);
 		}
 	}
 
@@ -748,7 +754,6 @@ public class PerkReceiver : MonoBehaviour
 		if (my_combatant != null)
 		{
 			my_combatant.IncreaseHp(heal);
-			GameServerSender.Instance.SendIncreaseHp(my_combatant.combat_name, heal, "");
 		}
 	}
 

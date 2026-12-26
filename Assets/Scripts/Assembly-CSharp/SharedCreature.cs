@@ -16,7 +16,9 @@ public class SharedCreature : MonoBehaviour
 		guard = 7,
 		auto_set = 8,
 		wolf_pack = 9,
-		ghost = 10
+		ghost = 10,
+		aggressive_perks = 11,
+		ascendant = 12
 	}
 
 	public static float H = 0.3f;
@@ -26,8 +28,6 @@ public class SharedCreature : MonoBehaviour
 	public LiteModel myCreatureModel;
 
 	public bool attack_anm_playing;
-
-	public GameObject MP_display;
 
 	public GameObject levelDisplay;
 
@@ -49,7 +49,7 @@ public class SharedCreature : MonoBehaviour
 
 	public bool snapped_to_chair_obj;
 
-	public float walk_speed;
+	public float walk_speed_;
 
 	public InventoryItem hat_ = new InventoryItem("");
 
@@ -89,7 +89,7 @@ public class SharedCreature : MonoBehaviour
 
 	public float perk_attack_speed_mod = 1f;
 
-	public float perk_speed_mod = -1f;
+	public float perk_speed_mod_ = -1f;
 
 	private Vector3 cached_move_to;
 
@@ -115,22 +115,21 @@ public class SharedCreature : MonoBehaviour
 
 	public void Init()
 	{
-		walk_speed = 0f;
+		walk_speed_ = 0f;
 		level = 0;
 		hp_regen = 0;
 	}
 
-	public void ReplaceCreatureModel(List<string> new_parents)
+	public void ReplaceCreatureModel(List<string> new_parents, LiteModel.context model_context)
 	{
 		LiteModel liteModel = myCreatureModel;
-		GameObject hybridLite = CreatureMorpher.Instance.GetHybridLite(new_parents);
-		hybridLite.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
+		GameObject hybridLite = CreatureMorpher.Instance.GetHybridLite_(new_parents, model_context);
 		hybridLite.transform.SetParent(liteModel.transform.parent);
-		hybridLite.transform.localPosition = Vector3.zero;
+		CreatureMorpherUtils.Instance.SetLocalHeight(hybridLite, Vector3.zero);
 		hybridLite.transform.localRotation = liteModel.transform.localRotation;
 		hybridLite.transform.localScale = liteModel.transform.localScale;
 		myCreatureModel = hybridLite.GetComponent<LiteModel>();
-		Object.Destroy(liteModel.gameObject);
+		UnityEngine.Object.Destroy(liteModel.gameObject);
 	}
 
 	public void ReCalcHpMaxAndHpRegen()
@@ -154,30 +153,16 @@ public class SharedCreature : MonoBehaviour
 
 	public void Delete()
 	{
-		if (deleted)
+		if (!deleted)
 		{
-			return;
-		}
-		deleted = true;
-		if (MP_display != null)
-		{
-			UnityEngine.Object.Destroy(MP_display);
-		}
-		if (levelDisplay != null)
-		{
-			GameController.Instance.possible_destroy.Remove(levelDisplay);
-			UnityEngine.Object.Destroy(levelDisplay);
-		}
-		if (teleport_particle != null)
-		{
-			UnityEngine.Object.Destroy(teleport_particle.gameObject);
-		}
-		if (is_local_mob)
-		{
-			string combat_name = GetComponent<Combatant>().combat_name;
-			if (MobControl.Instance.my_claimed_creatures.Contains(combat_name))
+			deleted = true;
+			if (levelDisplay != null)
 			{
-				MobControl.Instance.my_claimed_creatures.Remove(combat_name);
+				UnityEngine.Object.Destroy(levelDisplay);
+			}
+			if (teleport_particle != null)
+			{
+				UnityEngine.Object.Destroy(teleport_particle.gameObject);
 			}
 		}
 	}
@@ -204,50 +189,16 @@ public class SharedCreature : MonoBehaviour
 
 	private void OnDestroy()
 	{
-		if (deleted)
-		{
-			return;
-		}
-		deleted = true;
-		if (MP_display != null)
-		{
-			Object.Destroy(MP_display);
-		}
+		Delete();
 		if (levelDisplay != null)
 		{
-			GameController.Instance.possible_destroy.Remove(levelDisplay);
-			Object.Destroy(levelDisplay);
-		}
-		if (teleport_particle != null)
-		{
-			Object.Destroy(teleport_particle.gameObject);
-		}
-		if (is_local_mob)
-		{
-			string combat_name = GetComponent<Combatant>().combat_name;
-			if (MobControl.Instance.my_claimed_creatures.Contains(combat_name))
-			{
-				MobControl.Instance.my_claimed_creatures.Remove(combat_name);
-			}
+			UnityEngine.Object.Destroy(levelDisplay);
 		}
 	}
 
 	public Quaternion GetSpotterRotation()
 	{
 		return spotter.rotation;
-	}
-
-	public void Deload(bool send_to_server)
-	{
-		string combat_name = GetComponent<Combatant>().combat_name;
-		if (MobControl.Instance.my_claimed_creatures.Contains(combat_name))
-		{
-			MobControl.Instance.my_claimed_creatures.Remove(combat_name);
-			if (send_to_server)
-			{
-				GameServerSender.Instance.SendDeloadMob(combat_name);
-			}
-		}
 	}
 
 	public void ResetHeight()
@@ -265,10 +216,10 @@ public class SharedCreature : MonoBehaviour
 	private IEnumerator ShowLevelupParticlesCoroutine(bool show_overhead, float delay)
 	{
 		yield return new WaitForSeconds(delay);
-		Object.Instantiate(GameController.Instance.type_friendly_levelup_particles).transform.position = base.transform.position;
+		UnityEngine.Object.Instantiate(GameController.Instance.type_friendly_levelup_particles).transform.position = new Vector3(base.transform.position.x, 0f, base.transform.position.z);
 		if (show_overhead)
 		{
-			GameController.Instance.showOverheadNotif("LEVEL UP", base.transform.position, true, false);
+			GameController.Instance.showOverheadNotif("LEVEL UP", TorsoPosition(), base.transform.localScale.x, true, false);
 		}
 	}
 
@@ -298,65 +249,28 @@ public class SharedCreature : MonoBehaviour
 
 	public void VisuallyAttack()
 	{
-		if (!attack_anm_playing)
+		if (attack_anm_playing)
 		{
-			attack_anm_playing = true;
-			if (myCreatureModel != null)
+			return;
+		}
+		attack_anm_playing = true;
+		if (inventory_ctr.Instance.IsRangedWeaponItem(hand_))
+		{
+			LaunchRangedWeaponProjectile();
+		}
+		else
+		{
+			if (hand_.item_name == "")
 			{
-				myCreatureModel.StartAnimation(3);
+				if (myCreatureModel != null)
+				{
+					myCreatureModel.StartAnimation(3);
+				}
+				return;
 			}
+			PlayMeleeWeaponSlashStartAudio();
 		}
-	}
-
-	public void CreateMultiplayerDisplay(string username_punctuated, int level)
-	{
-		if (MP_display != null) return;
-		MP_display = Object.Instantiate(GameServerInterface.Instance.prefab_MP_display);
-		MP_display.transform.SetParent(MobControl.Instance.gameObject.transform);
-		MP_display.transform.SetAsFirstSibling();
-		MP_display.transform.localRotation = Quaternion.identity;
-		MP_display.transform.localPosition = Vector2.zero;
-		MP_display.transform.localScale = Vector3.one;
-		((RectTransform)MP_display.transform).anchorMax = Vector2.one * 10f;
-		((RectTransform)MP_display.transform).anchorMin = Vector2.one * 10f;
-		RedrawMultiplayerOverhead(username_punctuated, level);
-		GameController.Instance.possible_destroy.Add(MP_display);
-	}
-
-	public void RedrawMultiplayerOverhead(string username_punctuated, int level)
-	{
-		if (MP_display == null) return;
-		string color = GetLevelColor(GameController.Instance.playerLevel, level);
-		MP_display.transform.Find("username").Find("Text").gameObject.GetComponent<UnityEngine.UI.Text>().text = username_punctuated + " <color=" + color + "><size=15>(lvl " + level + ")</size></color>";
-		float width = MP_display.transform.Find("username").Find("Text").gameObject.GetComponent<UnityEngine.UI.Text>().preferredWidth;
-		RectTransform background = MP_display.transform.Find("username").Find("Image").gameObject.GetComponent<UnityEngine.UI.Image>().rectTransform;
-		background.sizeDelta = new Vector2(Mathf.Max(width + 35f, 130f), background.sizeDelta.y);
-	}
-
-	private string GetLevelColor(int my_level, int their_level)
-	{
-		int num = their_level - my_level;
-		if (num > 100)
-		{
-			return "#ff2631";
-		}
-		if (num > 50)
-		{
-			return "#ff5c26";
-		}
-		if (num > 20)
-		{
-			return "#ff9130";
-		}
-		if (num >= -9)
-		{
-			return "#ffeb8a";
-		}
-		if (num > -40)
-		{
-			return "#d4ff8a";
-		}
-		return "#a3ff8a";
+		AttackAnimationControl.Instance.CreateAttackAnimationPrefabForSampling(hand_.item_name, this);
 	}
 
 	public void TrySitInChairObj(string chair_interactable_id)
@@ -413,28 +327,14 @@ public class SharedCreature : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (MP_display != null)
-		{
-			Vector3 vector = ((!(ChunkControl.Instance.follow_obj != null)) ? GameController.Instance.prev_player_pos : ChunkControl.Instance.follow_obj.transform.position);
-			Vector3 vector2 = base.transform.position;
-			if (Vector3.Distance(base.transform.position, vector) >= 10f)
-			{
-				vector2 = vector + (base.transform.position - vector).normalized * 10f;
-			}
-			Vector3 vector3 = Camera.main.WorldToViewportPoint(vector2 + Vector3.up * myCreatureModel.original.height);
-			float x = Mathf.Clamp(vector3.x, 0.05f, 0.95f);
-			float y = Mathf.Clamp(vector3.y, 0.05f - GameServerInterface.Instance.overhead_y_offset, 0.95f - GameServerInterface.Instance.overhead_y_offset);
-			((RectTransform)MP_display.transform).anchorMin = new Vector2(x, y);
-			((RectTransform)MP_display.transform).anchorMax = new Vector2(x, y);
-		}
 		if (levelDisplay != null)
 		{
-			MobControl.Instance.SnapOverhead((RectTransform)levelDisplay.transform, base.transform.position);
+			MobControl.Instance.SnapOverheadCreature(base.transform.localScale.x, TorsoPosition(), (RectTransform)levelDisplay.transform, 35f);
 		}
 		base.transform.rotation = Quaternion.Lerp(base.transform.rotation, spotter.rotation, Time.deltaTime * 8f);
 		if (!isDying)
 		{
-			if (is_local_mob && !GameController.Instance.is_paused())
+			if (is_local_mob && !GameController.Instance.pause)
 			{
 				if (AtDestination())
 				{
@@ -448,11 +348,37 @@ public class SharedCreature : MonoBehaviour
 				{
 					reached_desired_location = false;
 				}
-				GetComponent<CreatureBrain>().custom_brain.CustomFixedUpdate();
+				GetComponent<CreatureBrain>().custom_brain.TickBrain();
 			}
-			if (!snapped_to_chair_obj && (!GameController.Instance.is_paused() || AtDestination()))
+			if (!snapped_to_chair_obj && (!GameController.Instance.pause || AtDestination()))
 			{
-				ShiftCreaturePosition();
+				float final_speed;
+				if (hat_.item_name == "Speed Helm")
+				{
+					final_speed = MovementInteractionControl.player_walk_speed_SPEED_HELM;
+				}
+				else if (isQuickTagging)
+				{
+					final_speed = MovementInteractionControl.player_walk_speed_RAM;
+				}
+				else
+				{
+					final_speed = walk_speed_;
+					if (perk_speed_mod_ != -1f)
+					{
+						final_speed = perk_speed_mod_ * final_speed;
+					}
+				}
+				if (Vector3.Distance(prev_step_sound_pos, base.transform.position) > 0.9f)
+				{
+					TryStepSound();
+					prev_step_sound_pos = base.transform.position;
+				}
+				SmoothShiftPosition(cached_move_to, base.gameObject, final_speed);
+				if (movement_smoother != null)
+				{
+					SmoothShiftPosition(cached_move_to, movement_smoother, final_speed);
+				}
 			}
 		}
 		if (snapped_to_chair_obj)
@@ -461,33 +387,30 @@ public class SharedCreature : MonoBehaviour
 		}
 		if (attack_anm_playing)
 		{
-			if (!myCreatureModel.animation_complete)
+			if (myCreatureModel.animation_complete)
 			{
-				return;
+				OnAttackAnimationComplete();
 			}
-			attack_anm_playing = false;
 		}
-		else if (!AtDestination())
+		else if (AtDestination())
 		{
-			if (!isMoving)
+			if (isMoving)
 			{
 				if (myCreatureModel != null)
 				{
-					myCreatureModel.StartAnimation(1);
+					myCreatureModel.StartAnimation(0);
 				}
-				isMoving = true;
+				isMoving = false;
 			}
-			return;
 		}
 		else if (!isMoving)
 		{
-			return;
+			if (myCreatureModel != null)
+			{
+				myCreatureModel.StartAnimation(1);
+			}
+			isMoving = true;
 		}
-		if (myCreatureModel != null)
-		{
-			myCreatureModel.StartAnimation(0);
-		}
-		isMoving = false;
 	}
 
 	public bool AtDestination()
@@ -535,13 +458,13 @@ public class SharedCreature : MonoBehaviour
 		}
 		else
 		{
-			int overworldBiomeBelow = ChunkControl.Instance.GetOverworldBiomeBelow(base.gameObject);
+			int overworldBiomeBelow = ChunkControl.Instance.GetOverworldBiomeBelow(base.gameObject, false);
 			flag = (overworldBiomeBelow == 7 || overworldBiomeBelow == 4) && ChunkControl.Instance.GetPathwayTypeBeneathMe(base.transform.position) == ChunkControl.pathway_type.none;
 		}
 		float num = 1f;
 		if (IsBig())
 		{
-			GameController.Instance.giant_shake_screen();
+			CameraAnglesControl.Instance.giant_shake_screen();
 			num = Mathf.InverseLerp(10f, 5f, Vector3.Distance(base.transform.position, GameController.Instance.prev_player_pos));
 		}
 		if (flag)
@@ -619,7 +542,7 @@ public class SharedCreature : MonoBehaviour
 		case ChunkControl.pathway_type.none:
 			if (ChunkControl.Instance.player_zone == "overworld" || InventoryUtils.IsPureDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name))
 			{
-				switch (ChunkControl.Instance.GetOverworldBiomeBelow(base.gameObject))
+				switch (ChunkControl.Instance.GetOverworldBiomeBelow(base.gameObject, false))
 				{
 				case 2:
 				case 5:
@@ -745,7 +668,7 @@ public class SharedCreature : MonoBehaviour
 				{
 					return true;
 				}
-				if (check_my_companions && target.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature)
+				if (target != null && check_my_companions && target.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature)
 				{
 					SharedCreature component = target.GetComponent<SharedCreature>();
 					if (component.is_local_mob && component.brain_type == brain_type_t.companion)
@@ -826,10 +749,10 @@ public class SharedCreature : MonoBehaviour
 				float num3 = ((x < 1f) ? 0.8f : 0.16f);
 				creature_scale_view_mod = num3 * (x - 1f + 1f / num3);
 			}
-			GameController.Instance.creature_scale_view_mod = creature_scale_view_mod;
-			if (GraphicsControl.Instance.GraphicsLevel() == 4)
+			CameraAnglesControl.Instance.creature_scale_view_mod = creature_scale_view_mod;
+			if (GraphicsControl.Instance.GraphicsLevel_() == GraphicsControl.graphics_level.normal)
 			{
-				ChunkControl.Instance.UpdateTerrain(false);
+				CameraAnglesControl.Instance.OnVisionChanged();
 			}
 		}
 	}
@@ -871,7 +794,7 @@ public class SharedCreature : MonoBehaviour
 			}
 			else
 			{
-				ReplaceCreatureModel(GetComponent<SharedCreature>().myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me);
+				ReplaceCreatureModel(myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me, myCreatureModel.GetComponent<LiteModel>().model_context);
 			}
 			prev_applied_skin = currSkin;
 		}
@@ -905,30 +828,6 @@ public class SharedCreature : MonoBehaviour
 		}
 	}
 
-	public void ReCalcWalkSpeedMod()
-	{
-		float num = -1f;
-		foreach (DurationEffect duration_effect in GetComponent<PerkReceiver>().duration_effects)
-		{
-			if (duration_effect.time_remaining > 0f)
-			{
-				float @float = duration_effect.GetFloat("Walk Speed", "%");
-				if (@float != -1f)
-				{
-					if (@float == 0f)
-					{
-						num = 0f;
-					}
-					else if (num < @float)
-					{
-						num = @float;
-					}
-				}
-			}
-		}
-		perk_speed_mod = ((num != -1f) ? (num * 0.01f) : (-1f));
-	}
-
 	public void SetMoveTo(Vector3 position)
 	{
 		reached_desired_location = false;
@@ -950,34 +849,7 @@ public class SharedCreature : MonoBehaviour
 		return cached_move_to;
 	}
 
-	public void ShiftCreaturePosition()
-	{
-		float num = walk_speed;
-		if (hat_.item_name == "Speed Helm")
-		{
-			num = 0.1f;
-		}
-		else if (isQuickTagging)
-		{
-			num = 0.15f;
-		}
-		else if (perk_speed_mod != -1f)
-		{
-			num *= perk_speed_mod;
-		}
-		if (Vector3.Distance(prev_step_sound_pos, base.transform.position) > 0.9f)
-		{
-			TryStepSound();
-			prev_step_sound_pos = base.transform.position;
-		}
-		SmoothShiftPosition(base.gameObject, cached_move_to, num);
-		if (movement_smoother != null)
-		{
-			SmoothShiftPosition(movement_smoother, cached_move_to, num);
-		}
-	}
-
-	public static void SmoothShiftPosition(GameObject to_shift, Vector3 move_to, float final_speed)
+	public static void SmoothShiftPosition(Vector3 move_to, GameObject to_shift, float final_speed)
 	{
 		float num = Vector3.Distance(new Vector3(move_to.x, 0f, move_to.z), new Vector3(to_shift.transform.position.x, 0f, to_shift.transform.position.z));
 		Vector3 normalized = (move_to - to_shift.transform.position).normalized;
@@ -1029,17 +901,18 @@ public class SharedCreature : MonoBehaviour
 	{
 		if (WindowControl.Instance.ShouldRecreateOverheads())
 		{
-			levelDisplay = Object.Instantiate(GameController.Instance.type_creatureLevelDisplay);
-			levelDisplay.transform.SetParent(MobControl.Instance.gameObject.transform);
+			if (levelDisplay != null)
+			{
+				UnityEngine.Object.Destroy(levelDisplay);
+			}
+			levelDisplay = UnityEngine.Object.Instantiate(GameController.Instance.type_creatureLevelDisplay);
+			levelDisplay.transform.SetParent(WindowControl.Instance.overheads_folder.transform);
 			levelDisplay.transform.SetAsFirstSibling();
 			levelDisplay.transform.localPosition = Vector3.zero;
-			levelDisplay.transform.localScale = Vector3.one * 0.75f;
+			levelDisplay.transform.localScale = Vector3.one;
 			levelDisplay.transform.localRotation = Quaternion.identity;
-			Transform transform = levelDisplay.transform;
-			Vector2 vector = Vector2.one * 10f;
-			((RectTransform)levelDisplay.transform).anchorMax = vector;
-			((RectTransform)transform).anchorMin = vector;
-			GameController.Instance.possible_destroy.Add(levelDisplay);
+			((RectTransform)levelDisplay.transform).anchoredPosition = Vector2.one * 999f;
+			GameplayGUIControl.Instance.destroy_on_hide_GUI.Add(levelDisplay);
 			RedrawLevelText();
 			RedrawCreatureText();
 			RedrawIcon(icon_id);
@@ -1054,23 +927,22 @@ public class SharedCreature : MonoBehaviour
 
 	public void RedrawIcon(int draw_icon)
 	{
-		if (!(levelDisplay != null))
+		if (levelDisplay != null)
 		{
-			return;
+			Sprite sprite = null;
+			if (draw_icon >= 0 && draw_icon < DevBuildControl.Instance.overhead_logos.Length)
+			{
+				sprite = DevBuildControl.Instance.overhead_logos[draw_icon];
+			}
+			levelDisplay.transform.Find("scale").Find("StateDisplay").GetComponent<UnityEngine.UI.Image>().sprite = sprite;
 		}
-		Sprite sprite = null;
-		if (draw_icon >= 0 && draw_icon < DevBuildControl.Instance.overhead_logos.Length)
-		{
-			sprite = DevBuildControl.Instance.overhead_logos[draw_icon];
-		}
-		levelDisplay.transform.Find("StateDisplay").GetComponent<UnityEngine.UI.Image>().sprite = sprite;
 	}
 
 	public void RedrawCreatureText()
 	{
 		if (levelDisplay != null)
 		{
-			UnityEngine.UI.Text component = levelDisplay.transform.Find("creature-type").GetComponent<UnityEngine.UI.Text>();
+			TMPro.TextMeshProUGUI component = levelDisplay.transform.Find("scale").Find("creature-type").GetComponent<TMPro.TextMeshProUGUI>();
 			component.text = creature_name;
 			component.color = creature_type_col;
 		}
@@ -1080,7 +952,7 @@ public class SharedCreature : MonoBehaviour
 	{
 		if (!(levelDisplay == null))
 		{
-			levelDisplay.transform.Find("level").GetComponent<UnityEngine.UI.Text>().text = "LVL " + level;
+			levelDisplay.transform.Find("scale").Find("level").GetComponent<TMPro.TextMeshProUGUI>().text = "LVL " + level;
 		}
 	}
 
@@ -1117,6 +989,621 @@ public class SharedCreature : MonoBehaviour
 			{
 				GetComponent<Combatant>().IncreaseHp(GetComponent<SharedCreature>().hp_regen);
 			}
+		}
+	}
+
+
+	public Vector3 TorsoPosition()
+	{
+		return myCreatureModel.GetLimbWorldPosition(0);
+	}
+
+
+	public void AttemptHit()
+	{
+		if (GetComponent<CreatureBrain>().CloseEnoughToStrike())
+		{
+			CombatControl.Instance.CalculateHitLocally(base.gameObject);
+		}
+	}
+
+
+	public void AttemptBonusHit()
+	{
+		if (GetComponent<CreatureBrain>().CloseEnoughToStrike())
+		{
+			CombatControl.Instance.BonusHitLocally(base.gameObject);
+		}
+	}
+
+
+	public void PlayMeleeWeaponSlashHitAudio()
+	{
+		MeleeWeaponSoundEffectHolder holder = GetHeldMeleeWeaponSoundEffectHolder();
+		if (!(holder == null) && !(holder.slash_hit == null))
+		{
+			PlayHeldMeleeWeaponClip(holder.slash_hit, 0f, "MeleeSlashHitAudio");
+		}
+	}
+
+
+	private void LaunchRangedWeaponProjectile()
+	{
+		GameObject main_target = GetComponent<CreatureBrain>().main_target;
+		if (!(main_target == null))
+		{
+			InventoryItem inventoryItem = new InventoryItem(hand_.item_name, hand_.GetExtraDataCopy());
+			LaunchSingleRangedWeaponProjectile(inventoryItem, main_target, false);
+			if (ShouldFireBonusRangedProjectiles(inventoryItem.item_name))
+			{
+				StartCoroutine(FireDelayedBonusRangedProjectiles(inventoryItem, main_target));
+			}
+		}
+	}
+
+
+	private IEnumerator FireDelayedBonusRangedProjectiles(InventoryItem ranged_weapon, GameObject target)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			yield return new WaitForSeconds(0.075f);
+			if (target == null || base.gameObject == null)
+			{
+				break;
+			}
+			Combatant component = GetComponent<Combatant>();
+			if (component == null || component.is_dead)
+			{
+				break;
+			}
+			LaunchSingleRangedWeaponProjectile(ranged_weapon, target, true);
+		}
+	}
+
+
+	private bool ShouldFireBonusRangedProjectiles(string item_name)
+	{
+		return item_name == "Dark MachineGun" || item_name == "Ice MachineGun";
+	}
+
+
+	private void LaunchSingleRangedWeaponProjectile(InventoryItem ranged_weapon, GameObject target, bool bonus_hit_only)
+	{
+		if (ranged_weapon == null || target == null)
+		{
+			return;
+		}
+		if (!bonus_hit_only)
+		{
+			PlayHeldWeaponAttackAudio();
+		}
+		Vector3 position = TorsoPosition();
+		Quaternion rotation = base.transform.rotation;
+		GameObject template = null;
+		if (myCreatureModel != null && myCreatureModel.holding_obj_ != null)
+		{
+			Transform muzzle = FindMuzzleChild(myCreatureModel.holding_obj_.transform);
+			if (muzzle != null)
+			{
+				position = muzzle.position;
+				rotation = muzzle.rotation;
+			}
+			Transform projectile = FindProjectileChild(myCreatureModel.holding_obj_.transform);
+			if (projectile != null)
+			{
+				template = projectile.gameObject;
+				if (muzzle == null)
+				{
+					position = projectile.position;
+					rotation = projectile.rotation;
+				}
+			}
+			else
+			{
+				template = myCreatureModel.holding_obj_;
+				if (muzzle == null)
+				{
+					position = myCreatureModel.holding_obj_.transform.position;
+					rotation = myCreatureModel.holding_obj_.transform.rotation;
+				}
+			}
+		}
+		if (UsesInstantLaserRangedWeapon(ranged_weapon.item_name))
+		{
+			bool use_bonus_variance = bonus_hit_only && ShouldFireBonusRangedProjectiles(ranged_weapon.item_name);
+			Vector3 rangedProjectileTargetPosition = GetRangedProjectileTargetPosition(target, use_bonus_variance);
+			FireInstantLaserRangedWeapon(ranged_weapon, target, position, rangedProjectileTargetPosition, bonus_hit_only);
+		}
+		else if (template != null)
+		{
+			GameObject source_root = ((myCreatureModel != null) ? myCreatureModel.holding_obj_ : template);
+			GameObject gameObject = CreateProjectileInstanceWithRetainedPaint(source_root, template, position, rotation);
+			gameObject = CreateCenteredRangedProjectileRoot(gameObject, position, rotation, ranged_weapon.item_name);
+			FinalizeRangedProjectileLaunch(gameObject, ranged_weapon, target, bonus_hit_only);
+		}
+		else
+		{
+			GameObject owner = base.gameObject;
+			ResourceControl.Instance.AsyncInstantiateEquipment(inventory_ctr.Instance.GetItemWorldObjPath(ranged_weapon.item_name), delegate(GameObject weapon_instance)
+			{
+				LaunchRangedProjectileFromModel(weapon_instance, owner, target, ranged_weapon, bonus_hit_only);
+			});
+		}
+	}
+
+
+	private bool UsesInstantLaserRangedWeapon(string item_name)
+	{
+		return item_name == "Ancient Sniper" || item_name == "Dark Sniper";
+	}
+
+
+	private void FireInstantLaserRangedWeapon(InventoryItem ranged_weapon, GameObject target, Vector3 muzzle_position, Vector3 target_position, bool bonus_hit_only)
+	{
+		Color rangedProjectileSlashColor = GetRangedProjectileSlashColor(ranged_weapon.item_name);
+		GameObject gameObject = new GameObject("InstantLaserEffect");
+		gameObject.transform.position = muzzle_position;
+		InstantLaserEffect instantLaserEffect = gameObject.AddComponent<InstantLaserEffect>();
+		Color inner_color = new Color(rangedProjectileSlashColor.r + (1f - rangedProjectileSlashColor.r) * 0.5f, rangedProjectileSlashColor.g + (1f - rangedProjectileSlashColor.g) * 0.5f, rangedProjectileSlashColor.b + (1f - rangedProjectileSlashColor.b) * 0.5f, rangedProjectileSlashColor.a);
+		instantLaserEffect.Init(muzzle_position, target_position, rangedProjectileSlashColor, inner_color);
+		if (bonus_hit_only)
+		{
+			CombatControl.Instance.BonusHitLocally(base.gameObject, target);
+		}
+		else
+		{
+			CombatControl.Instance.CalculateHitLocally(base.gameObject, target);
+		}
+	}
+
+
+	private GameObject CreateProjectileInstanceWithRetainedPaint(GameObject source_root, GameObject projectile_template, Vector3 projectile_pos, Quaternion projectile_rot)
+	{
+		if (projectile_template == null)
+		{
+			return null;
+		}
+		if (source_root != null && source_root != projectile_template)
+		{
+			GameObject gameObject = UnityEngine.Object.Instantiate(source_root);
+			CopyProjectilePaintableState(source_root, gameObject);
+			Transform transform = FindProjectileChild(gameObject.transform);
+			if (transform == null)
+			{
+				gameObject.transform.position = projectile_pos;
+				gameObject.transform.rotation = projectile_rot;
+				return gameObject;
+			}
+			GameObject gameObject2 = transform.gameObject;
+			gameObject2.transform.SetParent(null, true);
+			gameObject2.transform.position = projectile_pos;
+			gameObject2.transform.rotation = projectile_rot;
+			UnityEngine.Object.Destroy(gameObject);
+			return gameObject2;
+		}
+		GameObject gameObject3 = UnityEngine.Object.Instantiate(projectile_template);
+		gameObject3.transform.position = projectile_pos;
+		gameObject3.transform.rotation = projectile_rot;
+		CopyProjectilePaintableState(projectile_template, gameObject3);
+		return gameObject3;
+	}
+
+
+	private void CopyProjectilePaintableState(GameObject source, GameObject clone)
+	{
+		if (!(source == null) && !(clone == null))
+		{
+			PaintableObject[] componentsInChildren = source.GetComponentsInChildren<PaintableObject>(true);
+			PaintableObject[] componentsInChildren2 = clone.GetComponentsInChildren<PaintableObject>(true);
+			int num = Mathf.Min(componentsInChildren.Length, componentsInChildren2.Length);
+			for (int i = 0; i < num; i++)
+			{
+				componentsInChildren2[i].CopyLastRendererColorizationFrom(componentsInChildren[i]);
+			}
+		}
+	}
+
+
+	private void FinalizeRangedProjectileLaunch(GameObject projectile_root, InventoryItem ranged_weapon, GameObject target, bool bonus_hit_only)
+	{
+		if (projectile_root == null || ranged_weapon == null || target == null)
+		{
+			return;
+		}
+		RangedWeaponProjectile rangedWeaponProjectile = projectile_root.GetComponent<RangedWeaponProjectile>();
+		if (rangedWeaponProjectile == null)
+		{
+			rangedWeaponProjectile = projectile_root.AddComponent<RangedWeaponProjectile>();
+		}
+		bool flag = bonus_hit_only && ShouldFireBonusRangedProjectiles(ranged_weapon.item_name);
+		Vector3 rangedProjectileTargetPosition = GetRangedProjectileTargetPosition(target, flag);
+		rangedWeaponProjectile.SetBonusHitOnly(bonus_hit_only);
+		rangedWeaponProjectile.SetTrackTargetPosition(!flag);
+		rangedWeaponProjectile.SetSpawnExplosionOnHit(ShouldSpawnExplosionOnHit(ranged_weapon.item_name));
+		rangedWeaponProjectile.SetExplosionSizeOnHit(Mathf.Max(GetExplosionSizeOnHit(ranged_weapon.item_name), 0f));
+		if (ShouldSpawnExplosionOnHit(ranged_weapon.item_name))
+		{
+			rangedWeaponProjectile.SetExplosionColorOverride(GetRangedProjectileSlashColor(ranged_weapon.item_name));
+		}
+		ApplyRangedProjectileFlightTweaks(rangedWeaponProjectile, ranged_weapon.item_name);
+		TryEnableRangedProjectileSlashEffect(projectile_root, ranged_weapon, rangedWeaponProjectile);
+		rangedWeaponProjectile.ShootAt(inventory_ctr.Instance.GetRangedWeaponProjectileSpeed(ranged_weapon), rangedProjectileTargetPosition, target, base.gameObject);
+	}
+
+
+	private bool ShouldSpawnExplosionOnHit(string item_name)
+	{
+		return item_name == "Ancient Bazooka" || item_name == "Spirit Bazooka";
+	}
+
+
+	private float GetExplosionSizeOnHit(string item_name)
+	{
+		if (item_name == "Ancient Bazooka" || item_name == "Spirit Bazooka")
+		{
+			return 1.5f;
+		}
+		return 1f;
+	}
+
+
+	private Vector3 GetRangedProjectileTargetPosition(GameObject target, bool use_bonus_variance)
+	{
+		if (target == null)
+		{
+			return Vector3.zero;
+		}
+		Vector3 position = target.transform.position;
+		if (use_bonus_variance)
+		{
+			position += UnityEngine.Random.insideUnitSphere * 0.5f;
+		}
+		return position;
+	}
+
+
+	private void PlayRangedWeaponFireAudio()
+	{
+		AudioSource heldWeaponAudioSource = GetHeldWeaponAudioSource();
+		if (!(heldWeaponAudioSource == null) && !(heldWeaponAudioSource.clip == null))
+		{
+			heldWeaponAudioSource.pitch = UnityEngine.Random.Range(0.85f, 1.15f);
+			heldWeaponAudioSource.PlayOneShot(heldWeaponAudioSource.clip, heldWeaponAudioSource.volume * AudioControl.Instance.general_sfx_volume);
+		}
+	}
+
+
+	private void PlayMeleeWeaponSlashStartAudio()
+	{
+		MeleeWeaponSoundEffectHolder holder = GetHeldMeleeWeaponSoundEffectHolder();
+		if (!(holder == null) && !(holder.slash_start == null))
+		{
+			PlayHeldMeleeWeaponClip(holder.slash_start, Mathf.Max(holder.slash_start_delay, 0f), "MeleeSlashStartAudio");
+		}
+	}
+
+
+	private void PlayHeldWeaponAttackAudio()
+	{
+		AudioSource heldWeaponAudioSource = GetHeldWeaponAudioSource();
+		if (!(heldWeaponAudioSource == null) && !(heldWeaponAudioSource.clip == null))
+		{
+			heldWeaponAudioSource.pitch = UnityEngine.Random.Range(0.85f, 1.15f);
+			heldWeaponAudioSource.PlayOneShot(heldWeaponAudioSource.clip, heldWeaponAudioSource.volume * AudioControl.Instance.general_sfx_volume);
+		}
+	}
+
+
+	private void PlayHeldMeleeWeaponClip(AudioClip clip, float delay, string source_name)
+	{
+		AudioSource heldMeleeWeaponAudioSource = GetHeldMeleeWeaponAudioSource(source_name);
+		if (!(heldMeleeWeaponAudioSource == null) && !(clip == null))
+		{
+			heldMeleeWeaponAudioSource.Stop();
+			heldMeleeWeaponAudioSource.clip = clip;
+			heldMeleeWeaponAudioSource.volume = AudioControl.Instance.general_sfx_volume;
+			heldMeleeWeaponAudioSource.pitch = UnityEngine.Random.Range(0.85f, 1.15f);
+			if (delay > 0f)
+			{
+				heldMeleeWeaponAudioSource.PlayDelayed(delay);
+			}
+			else
+			{
+				heldMeleeWeaponAudioSource.Play();
+			}
+		}
+	}
+
+
+	private AudioSource GetHeldWeaponAudioSource()
+	{
+		if (myCreatureModel == null || myCreatureModel.holding_obj_ == null)
+		{
+			return null;
+		}
+		AudioSource component = myCreatureModel.holding_obj_.GetComponent<AudioSource>();
+		if (component == null)
+		{
+			component = myCreatureModel.holding_obj_.GetComponentInChildren<AudioSource>(true);
+		}
+		return component;
+	}
+
+
+	private AudioSource GetHeldMeleeWeaponAudioSource(string source_name)
+	{
+		MeleeWeaponSoundEffectHolder holder = GetHeldMeleeWeaponSoundEffectHolder();
+		if (holder == null)
+		{
+			return null;
+		}
+		Transform transform = holder.transform.Find(source_name);
+		AudioSource audioSource = ((transform != null) ? transform.GetComponent<AudioSource>() : null);
+		if (audioSource != null)
+		{
+			return audioSource;
+		}
+		GameObject gameObject = new GameObject(source_name);
+		gameObject.transform.SetParent(holder.transform, false);
+		audioSource = gameObject.AddComponent<AudioSource>();
+		audioSource.playOnAwake = false;
+		audioSource.volume = 1f;
+		audioSource.pitch = 1f;
+		return audioSource;
+	}
+
+
+	private MeleeWeaponSoundEffectHolder GetHeldMeleeWeaponSoundEffectHolder()
+	{
+		if (myCreatureModel == null || myCreatureModel.holding_obj_ == null)
+		{
+			return null;
+		}
+		MeleeWeaponSoundEffectHolder component = myCreatureModel.holding_obj_.GetComponent<MeleeWeaponSoundEffectHolder>();
+		if (component == null)
+		{
+			component = myCreatureModel.holding_obj_.GetComponentInChildren<MeleeWeaponSoundEffectHolder>(true);
+		}
+		return component;
+	}
+
+
+	private GameObject CreateCenteredRangedProjectileRoot(GameObject projectile_model_instance, Vector3 projectile_pos, Quaternion projectile_rot, string item_name)
+	{
+		if (projectile_model_instance == null)
+		{
+			return null;
+		}
+		GameObject gameObject = new GameObject(projectile_model_instance.name + "_flight");
+		gameObject.transform.position = projectile_pos;
+		gameObject.transform.rotation = projectile_rot;
+		gameObject.transform.localScale = Vector3.one;
+		projectile_model_instance.transform.SetParent(gameObject.transform, true);
+		ApplyRangedProjectileModelRotationTweaks(projectile_model_instance.transform, item_name);
+		CenterProjectileModelOnRoot(projectile_model_instance, gameObject.transform);
+		return gameObject;
+	}
+
+
+	private void ApplyRangedProjectileModelRotationTweaks(Transform projectile_model_transform, string item_name)
+	{
+		if (!(projectile_model_transform == null) && inventory_ctr.Instance.IsBoomerangRangedWeapon(item_name))
+		{
+			projectile_model_transform.Rotate(Vector3.forward, 90f, Space.Self);
+		}
+	}
+
+
+	private void ApplyRangedProjectileFlightTweaks(RangedWeaponProjectile projectile, string item_name)
+	{
+		if (!(projectile == null))
+		{
+			bool flag = inventory_ctr.Instance.IsBoomerangRangedWeapon(item_name);
+			projectile.SetYawSpinSpeed(flag ? 1440f : 0f);
+			projectile.SetReturnToAttacker(flag);
+		}
+	}
+
+
+	private void CenterProjectileModelOnRoot(GameObject projectile_model_instance, Transform projectile_root)
+	{
+		if (projectile_model_instance == null || projectile_root == null)
+		{
+			return;
+		}
+		Renderer[] componentsInChildren = projectile_model_instance.GetComponentsInChildren<Renderer>(true);
+		bool flag = false;
+		Bounds bounds = default(Bounds);
+		for (int i = 0; i < componentsInChildren.Length; i++)
+		{
+			Renderer renderer = componentsInChildren[i];
+			if (renderer != null && (renderer is MeshRenderer || renderer is SkinnedMeshRenderer))
+			{
+				if (flag)
+				{
+					bounds.Encapsulate(renderer.bounds);
+					continue;
+				}
+				bounds = renderer.bounds;
+				flag = true;
+			}
+		}
+		if (flag)
+		{
+			Vector3 vector = projectile_root.position - bounds.center;
+			projectile_model_instance.transform.position += vector;
+		}
+	}
+
+
+	private void TryEnableRangedProjectileSlashEffect(GameObject projectile_instance, InventoryItem ranged_weapon, RangedWeaponProjectile projectile)
+	{
+		if (projectile_instance == null || ranged_weapon == null || projectile == null)
+		{
+			return;
+		}
+		SlashEffect slashEffect = projectile_instance.GetComponent<SlashEffect>();
+		if (slashEffect == null)
+		{
+			slashEffect = projectile_instance.GetComponentInChildren<SlashEffect>(true);
+		}
+		TrailEffect trailEffect = projectile_instance.GetComponent<TrailEffect>();
+		if (trailEffect == null)
+		{
+			trailEffect = projectile_instance.GetComponentInChildren<TrailEffect>(true);
+		}
+		if (!(slashEffect == null) || !(trailEffect == null))
+		{
+			projectile.EnableSlashEffect(GetRangedProjectileSlashColor(ranged_weapon.item_name));
+		}
+	}
+
+
+	private Color GetRangedProjectileSlashColor(string item_name)
+	{
+		if (AttackAnimationControl.Instance == null)
+		{
+			return Color.white;
+		}
+		switch (item_name)
+		{
+		case "Metal Boomerang":
+		case "Metal Slingshot":
+			return AttackAnimationControl.Instance.col_slash_metal;
+		case "Uranium Flintlock":
+		case "Uranium Crossbow":
+			return AttackAnimationControl.Instance.col_slash_uranium;
+		case "Magma Musket":
+		case "Magma Flintlock":
+			return AttackAnimationControl.Instance.col_slash_magma;
+		case "Ice MachineGun":
+		case "Ice Musket":
+			return AttackAnimationControl.Instance.col_slash_ice;
+		case "Titanium Boomerang":
+		case "Titanium Bow":
+			return AttackAnimationControl.Instance.col_slash_titanium;
+		case "Gold Bow":
+		case "Gold Crossbow":
+			return AttackAnimationControl.Instance.col_slash_gold;
+		case "Spirit Bazooka":
+			return AttackAnimationControl.Instance.col_slash_spirit;
+		case "Ancient Bazooka":
+		case "Ancient Sniper":
+			return AttackAnimationControl.Instance.col_slash_ancient;
+		case "Dark MachineGun":
+		case "Dark Sniper":
+			return AttackAnimationControl.Instance.col_slash_dark;
+		default:
+			return AttackAnimationControl.Instance.col_slash_default;
+		}
+	}
+
+
+	private Transform FindProjectileChild(Transform root)
+	{
+		Transform[] componentsInChildren = root.GetComponentsInChildren<Transform>(true);
+		for (int i = 0; i < componentsInChildren.Length; i++)
+		{
+			if (componentsInChildren[i] != root && componentsInChildren[i].name == "projectile")
+			{
+				return componentsInChildren[i];
+			}
+		}
+		return null;
+	}
+
+
+	private Transform FindMuzzleChild(Transform root)
+	{
+		Transform[] componentsInChildren = root.GetComponentsInChildren<Transform>(true);
+		for (int i = 0; i < componentsInChildren.Length; i++)
+		{
+			if (componentsInChildren[i] != root && componentsInChildren[i].name == "muzzle")
+			{
+				return componentsInChildren[i];
+			}
+		}
+		return null;
+	}
+
+
+	public void OnAttackAnimationComplete()
+	{
+		attack_anm_playing = false;
+		if (myCreatureModel != null)
+		{
+			myCreatureModel.StartAnimation(0);
+		}
+		isMoving = false;
+	}
+
+
+	public void ReCalcWalkSpeedMod_()
+	{
+		float num = -1f;
+		foreach (DurationEffect duration_effect in GetComponent<PerkReceiver>().duration_effects)
+		{
+			if (duration_effect.time_remaining > 0f)
+			{
+				float @float = duration_effect.GetFloat("Walk Speed", "%");
+				if (@float != -1f)
+				{
+					if (@float == 0f)
+					{
+						num = 0f;
+					}
+					else if (num < @float)
+					{
+						num = @float;
+					}
+				}
+			}
+		}
+		perk_speed_mod_ = ((num == -1f) ? (-1f) : (num * 0.01f));
+	}
+
+	private void LaunchRangedProjectileFromModel(GameObject weapon_instance, GameObject owner, GameObject target, InventoryItem ranged_weapon, bool bonus_hit_only)
+	{
+		if (weapon_instance == null)
+		{
+			return;
+		}
+		if (owner == null || target == null)
+		{
+			UnityEngine.Object.Destroy(weapon_instance);
+			return;
+		}
+		weapon_instance.transform.position = TorsoPosition();
+		weapon_instance.transform.rotation = base.transform.rotation;
+		SharedCreature component = owner.GetComponent<SharedCreature>();
+		Vector3 position = weapon_instance.transform.position;
+		Quaternion rotation = weapon_instance.transform.rotation;
+		Transform transform = null;
+		if (component != null)
+		{
+			transform = component.FindMuzzleChild(weapon_instance.transform);
+		}
+		if (transform != null)
+		{
+			position = transform.position;
+			rotation = transform.rotation;
+		}
+		PaintableObject component2 = weapon_instance.GetComponent<PaintableObject>();
+		if (component2 != null)
+		{
+			component2.Colorize(inventory_ctr.Instance.GetPaintFromItemOrUseDefault(ranged_weapon), inventory_ctr.Instance.GetStampFromItem(ranged_weapon), inventory_ctr.Instance.GetLayoutItemFromItem(ranged_weapon.item_name), ranged_weapon.item_name, true);
+		}
+		Transform transform2 = FindProjectileChild(weapon_instance.transform);
+		GameObject gameObject = weapon_instance;
+		if (transform2 != null)
+		{
+			gameObject = CreateProjectileInstanceWithRetainedPaint(weapon_instance, transform2.gameObject, position, rotation);
+			UnityEngine.Object.Destroy(weapon_instance);
+		}
+		gameObject = CreateCenteredRangedProjectileRoot(gameObject, position, rotation, ranged_weapon.item_name);
+		if (component != null)
+		{
+			component.FinalizeRangedProjectileLaunch(gameObject, ranged_weapon, target, bonus_hit_only);
 		}
 	}
 }

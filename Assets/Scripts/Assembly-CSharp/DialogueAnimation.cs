@@ -68,6 +68,10 @@ public class DialogueAnimation
 		total_milliseconds = milliseconds_per_char * (float)final_string.Length;
 		dialogue_stopwatch.Start();
 		mouth_stopwatch.Start();
+		if (npc_model != null)
+		{
+			npc_model.BeginDialogueMouthReservations();
+		}
 		int num = (int)(total_milliseconds / milliseconds_per_sfx);
 		if (num == 0)
 		{
@@ -85,6 +89,10 @@ public class DialogueAnimation
 
 	public void Evaluate()
 	{
+		if (_ended)
+		{
+			return;
+		}
 		long elapsedMilliseconds = dialogue_stopwatch.ElapsedMilliseconds;
 		float num = ((total_milliseconds != 0f) ? UnityEngine.Mathf.Clamp01((float)elapsedMilliseconds / total_milliseconds) : 0f);
 		int num2 = (int)(num * (float)final_string.Length);
@@ -101,7 +109,7 @@ public class DialogueAnimation
 				text = text.Substring(0, important_start) + "<color=" + important_col + ">" + text.Substring(important_start, length) + "</color>";
 			}
 		}
-		TMPro.TextMeshProUGUI textMeshPro = WindowPrefabsControl.Instance.GetTextMeshPro("Dialogue - other talk", "text");
+		TMPro.TextMeshProUGUI textMeshPro = WindowPrefabsControl.Instance.GetText("Dialogue - other talk", "text");
 		textMeshPro.text = text;
 		if (show_quest_item)
 		{
@@ -131,18 +139,29 @@ public class DialogueAnimation
 		{
 			if (npc_model != null)
 			{
-				if (UnityEngine.Random.value < 0.333f)
-				{
-					npc_model.TryAssignMouthTexture("Mouths");
-				}
-				else
-				{
-					float value2 = UnityEngine.Random.value;
-					npc_model.TryAssignMouthTexture((value2 < 0.333f) ? "Mouths2" : "Mouths-closed");
-				}
+				float value2 = UnityEngine.Random.value;
+				npc_model.TryAssignMouthTexture((value2 < 0.3333333f) ? "Mouths" : ((value2 < 0.6666667f) ? "Mouths2" : "Mouths-closed"));
 			}
+			Stop();
 			WindowPrefabsControl.Instance.CreateScreen("Dialogue - next", WindowPrefabsControl.build_into_t.GAME_CTR);
 			DialogueControl.Instance.curr_dialogue_animation = null;
+		}
+	}
+
+
+	private bool _ended;
+
+
+	public void Stop()
+	{
+		if (_ended)
+		{
+			return;
+		}
+		_ended = true;
+		if (npc_model != null)
+		{
+			npc_model.EndDialogueMouthReservations();
 		}
 	}
 }

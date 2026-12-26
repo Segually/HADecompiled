@@ -9,7 +9,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 
-public class ResourceControl : MonoBehaviour, OrderedStart
+public class ResourceControl : MonoBehaviour
 {
 	public static ResourceControl Instance;
 
@@ -30,8 +30,6 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 	private MaterialPropertyBlock biome_floor_mat_block;
 
 	private Dictionary<string, AsyncOperationHandle<Texture2D>> textures_loaded_or_midLoad = new Dictionary<string, AsyncOperationHandle<Texture2D>>();
-
-	private Dictionary<MeshRenderer, string> renderers_potentially_using_textures = new Dictionary<MeshRenderer, string>();
 
 	private Dictionary<string, AsyncOperationHandle<AudioClip>> sfx_loaded_or_midLoad = new Dictionary<string, AsyncOperationHandle<AudioClip>>();
 
@@ -55,31 +53,24 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 
 	private GameObject null_consumer;
 
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-		}
-	}
+	private Dictionary<UnityEngine.Object, string> objects_potentially_using_textures = new Dictionary<UnityEngine.Object, string>();
 
-	public void Start_1()
+	private Dictionary<string, int> sfx_reserve_counts = new Dictionary<string, int>();
+
+	public void Init()
 	{
-		if (this == Instance)
+		null_consumer = new GameObject("null_consumer");
+		UnityEngine.Object.DontDestroyOnLoad(null_consumer);
+		StartCoroutine(DeloadResourcesPeriodically());
+		biome_floor_mat_block = new MaterialPropertyBlock();
+		white_tex = SpriteCreateUtil.CreateTexture2D(4, 4, "resources_white_tex");
+		Color[] array = new Color[16];
+		for (int i = 0; i < array.Length; i++)
 		{
-			null_consumer = new GameObject("null consumer");
-			UnityEngine.Object.DontDestroyOnLoad(null_consumer);
-			StartCoroutine(DeloadResourcesPeriodically());
-			biome_floor_mat_block = new MaterialPropertyBlock();
-			white_tex = new Texture2D(4, 4);
-			Color[] array = new Color[16];
-			for (int i = 0; i < 16; i++)
-			{
-				array[i] = new Color(1f, 1f, 1f, 1f);
-			}
-			white_tex.SetPixels(array);
-			white_tex.Apply();
+			array[i] = new Color(1f, 1f, 1f, 1f);
 		}
+		white_tex.SetPixels(array);
+		white_tex.Apply();
 	}
 
 	public string GetRandomListString(string list_name)
@@ -93,37 +84,108 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		return result;
 	}
 
-	public List<string> GetTextFileLines(string file_name, ref bool file_exists)
+	private string NormalizeTextExtension(string extension)
+	{
+		if (Startup.StringNullOrWhitespace(extension))
+		{
+			return ".txt";
+		}
+		if (!extension.StartsWith("."))
+		{
+			return "." + extension;
+		}
+		return extension;
+	}
+
+	public string GetTextFile(string file_name, string extension, ref bool file_exists)
 	{
 		if (ValidSynchronousPath(file_name))
 		{
+			string text = NormalizeTextExtension(extension);
+			// Changed so the editor reads the file straight from disk (the "else" branch). The shipped game only loads it
+			// through Addressables, so the commented-out lines below are how it likely looks there, with no editor branch.
+			// AsyncOperationHandle<TextAsset> handle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name + text);
+			// TextAsset textAsset = handle.WaitForCompletion();
 			if (!Application.isEditor)
 			{
-				AsyncOperationHandle<TextAsset> handle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name.Replace('\\', '/') + ".txt");
 				// Path separators are normalized to make Addressables keys work across all platforms.
-				// Original: AsyncOperationHandle<TextAsset> handle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name + ".txt");
+				AsyncOperationHandle<TextAsset> handle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name.Replace('\\', '/') + text);
 				TextAsset textAsset = handle.WaitForCompletion();
 				if (textAsset != null)
 				{
-					List<string> result = new List<string>(Regex.Split(textAsset.text, "\n|\r|\r\n"));
+					string result = textAsset.text;
 					Addressables.Release(handle);
 					file_exists = true;
 					return result;
 				}
+				Addressables.Release(handle);
 			}
 			else
 			{
-				string path = Path.Combine(Application.dataPath, "SYNCHRONOUS/TextFiles/" + file_name + ".txt");
+				string path = Path.Combine(Application.dataPath, "SYNCHRONOUS/TextFiles/" + file_name + text);
 				if (File.Exists(path))
 				{
-					List<string> collection = new List<string>(Regex.Split(File.ReadAllText(path), "\n|\r|\r\n"));
 					file_exists = true;
-					return new List<string>(collection);
+					return File.ReadAllText(path);
 				}
 			}
-			file_exists = false;
 		}
-		return new List<string>();
+		file_exists = false;
+		return "";
+	}
+
+	public void GetTextFileAsync(string file_name, string extension, Action<string, bool> on_complete)
+	{
+		string text = NormalizeTextExtension(extension);
+		if (!ValidSynchronousPath(file_name))
+		{
+			on_complete("", false);
+			return;
+		}
+		// Added so the editor reads the file straight from disk. The shipped game has no editor branch here and goes
+		// directly to Addressables, as the commented-out line below shows.
+		// AsyncOperationHandle<TextAsset> asyncOperationHandle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name + text);
+		if (Application.isEditor)
+		{
+			bool file_exists = false;
+			string textFile = GetTextFile(file_name, extension, ref file_exists);
+			on_complete(textFile, file_exists);
+			return;
+		}
+		AsyncOperationHandle<TextAsset> asyncOperationHandle = Addressables.LoadAssetAsync<TextAsset>("Assets/SYNCHRONOUS/TextFiles/" + file_name.Replace('\\', '/') + text);
+		Action<AsyncOperationHandle<TextAsset>> action = delegate(AsyncOperationHandle<TextAsset> handle)
+		{
+			TextAsset textAsset = ((handle.Status == AsyncOperationStatus.Succeeded) ? handle.Result : null);
+			if (textAsset != null)
+			{
+				string arg = textAsset.text;
+				Addressables.Release(handle);
+				on_complete(arg, true);
+			}
+			else
+			{
+				Addressables.Release(handle);
+				on_complete("", false);
+			}
+		};
+		if (asyncOperationHandle.IsDone)
+		{
+			action(asyncOperationHandle);
+		}
+		else
+		{
+			asyncOperationHandle.Completed += action;
+		}
+	}
+
+	public List<string> GetTextFileLines(string file_name, ref bool file_exists)
+	{
+		string textFile = GetTextFile(file_name, ".txt", ref file_exists);
+		if (!file_exists)
+		{
+			return new List<string>();
+		}
+		return textFile.Split(new string[3] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries).Where((string line) => !string.IsNullOrWhiteSpace(line)).ToList();
 	}
 
 	public byte[] GetBytesFileBytes(string file_name, ref bool file_exists)
@@ -219,15 +281,31 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 	{
 		while (true)
 		{
-			yield return new WaitForSeconds(60f);
+			yield return new WaitForSeconds(10f);
 			yield return new WaitForSeconds(5f);
 			GenericDeloadUnused(sprites_loaded_or_midLoad, images_potentially_using_sprites);
 			yield return new WaitForSeconds(5f);
-			GenericDeloadUnused(sfx_loaded_or_midLoad, audiosources_potentially_using_sfx);
+			GenericDeloadUnused(sfx_loaded_or_midLoad, audiosources_potentially_using_sfx, (string path) => IsSfxReserved(path));
 			yield return new WaitForSeconds(5f);
-			GenericDeloadUnused(textures_loaded_or_midLoad, renderers_potentially_using_textures);
+			GenericDeloadUnused(textures_loaded_or_midLoad, objects_potentially_using_textures);
 			yield return new WaitForSeconds(5f);
 			GenericDeloadUnused(prefabs_loaded_or_midLoad, instances_of_prefabs);
+		}
+	}
+
+	public void AssignMenuTitleImage(string file_name, Image img, Action on_load_complete = null)
+	{
+		img.enabled = false;
+		if (file_name != "")
+		{
+			LoadAndAssignSprite("Assets/Images/MenuTitles/" + file_name + ".png", img, delegate
+			{
+				img.enabled = true;
+				if (on_load_complete != null)
+				{
+					on_load_complete();
+				}
+			});
 		}
 	}
 
@@ -290,15 +368,24 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		});
 	}
 
-	public void AssignCreatureDecorativeTexture(string tex_name, MeshRenderer renderer, bool disable_reenable = false, Action on_decorative_texture_loaded = null)
+	public void LoadTextureAsset(string texture_path, UnityEngine.Object consumer, Action<Texture2D> on_ready, Action on_failed = null)
 	{
-		renderer.material.color = new Color(1f, 1f, 1f, 1f);
+		GenericTryLoad(textures_loaded_or_midLoad, objects_potentially_using_textures, texture_path, consumer, on_ready, on_failed);
+	}
+
+	public void AssignCreatureDecorativeEyeTexture(string tex_name, MeshRenderer renderer, bool disable_reenable = false, Action on_decorative_texture_loaded = null)
+	{
+		LoadAndAssignTexture("Assets/Models/CreatureTextures/Eyes/" + tex_name + ".png", renderer, disable_reenable, on_decorative_texture_loaded);
+	}
+
+	public void AssignCreatureDecorativeMouthTexture(string tex_name, MeshRenderer renderer, bool disable_reenable = false, Action on_decorative_texture_loaded = null)
+	{
+		MaterialSetUtil.SetMaterialColor(renderer, new Color(1f, 1f, 1f, 1f), "creature_mouth");
 		LoadAndAssignTexture("Assets/Models/CreatureTextures/" + tex_name + ".png", renderer, disable_reenable, on_decorative_texture_loaded);
 	}
 
-	public void AssignCreatureLimbTexture(string tex_name, MeshRenderer renderer, Color limb_col, Action on_limb_texture_loaded = null)
+	public void AssignCreatureLimbTexture(string tex_name, MeshRenderer renderer, Action on_limb_texture_loaded = null)
 	{
-		renderer.material.color = limb_col;
 		LoadAndAssignTexture("Assets/Models/CreatureTextures/" + tex_name + ".png", renderer, false, on_limb_texture_loaded);
 	}
 
@@ -333,7 +420,7 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		{
 			renderer.enabled = false;
 		}
-		GenericTryLoad(textures_loaded_or_midLoad, renderers_potentially_using_textures, texture_path, renderer, delegate(Texture2D loaded_texture)
+		GenericTryLoad(textures_loaded_or_midLoad, objects_potentially_using_textures, texture_path, (UnityEngine.Object)renderer, delegate(Texture2D loaded_texture)
 		{
 			renderer.material.mainTexture = loaded_texture;
 			if (disable_reenable)
@@ -364,7 +451,7 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		{
 			renderer.enabled = false;
 		}
-		GenericTryLoad(textures_loaded_or_midLoad, renderers_potentially_using_textures, texture_path, renderer, delegate(Texture2D loaded_texture)
+		GenericTryLoad(textures_loaded_or_midLoad, objects_potentially_using_textures, texture_path, (UnityEngine.Object)renderer, delegate(Texture2D loaded_texture)
 		{
 			block.SetColor("_Color", col);
 			block.SetTexture("_MainTex", loaded_texture);
@@ -418,6 +505,71 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		LoadAndPlaySfx("Assets/Sounds/Footstep Sounds/" + footstep_path + ".mp3", source, volume);
 	}
 
+	private bool IsSfxReserved(string addressable_path)
+	{
+		int value;
+		return sfx_reserve_counts != null && sfx_reserve_counts.TryGetValue(addressable_path, out value) && value > 0;
+	}
+
+	public void ReserveSfx(string addressable_path)
+	{
+		if (!Startup.StringNullOrWhitespace(addressable_path))
+		{
+			int value;
+			sfx_reserve_counts.TryGetValue(addressable_path, out value);
+			sfx_reserve_counts[addressable_path] = value + 1;
+		}
+	}
+
+	public void ReleaseSfx(string addressable_path)
+	{
+		if (!Startup.StringNullOrWhitespace(addressable_path) && sfx_reserve_counts.ContainsKey(addressable_path))
+		{
+			sfx_reserve_counts[addressable_path] = sfx_reserve_counts[addressable_path] - 1;
+			if (sfx_reserve_counts[addressable_path] <= 0)
+			{
+				sfx_reserve_counts.Remove(addressable_path);
+			}
+		}
+	}
+
+	public IEnumerator PreloadAndReserveSfx(List<string> audioclip_paths)
+	{
+		if (audioclip_paths == null || audioclip_paths.Count == 0)
+		{
+			yield break;
+		}
+		for (int j = 0; j < audioclip_paths.Count; j++)
+		{
+			ReserveSfx(audioclip_paths[j]);
+		}
+		for (int k = 0; k < audioclip_paths.Count; k++)
+		{
+			string text = audioclip_paths[k];
+			if (!sfx_loaded_or_midLoad.ContainsKey(text))
+			{
+				sfx_loaded_or_midLoad.Add(text, Addressables.LoadAssetAsync<AudioClip>(text));
+			}
+		}
+		for (int i = 0; i < audioclip_paths.Count; i++)
+		{
+			string path = audioclip_paths[i];
+			if (sfx_loaded_or_midLoad.ContainsKey(path))
+			{
+				AsyncOperationHandle<AudioClip> op = sfx_loaded_or_midLoad[path];
+				if (!op.IsDone)
+				{
+					yield return op;
+				}
+				if (op.Status == AsyncOperationStatus.Failed)
+				{
+					Debug.Log(Time.time.ToString() + " ... could not preload (" + path + ")");
+					ReleaseSfx(path);
+				}
+			}
+		}
+	}
+
 	private void LoadAndPlaySfx(string audioclip_path, AudioSource source, float volume)
 	{
 		GenericTryLoad(sfx_loaded_or_midLoad, audiosources_potentially_using_sfx, audioclip_path, source, delegate(AudioClip loaded_sfx)
@@ -464,6 +616,16 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		GenericTryLoad(prefabs_loaded_or_midLoad, instances_of_prefabs, "Assets/Prefabs/PerkCastPrefabs/" + projectile_path + ".prefab", null, on_asset_ready);
 	}
 
+	public void AsyncInstantiateAttackAnimation(string attack_prefab_path, Action<GameObject> on_asset_ready)
+	{
+		GenericTryLoad(prefabs_loaded_or_midLoad, instances_of_prefabs, "Assets/Prefabs/AttackAnimations/" + attack_prefab_path + ".prefab", null, on_asset_ready);
+	}
+
+	public void AsyncInstantiateRangedObj(string prefab_path, Action<GameObject> on_asset_ready)
+	{
+		GenericTryLoad(prefabs_loaded_or_midLoad, instances_of_prefabs, "Assets/Prefabs/RangedPrefabs/" + prefab_path + ".prefab", null, on_asset_ready);
+	}
+
 	public void AsyncInstantiateModularPrefab(string mesh_path, Action<GameObject> on_asset_ready)
 	{
 		GenericTryLoad(prefabs_loaded_or_midLoad, instances_of_prefabs, "Assets/Models/" + mesh_path + ".prefab", null, on_asset_ready);
@@ -476,27 +638,11 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 
 	public static bool ValidWorldModel(InventoryItem item)
 	{
-		if (item.GetString("custom_type") == "furniture")
-		{
-			return true;
-		}
 		return !Startup.StringNullOrWhitespace(inventory_ctr.Instance.GetItemWorldObjPath(item.item_name));
 	}
 
 	public void AsyncInstantiateWorldObjectPrefab(InventoryItem item, Chunk chunk, Action<GameObject> on_asset_ready)
 	{
-		if (item.GetString("custom_type") == "furniture")
-		{
-			GameObject gameObject = inventory_ctr.Instance.GenerateCustomModel(item);
-			if (item.GetString("interaction_type") != "")
-			{
-				Interactable interactable = gameObject.AddComponent<Interactable>();
-				short num = item.GetShort("extra_interact_dist");
-				interactable.interaction_distance = (float)num / 10f + 1f;
-			}
-			on_asset_ready(gameObject);
-			return;
-		}
 		Action<GameObject> on_asset_ready2 = delegate(GameObject new_instance)
 		{
 			on_asset_ready(new_instance);
@@ -1059,7 +1205,7 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	private void GenericDeloadUnused<AssetType, ConsumerType>(Dictionary<string, AsyncOperationHandle<AssetType>> loaded_or_midLoad_list, Dictionary<ConsumerType, string> consumer_list)
+	private void GenericDeloadUnused<AssetType, ConsumerType>(Dictionary<string, AsyncOperationHandle<AssetType>> loaded_or_midLoad_list, Dictionary<ConsumerType, string> consumer_list, Func<string, bool> keep_loaded_predicate = null)
 	{
 		List<ConsumerType> list = new List<ConsumerType>();
 		foreach (KeyValuePair<ConsumerType, string> item in consumer_list)
@@ -1090,7 +1236,7 @@ public class ResourceControl : MonoBehaviour, OrderedStart
 					break;
 				}
 			}
-			if (!flag)
+			if (!flag && (keep_loaded_predicate == null || !keep_loaded_predicate(item3.Key)))
 			{
 				list2.Add(item3.Key);
 			}

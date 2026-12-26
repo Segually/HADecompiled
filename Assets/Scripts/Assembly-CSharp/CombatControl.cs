@@ -37,28 +37,14 @@ public class CombatControl : MonoBehaviour, OrderedStart
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		if (GameServerConnector.Instance.FullyInGame() && attacker != null)
-		{
-			flag = GameServerInterface.Instance.nearby_players.ContainsKey(combatant.combat_name);
-			if (attacker.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion)
-			{
-				flag2 = true;
-			}
-			else
-			{
-				flag3 = attacker.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.wolf_pack;
-			}
-		}
 		if (component.mob_type != Combatant.TYPE_T.creature)
 		{
 			return true;
 		}
-		if (defender == GameController.Instance.player && ConsoleControl.Instance.god_mode_enabled)
+		if (defender == GameController.Instance.player && CreativeModeControl.PlayerIsInvincible())
 		{
 			return false;
 		}
-		if (!GameServerConnector.Instance.FullyInGame() || !GameServerConnector.Instance.pvp_enabled)
-		{
 			bool flag4;
 			if (defender == GameController.Instance.player)
 			{
@@ -87,7 +73,6 @@ public class CombatControl : MonoBehaviour, OrderedStart
 			{
 				return false;
 			}
-		}
 		IL_end:
 		if (attacker == GameController.Instance.player && defender.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion && defender.GetComponent<SharedCreature>().is_local_mob)
 		{
@@ -96,20 +81,24 @@ public class CombatControl : MonoBehaviour, OrderedStart
 		return true;
 	}
 
-	public void CalculateHitLocally(GameObject attacker)
+	public int CalculateHitLocally(GameObject attacker)
+	{
+		return CalculateHitLocally(attacker, attacker.GetComponent<CreatureBrain>().main_target);
+	}
+
+	public int CalculateHitLocally(GameObject attacker, GameObject defender)
 	{
 		bool attacker_missed = false;
 		bool defender_dodged = false;
 		Combatant component = attacker.GetComponent<Combatant>();
-		GameObject main_target = attacker.GetComponent<CreatureBrain>().main_target;
-		if (main_target == null)
+		if (defender == null)
 		{
-			return;
+			return 0;
 		}
-		Combatant component2 = main_target.GetComponent<Combatant>();
-		if (main_target == null || GameController.Instance.is_paused() || component2.is_dead || component.is_dead)
+		Combatant component2 = defender.GetComponent<Combatant>();
+		if (defender == null || GameController.Instance.is_paused() || component2.is_dead || component.is_dead)
 		{
-			return;
+			return 0;
 		}
 		attacker_missed = false;
 		defender_dodged = false;
@@ -119,20 +108,28 @@ public class CombatControl : MonoBehaviour, OrderedStart
 		Combatant.hit_col col_;
 		if (component2.mob_type == Combatant.TYPE_T.mineral)
 		{
-			CalculateMiningHit(attacker, main_target, ref actual_damage, ref fake_damage, ref attacker_missed, ref defender_dodged, ref apply_perk);
+			CalculateMiningHit(attacker, defender, ref actual_damage, ref fake_damage, ref attacker_missed, ref defender_dodged, ref apply_perk);
 			col_ = Combatant.hit_col.color_yellow;
 		}
 		else
 		{
-			CalculateCreatureHit(attacker, main_target, ref actual_damage, ref fake_damage, ref attacker_missed, ref defender_dodged, ref apply_perk);
+			CalculateCreatureHit(attacker, defender, ref actual_damage, ref fake_damage, ref attacker_missed, ref defender_dodged, ref apply_perk);
 			col_ = Combatant.hit_col.color_red;
 		}
-		if (!(main_target != null))
+		if (!(defender != null))
 		{
-			return;
+			return actual_damage;
 		}
-		component2.WasHit(actual_damage, attacker, attacker_missed, defender_dodged, col_, send_hit: true, fake_damage);
-		if (apply_perk != "" && main_target != null && !main_target.GetComponent<PerkReceiver>().HasPerkRemaining(apply_perk))
+		component2.WasHit(attacker, actual_damage, attacker_missed, defender_dodged, col_, send_hit: false, fake_damage);
+		if (!defender_dodged && !attacker_missed && actual_damage > 0)
+		{
+			SharedCreature component3 = attacker.GetComponent<SharedCreature>();
+			if (component3 != null && !inventory_ctr.Instance.IsRangedWeaponItem(component3.hand_))
+			{
+				component3.PlayMeleeWeaponSlashHitAudio();
+			}
+		}
+		if (apply_perk != "" && defender != null && !defender.GetComponent<PerkReceiver>().HasPerkRemaining(apply_perk))
 		{
 			string combat_name = component.combat_name;
 			PerkData perkData = PerkControl.Instance.ClonePerkForCasting(apply_perk, attacker);
@@ -145,8 +142,9 @@ public class CombatControl : MonoBehaviour, OrderedStart
 				}
 				perkData.all_effects["EFFECT_BURN"].data["Damage"] = num.ToString() ?? "";
 			}
-			PerkControl.Instance.ApplyInitialCastOnto(perkData, 1, combat_name, 1, main_target);
+			PerkControl.Instance.ApplyInitialCastOnto(perkData, 1, combat_name, 1, defender);
 		}
+		return actual_damage;
 	}
 
 	private void CalculateCreatureHit(GameObject attacker, GameObject defender, ref int actual_damage, ref int fake_damage, ref bool attacker_missed, ref bool defender_dodged, ref string apply_perk)
@@ -297,12 +295,18 @@ public class CombatControl : MonoBehaviour, OrderedStart
 				{
 					SharedCreature.brain_type_t brain_type = defender.GetComponent<SharedCreature>().brain_type;
 					SharedCreature component6 = defender.GetComponent<SharedCreature>();
-					flag = ((brain_type != SharedCreature.brain_type_t.companion) ? (component6.brain_type == SharedCreature.brain_type_t.guard || GameServerInterface.Instance.nearby_players.ContainsKey(combat_name)) : (!component6.is_local_mob || !defender.GetComponent<CreatureBrainCompanion>().companion_struct.is_temp_companion));
+					flag = ((brain_type != SharedCreature.brain_type_t.companion) ? (component6.brain_type == SharedCreature.brain_type_t.guard) : (!component6.is_local_mob || !defender.GetComponent<CreatureBrainCompanion>().companion_struct.is_temp_companion));
 				}
 				if (flag)
 				{
 					ProcessDefenderArmor(defender, ref actual_damage);
 				}
+			}
+			if (AttackerWeaponDoesZeroCreatureDamage(component2))
+			{
+				actual_damage = 0;
+				fake_damage = 0;
+				apply_perk = "";
 			}
 		}
 		if (actual_damage < 0)
@@ -449,7 +453,7 @@ public class CombatControl : MonoBehaviour, OrderedStart
 			InventoryItem item = new InventoryItem(text);
 			PopupControl.Instance.ShowMessage("<color=#787878>You need a </color><color=#ffd38f>" + text + "</color><color=#787878> to get that</color>", PopupControl.context.message, item);
 			attacker.GetComponent<CreatureBrain>().ClearAllTargets();
-			GameController.Instance.HideTargetCircle();
+			MovementInteractionControl.Instance.HideTargetCircle();
 		}
 	}
 
@@ -544,5 +548,69 @@ public class CombatControl : MonoBehaviour, OrderedStart
 			list.Add("PerkLevel=" + i + " ... PlayerLevel=" + num + " ... avg_HP=" + hpMaxPlayer + " ... old_fireball=" + (int)((float)hpMaxPlayer * 0.15f) + "... new_fireball=" + (int)((float)i * 1.75f + 0f));
 		}
 		Startup.WriteOnlyIfChanged(Application.dataPath + "/SYNCHRONOUS/TextFiles/AutoGen/" + "(Auto Gen) Combat Output.txt", list.ToArray());
+	}
+
+
+	public GameObject explosion_prefab;
+
+
+	public void SpawnExplosion(Vector3 position, float size = 1f, GameObject ignored_damage_combatant = null, GameObject knockback_only_combatant = null, bool use_explosion_color_override = false, Color explosion_color_override = default(Color))
+	{
+		if (explosion_prefab == null)
+		{
+			return;
+		}
+		GameObject gameObject = Object.Instantiate(explosion_prefab, position, Quaternion.identity);
+		Explosion component = gameObject.GetComponent<Explosion>();
+		if (component != null)
+		{
+			component.size = size;
+			component.ignored_damage_combatant = ignored_damage_combatant;
+			component.knockback_only_combatant = knockback_only_combatant;
+			component.use_explosion_color_override = use_explosion_color_override;
+			component.explosion_color_override = explosion_color_override;
+		}
+		else
+		{
+			gameObject.transform.localScale = Vector3.one * size;
+		}
+	}
+
+
+	public void BonusHitLocally(GameObject attacker)
+	{
+		if (!(attacker == null))
+		{
+			CreatureBrain component = attacker.GetComponent<CreatureBrain>();
+			if (!(component == null))
+			{
+				BonusHitLocally(attacker, component.main_target);
+			}
+		}
+	}
+
+
+	public void BonusHitLocally(GameObject attacker, GameObject defender)
+	{
+		if (attacker == null || defender == null)
+		{
+			return;
+		}
+		Combatant component = attacker.GetComponent<Combatant>();
+		Combatant component2 = defender.GetComponent<Combatant>();
+		if (!(component == null) && !(component2 == null) && !GameController.Instance.is_paused() && !component2.is_dead && !component.is_dead)
+		{
+			component2.WasBonusHit(attacker);
+		}
+	}
+
+
+	private bool AttackerWeaponDoesZeroCreatureDamage(SharedCreature attacker_sharedCreature)
+	{
+		if (attacker_sharedCreature == null)
+		{
+			return false;
+		}
+		return attacker_sharedCreature.hand_.item_name == "Stone Pickaxe-Boomerang";
 	}
 }

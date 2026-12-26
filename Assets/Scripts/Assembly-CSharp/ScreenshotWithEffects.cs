@@ -92,7 +92,7 @@ public class ScreenshotWithEffects : MonoBehaviour, OrderedStart
 
 	public Texture2D FinalizeTexture()
 	{
-		Texture2D texture2D = new Texture2D(shared_final_rt.width, shared_final_rt.height, TextureFormat.ARGB32, false);
+		Texture2D texture2D = SpriteCreateUtil.CreateTexture2D(shared_final_rt.width, shared_final_rt.height, TextureFormat.ARGB32, "item_tex");
 		RenderTexture active = RenderTexture.active;
 		RenderTexture.active = shared_final_rt;
 		texture2D.ReadPixels(new Rect(0f, 0f, shared_final_rt.width, shared_final_rt.height), 0, 0);

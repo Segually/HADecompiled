@@ -1,13 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class MerchantSignEditor : MonoBehaviour
 {
 	public static MerchantSignEditor Instance;
 
-	public InputField input_name;
+	public TMP_InputField input_name;
 
-	public InputField input_motto;
+	public TMP_InputField input_motto;
 
 	public ItemSprite item_spr;
 
@@ -25,6 +26,6 @@ public class MerchantSignEditor : MonoBehaviour
 		extraDataCopy.SetString("sign_text", text2);
 		ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy), true);
 		PopupControl.Instance.SetButtonWasPressed();
-		WindowControl.Instance.CloseMiniwindow(true);
+		WindowControl.Instance.CloseMiniwindow(true, true);
 	}
 }

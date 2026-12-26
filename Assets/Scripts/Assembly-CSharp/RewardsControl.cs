@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
-public class RewardsControl : MonoBehaviour, OrderedStart
+public class RewardsControl : MonoBehaviour
 {
 	private enum reward_type
 	{
@@ -14,11 +15,11 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 
 	public static RewardsControl Instance;
 
-	public Text text_reward;
+	public TextMeshProUGUI text_reward;
 
 	private GameObject curr_reward_model;
 
-	private BasketContents reward_items;
+	private BasketContents reward_items = new BasketContents();
 
 	private bool always_item;
 
@@ -42,19 +43,6 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 
 	public GameObject reward_model_parent;
 
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-			reward_count = 0;
-		}
-	}
-
-	public void Start_1()
-	{
-	}
-
 	public void PlayMysteryBoxAppear()
 	{
 		AudioControl.Instance.Play(AudioControl.Instance.sfx_chest_whoosh);
@@ -64,28 +52,8 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 	public void ShowOkayButton()
 	{
 		PopupControl.Instance.okay_button.SetActive(true);
-	}
-
-	public void PressRewardOkay()
-	{
-		if (prev_reward != reward_type.items)
-		{
-			if (prev_reward == reward_type.gems)
-			{
-				ShopControl.Instance.BlobbleGemText();
-			}
-			return;
-		}
-		foreach (int item in reward_items.FilledSlots())
-		{
-			if (GameController.Instance.player != null && inventory_ctr.Instance.CanReceiveItem(reward_items[item].item, reward_items[item].count, true))
-			{
-				inventory_ctr.Instance.GiveItem(reward_items[item].item, reward_items[item].count, "", false);
-				continue;
-			}
-			int num = UnityEngine.Random.Range(0, 360);
-			MobControl.Instance.TrySpawnDrop(reward_items[item], GameController.Instance.prev_player_pos + new Vector3(Mathf.Sin((float)num * ((float)Math.PI / 180f)), 0f, Mathf.Cos((float)num * ((float)Math.PI / 180f))) * 0.4f);
-		}
+		PopupControl.Instance.okay_button_canvas_group.alpha = 1f;
+		PopupControl.Instance.okay_text.text = "OKAY";
 	}
 
 	public void ClickOpen()
@@ -109,7 +77,7 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 			break;
 		case reward_type.creature:
 			text_reward.text = "<color=#ffffff>You recieved creature: </color>" + BreedControl.FirstCharUpper(reward_creature_name) + "!";
-			curr_reward_model = CreatureMorpher.Instance.GetHybridLite(reward_creature_name);
+			curr_reward_model = CreatureMorpher.Instance.GetHybridLite_(reward_creature_name, LiteModel.context.reward_model, true, true);
 			curr_reward_model.AddComponent<Spin>();
 			curr_reward_model.GetComponent<Spin>().scale = 27f;
 			localScale = Vector3.one * 56f;
@@ -183,7 +151,7 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 					list.Add(PlayerData.Instance.GetGlobalString("free_animal_" + i));
 				}
 				List<string> list2 = new List<string>();
-				foreach (KeyValuePair<string, List<string>> premium_creature_name in CreatureMorpher.Instance.premium_creature_names)
+				foreach (KeyValuePair<string, List<string>> premium_creature_name in CreatureMorpherUtils.Instance.premium_creature_names)
 				{
 					foreach (string item in premium_creature_name.Value)
 					{
@@ -227,5 +195,38 @@ public class RewardsControl : MonoBehaviour, OrderedStart
 			num2 = 0.03f;
 		}
 		return num2;
+	}
+
+
+	public void Init()
+	{
+		reward_count = 0;
+	}
+
+
+	public void GiveItemsToPlay()
+	{
+		if (prev_reward != reward_type.items)
+		{
+			if (prev_reward == reward_type.gems)
+			{
+				ShopControl.Instance.BlobbleGemText();
+			}
+			return;
+		}
+		foreach (int item in reward_items.FilledSlots())
+		{
+			ItemCountPair itemCountPair = reward_items[item];
+			if (GameController.Instance.player != null && inventory_ctr.Instance.CanReceiveItem(reward_items[item].item, reward_items[item].count, true))
+			{
+				inventory_ctr.Instance.GiveItem(reward_items[item].item, reward_items[item].count, "", false);
+			}
+			else
+			{
+				float f = (float)UnityEngine.Random.Range(0, 360) * ((float)Math.PI / 180f);
+				Vector3 prev_player_pos = GameController.Instance.prev_player_pos;
+				MobControl.Instance.TrySpawnDrop(itemCountPair, new Vector3(prev_player_pos.x + Mathf.Sin(f) * 0.4f, prev_player_pos.y, prev_player_pos.z + Mathf.Cos(f) * 0.4f));
+			}
+		}
 	}
 }

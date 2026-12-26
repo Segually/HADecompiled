@@ -5,7 +5,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class PlayerData : MonoBehaviour, OrderedStart
+public class PlayerData : MonoBehaviour
 {
 	public enum filename_t
 	{
@@ -39,26 +39,6 @@ public class PlayerData : MonoBehaviour, OrderedStart
 
 	private const int file_iterator_timer = 10;
 
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-		}
-	}
-
-	public void Start_1()
-	{
-		if (this == Instance)
-		{
-			global_vals = new SlotFilesGroup("General");
-			slot0_files = new SlotFilesGroup("Slot_0");
-			slot1_files = new SlotFilesGroup("Slot_1");
-			slot2_files = new SlotFilesGroup("Slot_2");
-			StartCoroutine(ClearUnusedFilesCoroutine());
-		}
-	}
-
 	public string GetCurrentSlotFolder()
 	{
 		switch (SLOT)
@@ -82,35 +62,43 @@ public class PlayerData : MonoBehaviour, OrderedStart
 	private IEnumerator AsyncSaveAllCoroutine(Action on_complete, bool show_connecting_percent, bool on_return_to_menu)
 	{
 		SlotFilesGroup group = GetSlotFilesGroup(SLOT);
-		List<string> slot_files_to_save = new List<string>();
-		foreach (KeyValuePair<string, SingleFile> loaded_file in group.loaded_files)
+		if (group != null)
 		{
-			slot_files_to_save.Add(loaded_file.Key);
-		}
-		float n_saved = 0f;
-		foreach (string item in slot_files_to_save)
-		{
-			if (!group.loaded_files.ContainsKey(item))
+			List<string> slot_files_to_save = new List<string>(group.loaded_files.Count);
+			foreach (KeyValuePair<string, SingleFile> loaded_file in group.loaded_files)
 			{
-				continue;
+				slot_files_to_save.Add(loaded_file.Key);
 			}
-			if (group.loaded_files[item].edited_since_load)
+			float n_saved = 0f;
+			for (int i = 0; i < slot_files_to_save.Count; i++)
 			{
-				group.SaveSlotFile(item);
-			}
-			n_saved += 1f;
-			if (n_saved % 10f == 0f)
-			{
-				if (show_connecting_percent)
+				string item = slot_files_to_save[i];
+				if (!group.loaded_files.ContainsKey(item))
+				{
+					continue;
+				}
+				if (group.loaded_files[item].edited_since_load)
+				{
+					group.SaveSlotFile(item);
+				}
+				n_saved += 1f;
+				if (show_connecting_percent && PopupControl.Instance != null && PopupControl.Instance.connecting_Text != null)
 				{
 					PopupControl.Instance.connecting_Text.text = "Saving Game (" + (int)(n_saved / (float)slot_files_to_save.Count * 100f) + "%)";
 				}
-				yield return new WaitForEndOfFrame();
+				if (useCodexOptimizations)
+				{
+					yield return new WaitForEndOfFrame();
+				}
+				else if (n_saved % 10f == 0f)
+				{
+					yield return new WaitForEndOfFrame();
+				}
 			}
-		}
-		if (on_return_to_menu)
-		{
-			group.loaded_files.Clear();
+			if (on_return_to_menu)
+			{
+				group.loaded_files.Clear();
+			}
 		}
 		if (on_complete != null)
 		{
@@ -140,10 +128,13 @@ public class PlayerData : MonoBehaviour, OrderedStart
 				Action on_complete = null;
 				if (SceneManager.GetActiveScene().name == "Game")
 				{
-					GameplayGUIControl.Instance.auto_saving_text.gameObject.SetActive(true);
+					if (GameplayGUIControl.Instance != null && GameplayGUIControl.Instance.auto_saving_text != null)
+					{
+						GameplayGUIControl.Instance.auto_saving_text.gameObject.SetActive(true);
+					}
 					on_complete = TryDisableAutosaveText;
 				}
-				StartCoroutine(AsyncSaveAllCoroutine(on_complete, false, false));
+				AsyncSaveAll(on_complete, false, false);
 			}
 		}
 	}
@@ -156,7 +147,7 @@ public class PlayerData : MonoBehaviour, OrderedStart
 	private IEnumerator TryDisableAutosaveTextCoroutine()
 	{
 		yield return new WaitForSeconds(2f);
-		if (SceneManager.GetActiveScene().name == "Game")
+		if (SceneManager.GetActiveScene().name == "Game" && GameplayGUIControl.Instance != null && GameplayGUIControl.Instance.auto_saving_text != null)
 		{
 			GameplayGUIControl.Instance.auto_saving_text.gameObject.SetActive(false);
 		}
@@ -198,22 +189,38 @@ public class PlayerData : MonoBehaviour, OrderedStart
 	{
 		SlotFilesGroup group = GetSlotFilesGroup(index);
 		currently_deleting = true;
-		string[] files_to_delete = group.FindRelatedFiles();
+		string[] files_to_delete = group != null ? group.FindRelatedFiles() : new string[0];
 		float n_deleted = 0f;
 		string[] array = files_to_delete;
 		for (int i = 0; i < array.Length; i++)
 		{
-			File.Delete(array[i]);
+			try
+			{
+				File.Delete(array[i]);
+			}
+			catch (Exception ex)
+			{
+				Debug.Log("<color=#ff0000>IO ERROR</color> deleting '" + array[i] + "': " + ex);
+			}
 			n_deleted += 1f;
 			if (n_deleted % 10f == 0f)
 			{
-				PopupControl.Instance.connecting_Text.text = "Deleting (" + (int)(n_deleted / (float)files_to_delete.Length * 100f) + "%)";
+				if (PopupControl.Instance != null && PopupControl.Instance.connecting_Text != null)
+				{
+					PopupControl.Instance.connecting_Text.text = "Deleting (" + (int)(n_deleted / (float)files_to_delete.Length * 100f) + "%)";
+				}
 				yield return new WaitForEndOfFrame();
 			}
 		}
 		currently_deleting = false;
-		group.loaded_files.Clear();
-		on_complete();
+		if (group != null)
+		{
+			group.loaded_files.Clear();
+		}
+		if (on_complete != null)
+		{
+			on_complete();
+		}
 	}
 
 	public void DeleteOneSlotFile(string generic_file_name)
@@ -515,6 +522,43 @@ public class PlayerData : MonoBehaviour, OrderedStart
 		if (File.Exists(path2))
 		{
 			File.Delete(path2);
+		}
+	}
+
+
+	public static bool useCodexOptimizations = true;
+
+
+	public void Init()
+	{
+		global_vals = new SlotFilesGroup("General");
+		slot0_files = new SlotFilesGroup("Slot_0");
+		slot1_files = new SlotFilesGroup("Slot_1");
+		slot2_files = new SlotFilesGroup("Slot_2");
+		StartCoroutine(ClearUnusedFilesCoroutine());
+		StartCoroutine(ProcessPendingDeloadsCoroutine());
+	}
+
+
+	private IEnumerator ProcessPendingDeloadsCoroutine()
+	{
+		int next_group_index = 0;
+		while (true)
+		{
+			if (useCodexOptimizations && !currently_deleting)
+			{
+				SlotFilesGroup[] array = new SlotFilesGroup[3] { slot0_files, slot1_files, slot2_files };
+				for (int i = 0; i < array.Length; i++)
+				{
+					int num = (i + next_group_index) % array.Length;
+					if (array[num] != null && array[num].ProcessOnePendingDeload())
+					{
+						next_group_index = (num + 1) % array.Length;
+						break;
+					}
+				}
+			}
+			yield return null;
 		}
 	}
 }

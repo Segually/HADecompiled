@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
+using TMPro;
 
 public class ConstructionControl : MonoBehaviour, OrderedStart
 {
@@ -24,18 +26,20 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		DONE_USING_TOOL = 1,
 		BUILD_NEW_OBJ = 2,
 		CAST_PROJECTILE_AT_ENEMY = 3,
-		CAST_PROJECTILE_AT_ALLY = 4,
-		PICKING_CAST_CUSTOM_LOCATION = 5,
-		MODIFY_OBJECT = 6,
-		COMPANION_ATTACK = 7,
-		COMPANION_MOVE = 8
+		THROW_ITEM_AT_ENEMY = 4,
+		CAST_PROJECTILE_AT_ALLY = 5,
+		PICKING_CAST_CUSTOM_LOCATION = 6,
+		MODIFY_OBJECT = 7,
+		COMPANION_ATTACK = 8,
+		COMPANION_MOVE = 9
 	}
 
 	public enum usage_context_t
 	{
 		world_object = 0,
-		on_mouseObj_or_storeModel = 1,
-		on_item_screenshot = 2
+		on_mouseObj = 1,
+		on_storeModel = 2,
+		on_item_screenshot = 3
 	}
 
 	public enum object_geometry
@@ -55,9 +59,9 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 
 	public GameObject click_to_place;
 
-	public Text click_to_place_txt;
+	public TextMeshProUGUI click_to_place_txt;
 
-	public Text click_to_place_BUTTON_text;
+	public TextMeshProUGUI click_to_place_BUTTON_text;
 
 	public GameObject DONE_placing_button;
 
@@ -192,6 +196,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		inventory_ctr.Instance.ITEM_USING = inventory_ctr.Instance.FinalizeItemBeforePutDown(inventory_ctr.Instance.ITEM_USING, chunk_data, num3, num4);
 		PlayerBuildAt(inventory_ctr.Instance.ITEM_USING, ChunkControl.Instance.player_zone, num, num2, num3, num4, mouse_rot, build_context_t.on_self_build_new, "ME", GenerateCacheKey());
+		AudioControl.Instance.PlayPitch(sfx_place_thump, UnityEngine.Random.Range(0.9f, 1.1f), 0.5f);
 		if (InventoryUtils.IsHouseObject(inventory_ctr.Instance.ITEM_USING.item_name))
 		{
 			switch (InventoryUtils.GetBuildingType(inventory_ctr.Instance.ITEM_USING.item_name))
@@ -243,38 +248,18 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 
 	public int GetNewUniqueId(bool only_use_local_unique_ids = false)
 	{
-		if ((GameServerConnector.Instance.FullyInGame() ? GameServerConnector.Instance.is_host : true) || only_use_local_unique_ids)
+		short slotShort = PlayerData.Instance.GetSlotShort("n_recycled_unique_ids", PlayerData.filename_t.general);
+		int num = slotShort - 1;
+		if (slotShort < 1)
 		{
-			short slotShort = PlayerData.Instance.GetSlotShort("n_recycled_unique_ids", PlayerData.filename_t.general);
-			int num = slotShort - 1;
-			if (slotShort < 1)
-			{
-				int slotLong = PlayerData.Instance.GetSlotLong("unique_id_iterator_new", PlayerData.filename_t.general);
-				int value = ((slotLong != ChunkControl.dedicated_quest_range_start - 1) ? (slotLong + 1) : (ChunkControl.dedicated_quest_range_start + 1000));
-				PlayerData.Instance.SetSlotLong("unique_id_iterator_new", value, PlayerData.filename_t.general);
-				return slotLong;
-			}
-			int slotLong2 = PlayerData.Instance.GetSlotLong("recycled_unique_id_" + num, PlayerData.filename_t.general);
-			PlayerData.Instance.SetSlotShort("n_recycled_unique_ids", num, PlayerData.filename_t.general);
-			return slotLong2;
+			int slotLong = PlayerData.Instance.GetSlotLong("unique_id_iterator_new", PlayerData.filename_t.general);
+			int value = ((slotLong != ChunkControl.dedicated_quest_range_start - 1) ? (slotLong + 1) : (ChunkControl.dedicated_quest_range_start + 1000));
+			PlayerData.Instance.SetSlotLong("unique_id_iterator_new", value, PlayerData.filename_t.general);
+			return slotLong;
 		}
-		if (online_unique_ids_.Count < 2)
-		{
-			GameServerConnector.Instance.disconnected_string = "Error\nUniqueIDs exhausted";
-			GameController.Instance.GoToMenu(true);
-			int result = online_unique_ids_[0];
-			online_unique_ids_.Clear();
-			return result;
-		}
-		int num2 = online_unique_ids_[0];
-		online_unique_ids_.RemoveAt(0);
-		GameServerSender.Instance.SendUsedUniqueId(num2);
-		if (online_unique_ids_.Count < 16 && !GameServerSender.Instance.requesting_unique_ids)
-		{
-			GameServerSender.Instance.RequestMoreUniqueIds();
-			GameServerSender.Instance.requesting_unique_ids = true;
-		}
-		return num2;
+		int slotLong2 = PlayerData.Instance.GetSlotLong("recycled_unique_id_" + num, PlayerData.filename_t.general);
+		PlayerData.Instance.SetSlotShort("n_recycled_unique_ids", num, PlayerData.filename_t.general);
+		return slotLong2;
 	}
 
 	public bool AutoReplaceAt(InventoryItem new_item, InventoryItem old_element_item, int old_element_rot, string zone, int chunkX, int chunkZ, int innerX, int innerZ, Action<GameObject> on_complete = null)
@@ -288,7 +273,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		chunkObj.ReplaceElementItemInstance(chunkData.X, chunkData.Z, innerX, innerZ, new_item, old_element_item, old_element_rot, chunkData, on_complete);
 		chunkData.ReplaceElementItem(innerX, innerZ, new_item, old_element_item, old_element_rot);
-		if (GameServerConnector.Instance.ShouldSaveLocally())
+		if (GameController.ShouldSaveLocally())
 		{
 			chunkData.SaveWholeChunkToDisk(chunkString);
 		}
@@ -503,7 +488,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		if (inventory_ctr.Instance.GetItemType(inventory_ctr.Instance.ITEM_USING) == inventory_ctr.inv_type_t.tool)
 		{
-			if (GamepadInput.Instance.GetMouseButtonDown() && !PopupControl.Instance.GetButtonWasPressed())
+			if (GamepadInput.Instance.GetLMBDown() && !PopupControl.Instance.GetButtonWasPressed())
 			{
 				Ray ray = Camera.main.ScreenPointToRay(GamepadInput.Instance.GetMousePosition());
 				if (GameController.Instance.plane.Raycast(ray, out var enter))
@@ -512,7 +497,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				}
 			}
 		}
-		else if (inventory_ctr.Instance.GetItemType(inventory_ctr.Instance.ITEM_USING) == inventory_ctr.inv_type_t.place_in_world && GamepadInput.Instance.GetMouseButton() && !PopupControl.Instance.GetButtonWasPressed())
+		else if (inventory_ctr.Instance.GetItemType(inventory_ctr.Instance.ITEM_USING) == inventory_ctr.inv_type_t.place_in_world && GamepadInput.Instance.GetLMB() && !PopupControl.Instance.GetButtonWasPressed())
 		{
 			Ray ray2 = Camera.main.ScreenPointToRay(GamepadInput.Instance.GetMousePosition());
 			if (!GameController.Instance.plane.Raycast(ray2, out var enter2))
@@ -541,19 +526,25 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		Component[] components = T.GetComponents<Component>();
 		foreach (Component component in components)
 		{
-			if (!(component.GetType() == typeof(MeshRenderer)))
+			if (component.GetType() == typeof(MeshRenderer))
 			{
-				continue;
+				MeshRenderer meshRenderer = (MeshRenderer)component;
+				Material material = MaterialSetUtil.CloneMaterial((T.tag == "MouseObjCutout") ? (allowed ? mat_build_allowed_CUTOUT : mat_build_not_allowed_CUTOUT) : (allowed ? mat_build_allowed : mat_build_not_allowed));
+				runtime_mats.Add(material);
+				material.mainTexture = MaterialSetUtil.GetMaterialMainTexture(meshRenderer);
+				Material[] array = new Material[MaterialSetUtil.GetMaterialsLength(meshRenderer)];
+				for (int i = 0; i < array.Length; i++)
+				{
+					array[i] = material;
+				}
+				MaterialSetUtil.SetMaterials(meshRenderer, array);
 			}
-			MeshRenderer meshRenderer = (MeshRenderer)component;
-			Material material = new Material((T.tag == "MouseObjCutout") ? (allowed ? mat_build_allowed_CUTOUT : mat_build_not_allowed_CUTOUT) : (allowed ? mat_build_allowed : mat_build_not_allowed));
-			material.mainTexture = meshRenderer.material.mainTexture;
-			Material[] array = new Material[meshRenderer.materials.Length];
-			for (int j = 0; j < array.Length; j++)
+			else if (component.GetType() == typeof(LiteModel))
 			{
-				array[j] = material;
+				Material material2 = MaterialSetUtil.CloneMaterial(allowed ? mat_build_allowed : mat_build_not_allowed);
+				runtime_mats.Add(material2);
+				((LiteModel)component).ApplySpecialMaterial(material2);
 			}
-			meshRenderer.materials = array;
 		}
 		foreach (Transform item in T)
 		{
@@ -575,7 +566,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			mouse_obj = new_obj;
 			mouse_obj.name = "Mouse Obj";
 			DeleteUnnecessaryComponents(inventory_ctr.Instance.ITEM_USING, new_obj);
-			AdjustBuildableInstance(new_obj, inventory_ctr.Instance.ITEM_USING, usage_context_t.on_mouseObj_or_storeModel);
+			AdjustBuildableInstance(new_obj, inventory_ctr.Instance.ITEM_USING, usage_context_t.on_mouseObj);
 			new_obj.transform.Rotate(Vector3.up, mouse_rot * 90);
 			new_obj.transform.position = start_pos;
 			MouseObjPositionChanged(start_pos, true);
@@ -583,67 +574,18 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		};
 		bool itemBool = inventory_ctr.Instance.GetItemBool(inventory_ctr.Instance.ITEM_USING.item_name, "is_wall_obj");
 		bool itemBool2 = inventory_ctr.Instance.GetItemBool(inventory_ctr.Instance.ITEM_USING.item_name, "is_flooring_obj");
-		if (!itemBool2 && !itemBool && !ResourceControl.ValidWorldModel(inventory_ctr.Instance.ITEM_USING))
+		bool flag = ResourceControl.ValidWorldModel(inventory_ctr.Instance.ITEM_USING);
+		if (!itemBool2 && !itemBool && !flag)
 		{
 			on_mouse_obj_ready(new GameObject("Empty prefab"));
 		}
 		else if (itemBool)
 		{
-			GameObject parent = new GameObject();
-			parent.transform.localScale = Vector3.one;
-			parent.transform.localRotation = Quaternion.identity;
-			parent.transform.localPosition = Vector3.zero;
-			ModularObjectControl.Instance.AsyncLoadModularModel("Wall-Models/" + inventory_ctr.Instance.ITEM_USING.item_name + "/0_prefab", delegate(GameObject new_mesh)
-			{
-				GameObject gameObject = UnityEngine.Object.Instantiate(new_mesh);
-				gameObject.transform.SetParent(parent.transform);
-				gameObject.transform.localPosition = Vector3.zero;
-				gameObject.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-				gameObject.transform.localScale = Vector3.one * 0.5f;
-				gameObject.SetActive(true);
-				on_mouse_obj_ready(parent);
-			});
+			ModularObjectControl.Instance.CreateMouseWall(on_mouse_obj_ready);
 		}
 		else if (itemBool2)
 		{
-			GameObject prefab = null;
-			GameObject parent2 = new GameObject();
-			parent2.transform.localScale = Vector3.one;
-			parent2.transform.localRotation = Quaternion.identity;
-			parent2.transform.localPosition = Vector3.zero;
-			GameObject mesh1 = null;
-			int load_ops = 2;
-			Action all_loaded = delegate
-			{
-				GameObject gameObject2 = UnityEngine.Object.Instantiate(prefab);
-				gameObject2.SetActive(true);
-				gameObject2.transform.SetParent(parent2.transform);
-				gameObject2.transform.localScale = Vector3.one;
-				gameObject2.transform.localRotation = Quaternion.identity;
-				gameObject2.transform.localPosition = new Vector3(-0.5f, 0f, -0.5f);
-				PartiallyGeneratedModularModel new_model = new PartiallyGeneratedModularModel(inventory_ctr.Instance.ITEM_USING, ModularObjectControl.segment.undefined, "", "", -1, -1, -1);
-				ModularObjectControl.Instance.AddVertices(mesh1, 0, 0, 0, 1, 0, new_model);
-				ModularObjectControl.Instance.CreateMesh(gameObject2, new_model, false);
-				on_mouse_obj_ready(parent2);
-			};
-			ModularObjectControl.Instance.AsyncLoadModularModel("Pathway-Prefabs/" + inventory_ctr.Instance.ITEM_USING.item_name, delegate(GameObject loaded_prefab)
-			{
-				prefab = loaded_prefab;
-				load_ops--;
-				if (load_ops == 0)
-				{
-					all_loaded();
-				}
-			});
-			ModularObjectControl.Instance.AsyncLoadModularModel(ResourceControl.Instance.GetStringFromItemFile(inventory_ctr.Instance.ITEM_USING.item_name, "flooring_model") + "/1_prefab", delegate(GameObject new_mesh)
-			{
-				mesh1 = new_mesh;
-				load_ops--;
-				if (load_ops == 0)
-				{
-					all_loaded();
-				}
-			});
+			ModularObjectControl.Instance.CreateMouseFloor(on_mouse_obj_ready);
 		}
 		else
 		{
@@ -682,9 +624,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		button_rotate_furniture.transform.localPosition = Vector3.zero;
 		button_rotate_furniture.transform.localScale = Vector3.one;
 		button_rotate_furniture.transform.localRotation = Quaternion.identity;
-		Transform transform = button_rotate_furniture.transform;
-		((RectTransform)button_rotate_furniture.transform).anchorMax = Vector2.one * 10f;
-		((RectTransform)transform).anchorMin = Vector2.one * 10f;
+		((RectTransform)button_rotate_furniture.transform).anchoredPosition = Vector2.one * 999f;
 		button_rotate_furniture.transform.Find("delete").gameObject.SetActive(done_button_context == button_state.MODIFY_OBJECT);
 		GameObject gameObject = button_rotate_furniture.transform.Find("accept").gameObject;
 		if (on_modify_position)
@@ -722,22 +662,29 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 	{
 		if (button_rotate_furniture != null && mouse_obj != null)
 		{
-			float num;
-			switch (mouse_obj_geometry)
+			if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.top_down)
 			{
-			case object_geometry.undefined:
-			case object_geometry._1_by_1:
-				num = 0.9f;
-				break;
-			case object_geometry._xplus1:
-			case object_geometry.rugshape:
-				num = 1.05f;
-				break;
-			default:
-				num = 1.8f;
-				break;
+				float num;
+				switch (mouse_obj_geometry)
+				{
+				case object_geometry.undefined:
+				case object_geometry._1_by_1:
+					num = 0.9f;
+					break;
+				case object_geometry._xplus1:
+				case object_geometry.rugshape:
+					num = 1.05f;
+					break;
+				default:
+					num = 1.8f;
+					break;
+				}
+				MobControl.Instance.SnapOverheadGeneric((RectTransform)button_rotate_furniture.transform, mouse_obj.transform.position + new Vector3(num, 0f, num) * CameraAnglesControl.Instance.ZoomAmount());
 			}
-			MobControl.Instance.SnapOverhead((RectTransform)button_rotate_furniture.transform, mouse_obj.transform.position + new Vector3(num, 0f, num) * ChunkControl.Instance.view_zoom);
+			else if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.third_person)
+			{
+				MobControl.Instance.SnapOverheadGeneric((RectTransform)button_rotate_furniture.transform, mouse_obj.transform.position + Vector3.up * 0.75f);
+			}
 		}
 	}
 
@@ -785,7 +732,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		DONE_placing_button.SetActive(false);
 		if (unpause_game)
 		{
-			GameController.Instance.GiveAllOverheads();
+			GameplayGUIControl.Instance.GiveAllOverheads();
 			GameplayGUIControl.Instance.ShowGameplayGui();
 			GameController.Instance.UNPAUSE_GAME();
 		}
@@ -836,23 +783,28 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			break;
 		case button_state.CAST_PROJECTILE_AT_ENEMY:
 			click_to_place.SetActive(false);
-			GameController.Instance.casting_projectile_at_enemy = false;
+			MovementInteractionControl.Instance.EndCastProjectileAtEnemy();
+			break;
+		case button_state.THROW_ITEM_AT_ENEMY:
+			click_to_place.SetActive(false);
+			MovementInteractionControl.Instance.EndCastProjectileAtEnemy();
+			inventory_ctr.Instance.CancelPendingThrowable();
 			break;
 		case button_state.CAST_PROJECTILE_AT_ALLY:
 			click_to_place.SetActive(false);
-			GameController.Instance.casting_projectile_at_ally = false;
+			MovementInteractionControl.Instance.EndCastProjectileAtAlly();
 			break;
 		case button_state.PICKING_CAST_CUSTOM_LOCATION:
 			click_to_place.SetActive(false);
-			GameController.Instance.picking_cast_custom_location = false;
+			MovementInteractionControl.Instance.EndPickCustomCastLocation();
 			break;
 		case button_state.COMPANION_ATTACK:
 			click_to_place.SetActive(false);
-			GameController.Instance.is_picking_companion_target = false;
+			MovementInteractionControl.Instance.EndPickCompanionTarget();
 			break;
 		case button_state.COMPANION_MOVE:
 			click_to_place.SetActive(false);
-			GameController.Instance.is_picking_companion_walk_location = false;
+			MovementInteractionControl.Instance.EndPickCompanionWalkLocation();
 			break;
 		}
 		done_button_context = button_state.none;
@@ -1212,12 +1164,12 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		string chunkString = ChunkControl.Instance.GetChunkString(zone, chunkX, chunkZ);
 		bool flag = false;
-		if (item.item_name.Contains("Mob - ") && !(item.item_name == "Mob - Tiny") && !(item.item_name == "Mob - Normal") && !(item.item_name == "Mob - Big") && !(item.item_name == "Mob - Giant"))
+		if (MobControl.Instance.HasMobFile(item.item_name))
 		{
-			CreatureStruct creatureStructFromMobFile = MobControl.Instance.GetCreatureStructFromMobFile(MobControl.Instance.ItemToMobFileName(item), chunk_data, innerX, innerZ, item, rot);
+			CreatureStruct_ creatureStructFromMobFile = MobControl.Instance.GetCreatureStructFromMobFile(MobControl.Instance.ItemToMobFileName(item.item_name, item.GetString("bandit_camp_instance")), chunk_data, innerX, innerZ, item, rot);
 			if (usage_context == usage_context_t.world_object && !DevBuildControl.Instance.view_dev_objects)
 			{
-				MobControl.Instance.TryInstantiateMob(creatureStructFromMobFile, item, rot, chunkObj);
+				MobControl.Instance.TryInstantiateMob_(creatureStructFromMobFile, item, rot, chunkObj, LiteModel.context.creature_mob);
 				goto IL_tail;
 			}
 		}
@@ -1330,6 +1282,39 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			instance.GetComponent<AudioSource>().Play();
 			goto IL_tail;
 		}
+		case "Wooden Gate":
+		{
+			string string4 = item.GetString("is_open");
+			Transform transform2 = null;
+			float z = 0f;
+			if (!string.IsNullOrWhiteSpace(string4))
+			{
+				if (string4 == "forward")
+				{
+					transform2 = instance.transform.Find("model_moving");
+					transform2.localPosition = new Vector3(1.345f, 0f, 0.87f);
+					z = -90f;
+				}
+				else if (string4 == "backward")
+				{
+					transform2 = instance.transform.Find("model_moving");
+					transform2.localPosition = new Vector3(1.345f, 0f, -0.87f);
+					z = -270f;
+				}
+			}
+			else
+			{
+				transform2 = instance.transform.Find("model_moving");
+				transform2.localPosition = new Vector3(0.5f, 0f, 0f);
+				z = -180f;
+			}
+			if (transform2 != null)
+			{
+				instance.transform.Find("model_moving").localRotation = Quaternion.Euler(-90f, 0f, z);
+				instance.transform.Find("Interactable").localPosition = instance.transform.Find("model_moving").localPosition;
+			}
+			goto IL_default;
+		}
 		case "Grandfather Clock":
 			if (usage_context != usage_context_t.world_object)
 			{
@@ -1366,7 +1351,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 					size = 3f;
 					level_mod = 1.5f;
 				}
-				MobControl.Instance.TryInstantiateMob(CreatureStruct.GenerateNewWildMob(chunk_data, innerX, innerZ, size, level_mod, item, rot), item, rot, chunkObj);
+				MobControl.Instance.TryInstantiateMob_(CreatureStruct_.GenerateNewWildMob(chunk_data, innerX, innerZ, size, level_mod, item, rot), item, rot, chunkObj, LiteModel.context.creature_mob);
 			}
 			goto IL_tail;
 		}
@@ -1416,12 +1401,12 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 						extraInventoryData3.SetString("paint", item.GetString("hand_paint"));
 						hand = new InventoryItem(item.GetString("wep"), extraInventoryData3);
 					}
-					MobControl.Instance.TryInstantiateMob(CreatureStruct.GenerateGuardMob(chunk_data, innerX, innerZ, @string, string2, hat, body, hand, text, @long, item, rot), item, rot, chunkObj);
+					MobControl.Instance.TryInstantiateMob_(CreatureStruct_.GenerateGuardMob(chunk_data, innerX, innerZ, @string, string2, hat, body, hand, text, @long, item, rot), item, rot, chunkObj, LiteModel.context.creature_mob);
 					goto IL_tail;
 				}
 				goto IL_callback;
 			}
-			CreateMannequin(instance.transform.Find("creature-go-here"), item);
+			CreateMannequin(instance.transform.Find("creature-go-here"), item, usage_context);
 			string string3 = item.GetString("companion_mode");
 			if (string3 == "wait")
 			{
@@ -1457,7 +1442,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			{
 				goto IL_6d4;
 			}
-			CreateMannequin(instance.transform.Find("creature-go-here"), item);
+			CreateMannequin(instance.transform.Find("creature-go-here"), item, usage_context_t.world_object);
 			TryMakeCompanionSitOnChair(chunkObj, chunk_data, innerX, innerZ, item, instance);
 			int iconId = GetIconId(item.GetString("npc_icon"));
 			int iconId2 = GetIconId(item.GetString("npc_icon2"));
@@ -1592,7 +1577,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 					spawn_offset_z = 1;
 					break;
 				}
-				MobControl.Instance.TryInstantiateMob(CreatureStruct.GenerateCompanionGhost(companion_item, item, chunk_data, rot, innerX, innerZ, spawn_offset_x, spawn_offset_z), item, rot, chunkObj);
+				MobControl.Instance.TryInstantiateMob_(CreatureStruct_.GenerateCompanionGhost(companion_item, item, chunk_data, rot, innerX, innerZ, spawn_offset_x, spawn_offset_z), item, rot, chunkObj, LiteModel.context.creature_mob);
 			}
 			goto IL_tail;
 		case "Large Weapon Display":
@@ -1607,12 +1592,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		case "Custom Statue":
 		{
 			Transform transform = instance.transform.Find("creature-go-here");
-			CreateMannequin(transform, item, adjusted_callback);
-			if (usage_context == usage_context_t.on_item_screenshot)
-			{
-				transform.GetChild(0).gameObject.GetComponent<LiteModel>().AnimateAll();
-				return;
-			}
+			CreateMannequin(transform, item, usage_context, adjusted_callback);
 			flag = true;
 			goto IL_6d4;
 		}
@@ -1622,17 +1602,17 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			{
 				goto IL_6d4;
 			}
-			MobControl.Instance.TryInstantiateMob(MobControl.Instance.GetCreatureStructFromMobFile(MobControl.Instance.ItemToMobFileName(item), chunk_data, innerX, innerZ, item, rot), item, rot, chunkObj);
+			MobControl.Instance.TryInstantiateMob_(MobControl.Instance.GetCreatureStructFromMobFile(MobControl.Instance.ItemToMobFileName(item.item_name, item.GetString("bandit_camp_instance")), chunk_data, innerX, innerZ, item, rot), item, rot, chunkObj, LiteModel.context.creature_mob);
 			goto IL_tail;
 		case "Creature Nest":
 			if (usage_context != usage_context_t.world_object)
 			{
 				goto IL_6d4;
 			}
-			instance.transform.Find("egg").gameObject.GetComponent<MeshRenderer>().material.color = MobControl.Instance.GetOverheadNameColor(chunk_data.biome_mobA + chunk_data.biome_mobA);
+			MaterialSetUtil.SetMaterialColor(instance.transform.Find("egg").gameObject.GetComponent<MeshRenderer>(), MobControl.Instance.GetOverheadNameColor(chunk_data.biome_mobA + chunk_data.biome_mobA), "creature_nest");
 			if (ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") != "true")
 			{
-				MobControl.Instance.TryInstantiateMob(CreatureStruct.GenerateNestMob(chunk_data, innerX, innerZ, item, rot), item, rot, chunkObj);
+				MobControl.Instance.TryInstantiateMob_(CreatureStruct_.GenerateNestMob(chunk_data, innerX, innerZ, item, rot), item, rot, chunkObj, LiteModel.context.creature_mob);
 			}
 			goto IL_tail;
 		}
@@ -1692,17 +1672,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 					}
 				}
 			}
-			if (GameServerConnector.Instance.FullyInGame())
-			{
-				string text2 = zone + "," + chunkX + "," + chunkZ + "," + innerX + "," + innerZ;
-				foreach (KeyValuePair<string, OnlinePlayer> nearby_player in GameServerInterface.Instance.nearby_players)
-				{
-					if (nearby_player.Value.sitting_in_chair == text2 && nearby_player.Value.obj != null)
-					{
-						nearby_player.Value.obj.GetComponent<SharedCreature>().TrySitInChairObj(text2);
-					}
-				}
-			}
 		}
 		if (adjusted_callback != null && !flag)
 		{
@@ -1713,7 +1682,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 	public void PlayerBuildAt(InventoryItem build_item, string zone, int chunkX, int chunkZ, int innerX, int innerZ, int build_rot, build_context_t build_context, string builder_player, string mp_cache_key)
 	{
 		string chunkString = ChunkControl.Instance.GetChunkString(zone, chunkX, chunkZ);
-		if (build_context == build_context_t.on_self_build_new && builder_player == "ME" && GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
+		if (build_context == build_context_t.on_self_build_new && builder_player == "ME" && false)
 		{
 			builder_player = PlayerData.Instance.GetGlobalString("username_punctuated");
 		}
@@ -1724,7 +1693,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		else if (build_item.item_name == "Teleporter")
 		{
 			string title = build_item.GetString("teleporter_name");
-			if (GameServerConnector.Instance.ShouldSaveLocally())
+			if (GameController.ShouldSaveLocally())
 			{
 				CustomTeleporterControl.Instance.CreateNewTeleporter(zone, chunkX, chunkZ, innerX, innerZ, title);
 			}
@@ -1733,20 +1702,23 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				CustomTeleporterControl.Instance.TakeScreenshot(chunkX, chunkZ, innerX, innerZ, true);
 			}
 		}
-		else if (InventoryUtils.UsesShackId(build_item.item_name) && GameServerConnector.Instance.ShouldSaveLocally())
+		else if (InventoryUtils.UsesShackId(build_item.item_name))
 		{
-			int @long = build_item.GetLong("shack_id");
-			if (ZoneDataControl.Instance.PlayerZoneExists("shack" + @long))
+			if (GameController.ShouldSaveLocally())
 			{
-				ZoneDataControl.Instance.ModifyPlayerZone("shack" + @long, build_rot, build_item);
-			}
-			else
-			{
-				ZoneDataControl.Instance.CreatePlayerZone("shack" + @long, build_item, chunkX, chunkZ, innerX, innerZ, zone, (byte)build_rot);
+				int @long = build_item.GetLong("shack_id");
+				if (ZoneDataControl.Instance.PlayerZoneExists("shack" + @long))
+				{
+					ZoneDataControl.Instance.ModifyPlayerZone("shack" + @long, build_rot, build_item);
+				}
+				else
+				{
+					ZoneDataControl.Instance.CreatePlayerZone("shack" + @long, build_item, chunkX, chunkZ, innerX, innerZ, zone, (byte)build_rot);
+				}
 			}
 		}
 		ChunkData chunkData = ChunkControl.Instance.GetChunkData(chunkString);
-		if (chunkData == null && GameServerConnector.Instance.ShouldSaveLocally())
+		if (chunkData == null && GameController.ShouldSaveLocally())
 		{
 			chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX, chunkZ);
 		}
@@ -1755,7 +1727,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			chunkData.AddElement(innerX, innerZ, new ChunkElement(build_item, build_rot));
 			chunkData.mp_cache_key = mp_cache_key;
 		}
-		if (GameServerConnector.Instance.ShouldSaveLocally())
+		if (GameController.ShouldSaveLocally())
 		{
 			chunkData.SaveWholeChunkToDisk(chunkString);
 		}
@@ -1766,7 +1738,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		if (build_context == build_context_t.on_self_build_new)
 		{
-			GameServerSender.Instance.SendBuildFurniture(build_item, (byte)build_rot, ChunkControl.Instance.player_zone, chunkX, chunkZ, innerX, innerZ, mp_cache_key, "");
 		}
 	}
 
@@ -1803,7 +1774,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			}
 		}
 		ChunkData chunkData = ChunkControl.Instance.GetChunkData(chunkString);
-		if (chunkData == null && GameServerConnector.Instance.ShouldSaveLocally())
+		if (chunkData == null && GameController.ShouldSaveLocally())
 		{
 			chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX, chunkZ);
 		}
@@ -1812,7 +1783,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			chunkData.RemoveElement(innerX, innerZ, remove_element);
 			chunkData.mp_cache_key = mp_cache_key;
 		}
-		if (GameServerConnector.Instance.ShouldSaveLocally())
+		if (GameController.ShouldSaveLocally())
 		{
 			if (item_name == "Teleporter")
 			{
@@ -1842,7 +1813,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		if (remove_context_t == remove_context.self_remove)
 		{
-			GameServerSender.Instance.SendRemoveObject(zone, chunkX, chunkZ, innerX, innerZ, remove_element, mp_cache_key, "");
 		}
 	}
 
@@ -1873,7 +1843,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		if (InventoryUtils.UsesShackId(old_element_item.item_name))
 		{
 			string text = "shack" + old_element_item.GetLong("shack_id");
-			if (GameServerConnector.Instance.ShouldSaveLocally())
+			if (GameController.ShouldSaveLocally())
 			{
 				text += "-zonedata";
 				string zoneDataFilename = ChunkControl.GetZoneDataFilename(text);
@@ -1881,7 +1851,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			}
 		}
 		ChunkData chunkData = ChunkControl.Instance.GetChunkData(chunkString);
-		if (chunkData == null && GameServerConnector.Instance.ShouldSaveLocally())
+		if (chunkData == null && GameController.ShouldSaveLocally())
 		{
 			chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX, chunkZ);
 		}
@@ -1890,7 +1860,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			chunkData.ReplaceElementItem(innerX, innerZ, new_item, old_element_item, old_element_rot);
 			chunkData.mp_cache_key = mp_cache_key;
 		}
-		if (GameServerConnector.Instance.ShouldSaveLocally())
+		if (GameController.ShouldSaveLocally())
 		{
 			chunkData.SaveWholeChunkToDisk(chunkString);
 		}
@@ -1911,7 +1881,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		if (send)
 		{
-			GameServerSender.Instance.SendReplaceBuildable(new_item, old_element_item, old_element_rot, zone, chunkX, chunkZ, innerX, innerZ, mp_cache_key, "");
 		}
 		if (GameController.Instance.interacting_element_item == old_element_item && GameController.Instance.interacting_element_rot == old_element_rot && GameController.Instance.interacting_element_chunkX == chunkX && GameController.Instance.interacting_element_chunkZ == chunkZ && GameController.Instance.interacting_element_innerX == innerX && GameController.Instance.interacting_element_innerZ == innerZ && ChunkControl.Instance.player_zone == zone)
 		{
@@ -1933,7 +1902,24 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				UnityEngine.Object.Destroy(instance);
 				return;
 			}
-			if (!chunkObj.DoesBuildableInstanceAlreadyExist(innerX, innerZ, item))
+			bool flag2 = chunkObj.DoesBuildableInstanceAlreadyExist(innerX, innerZ, item);
+			if (flag2 && item.item_name != "DEBUG-1x1-fillempty")
+			{
+				text = "BUILDABLE INSTANCE ALREADY CREATED [" + item.item_name + "], DISCARDING DUPLICATE";
+			}
+			if (item.item_name == "DEBUG-npc")
+			{
+				string string2 = item.GetString("bandit_camp_instance");
+				if (string2 != "")
+				{
+					BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(string2);
+					if (banditCampInstanceByName != null)
+					{
+						flag2 |= banditCampInstanceByName.flag_destroyed;
+					}
+				}
+			}
+			if (!flag2)
 			{
 				Combatant combatant = instance.GetComponent<Combatant>();
 				bool flag = false;
@@ -1994,7 +1980,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 					{
 						interactable.RedrawOverheadIcon();
 					}
-					interactable.CustomStart(chunk_data, innerX, innerZ, item.item_name);
+					interactable.CustomStart(chunk_data, innerX, innerZ, item);
 					foreach (Transform item2 in instance.transform)
 					{
 						if (item2.name == "Interactable Redirect")
@@ -2002,6 +1988,11 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 							item2.GetComponent<Interactable>().InitRedirect();
 						}
 					}
+				}
+				UndergroundRoomAutoTeleport component2 = instance.GetComponent<UndergroundRoomAutoTeleport>();
+				if (component2 != null)
+				{
+					component2.CustomStart(chunk_data, innerX, innerZ, item, rot);
 				}
 				if (combatant != null)
 				{
@@ -2028,10 +2019,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				chunkObj.AddBuildableInstance(instance, item, chunk_data.X, chunk_data.Z, innerX, innerZ, (byte)rot);
 				on_complete?.Invoke(instance);
 				return;
-			}
-			if (item.item_name != "DEBUG-1x1-fillempty")
-			{
-				text = "BUILDABLE INSTANCE ALREADY CREATED [" + item.item_name + "], DISCARDING DUPLICATE";
 			}
 			IL_destroy:
 			if (text != "")
@@ -2136,12 +2123,18 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		obj.transform.localScale = ParseVector3(stringFromItemFile4, Vector3.one);
 		if (ResourceControl.Instance.GetStringFromItemFile(input_wep, "dual_wield") == "true")
 		{
+			PaintableObject[] componentsInChildren = obj.transform.parent.GetComponentsInChildren<PaintableObject>(true);
 			GameObject gameObject = UnityEngine.Object.Instantiate(obj.transform.parent.gameObject);
 			gameObject.transform.position = obj.transform.parent.position;
 			gameObject.transform.rotation = obj.transform.parent.rotation;
 			gameObject.transform.localScale = obj.transform.parent.localScale;
 			gameObject.transform.localScale = new Vector3(gameObject.transform.localScale.x, gameObject.transform.localScale.y, 0f - gameObject.transform.localScale.z);
 			gameObject.transform.SetParent(obj.transform.parent);
+			PaintableObject[] componentsInChildren2 = gameObject.GetComponentsInChildren<PaintableObject>(true);
+			for (int i = 0; i < componentsInChildren2.Length; i++)
+			{
+				componentsInChildren2[i].CopyLastRendererColorizationFrom(componentsInChildren[i]);
+			}
 		}
 	}
 
@@ -2585,7 +2578,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 						return new ToolUseResult(ToolUseResult.status.success);
 					}
 				}
-				else if (item_name != "Music Box")
+				else if (item_name != "Music Box" && item_name != "Wooden Gate")
 				{
 					return new ToolUseResult(ToolUseResult.status.error_unknown);
 				}
@@ -2602,36 +2595,15 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				LockControl.Instance.OpenLockScreen("Create a password for your " + item_name, LockControl.lock_context.create_password);
 				if (flag)
 				{
-					GameServerSender.Instance.SendClaimObject(zone + "," + chunkX + "," + chunkZ + "," + innerX + "," + innerZ);
 				}
 			}
 			return new ToolUseResult(ToolUseResult.status.success);
 		}
 		if (inventory_ctr.Instance.ITEM_USING.item_name == "Builder Tools")
 		{
-			if (!Startup.StringNullOrWhitespace(inventory_ctr.Instance.GetItemToolRequiredToMove(item_name)) && !GameServerConnector.Instance.is_moderator)
+			if (!Startup.StringNullOrWhitespace(inventory_ctr.Instance.GetItemToolRequiredToMove(item_name)))
 			{
 				return new ToolUseResult(ToolUseResult.status.error_need_tool, inventory_ctr.Instance.GetItemToolRequiredToMove(item_name));
-			}
-			if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_moderator)
-			{
-				if (GameServerInterface.Instance.AnyoneUsing(zone + "," + chunkX + "," + chunkZ + "," + innerX + "," + innerZ))
-				{
-					return new ToolUseResult(ToolUseResult.status.error_someone_using);
-				}
-				if ((element.item.item_name == "3-day Land Claim" || element.item.item_name == "8-day Land Claim" || element.item.item_name == "Admin Land Claim") && !GameServerConnector.Instance.is_host)
-				{
-					string text = "";
-					string key = zone + "," + chunkX + "," + chunkZ + "," + innerX + "," + innerZ;
-					if (chunkData.land_claim_chunk_timers_.ContainsKey(key))
-					{
-						text = chunkData.land_claim_chunk_timers_[key].land_claim_user0;
-					}
-					if (PlayerData.Instance.GetGlobalString("username_lower") != text.ToLower())
-					{
-						return new ToolUseResult(ToolUseResult.status.error_land_claimed, text);
-					}
-				}
 			}
 			Vector3 inner = ChunkControl.Instance.GetInner(clickedAt);
 			Vector3 chunkCoords = ChunkControl.Instance.GetChunkCoords(clickedAt);
@@ -2649,7 +2621,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			{
 				PlayerRemoveAt(element, zone, chunkX, chunkZ, innerX, innerZ, remove_context.self_remove, GenerateCacheKey());
 			};
-			PopupControl.Instance.ShowYesNo("Are you sure you want to destroy this <color=#00bbff>" + element.item.item_name + "</color>?", "Yes", "No", PopupControl.context.yesno_ACTION);
+			PopupControl.Instance.ShowYesNo("Are you sure you want to destroy this <color=#00bbff>" + element.item.item_name + "</color>?", PopupControl.context.yesno_ACTION);
 			return new ToolUseResult(ToolUseResult.status.success);
 		}
 		if (!(inventory_ctr.Instance.ITEM_USING.item_name == "Shovel") && !(inventory_ctr.Instance.ITEM_USING.item_name == "Magma Shovel") && !(inventory_ctr.Instance.ITEM_USING.item_name == "Titanium Shovel"))
@@ -2686,7 +2658,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 		if (!inventory_ctr.Instance.CanReceiveItem(inventoryItem2, 1))
 		{
-			GameController.Instance.showOverheadNotif(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), GameController.Instance.player.transform.position, false, true);
+			GameController.Instance.showOverheadNotifAbovePlayer(TranslationControl.Instance.TranslateGeneral("Inventory Full!", "GUI"), false, true);
 		}
 		else
 		{
@@ -2760,7 +2732,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void CreateMannequin(Transform parent_obj, InventoryItem mannequin_item, Action on_mannequin_created = null)
+	public void CreateMannequin(Transform parent_obj, InventoryItem mannequin_item, usage_context_t usage_context, Action on_mannequin_created = null)
 	{
 		string item_name = mannequin_item.item_name;
 		string @string = mannequin_item.GetString("creature_A");
@@ -2769,7 +2741,23 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		InventoryItem inventoryItem = new InventoryItem("");
 		InventoryItem inventoryItem2 = new InventoryItem("");
 		InventoryItem inventoryItem3 = new InventoryItem("");
-		if (mannequin_item.GetString("tag") == "dev_obj")
+		if (mannequin_item.GetString("tag") != "dev_obj")
+		{
+			if (mannequin_item.item_name == "Armor Display" || mannequin_item.item_name == "Custom Statue")
+			{
+				inventoryItem = mannequin_item.LoadSubItem("hat");
+				inventoryItem2 = mannequin_item.LoadSubItem("body");
+				inventoryItem3 = mannequin_item.LoadSubItem("wep");
+			}
+			else if (mannequin_item.item_name == "Companion")
+			{
+				ItemCountPair[] itemListFromItem = ChunkControl.Instance.GetItemListFromItem("pockets", mannequin_item);
+				inventoryItem = itemListFromItem[3].item;
+				inventoryItem2 = itemListFromItem[8].item;
+				inventoryItem3 = itemListFromItem[13].item;
+			}
+		}
+		else
 		{
 			ExtraInventoryData extraInventoryData = new ExtraInventoryData();
 			extraInventoryData.SetString("paint", mannequin_item.GetString("hat_paint"));
@@ -2780,19 +2768,6 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			ExtraInventoryData extraInventoryData3 = new ExtraInventoryData();
 			extraInventoryData3.SetString("paint", mannequin_item.GetString("hand_paint"));
 			inventoryItem3 = new InventoryItem(mannequin_item.GetString("wep"), extraInventoryData3);
-		}
-		else if (mannequin_item.item_name == "Armor Display" || mannequin_item.item_name == "Custom Statue")
-		{
-			inventoryItem = mannequin_item.LoadSubItem("hat");
-			inventoryItem2 = mannequin_item.LoadSubItem("body");
-			inventoryItem3 = mannequin_item.LoadSubItem("wep");
-		}
-		else if (mannequin_item.item_name == "Companion")
-		{
-			ItemCountPair[] itemListFromItem = ChunkControl.Instance.GetItemListFromItem("pockets", mannequin_item);
-			inventoryItem = itemListFromItem[3].item;
-			inventoryItem2 = itemListFromItem[8].item;
-			inventoryItem3 = itemListFromItem[13].item;
 		}
 		if (inventoryItem.item_name != "")
 		{
@@ -2810,139 +2785,167 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		bool armor_ready = false;
 		bool weapon_ready = false;
 		bool scale_applied = false;
-		bool hybrid_model_ready = false;
-		Action on_any_part_ready = delegate
+		bool mannequin_callback_fired = false;
+		bool wait_for_visuals = usage_context == usage_context_t.on_storeModel || usage_context == usage_context_t.on_item_screenshot;
+		GameObject mannequin_creature = null;
+		Action<LiteModel> finish_mannequin_ready = delegate
 		{
-			if (hat_ready && armor_ready && weapon_ready && scale_applied && hybrid_model_ready)
+			if (!mannequin_callback_fired)
 			{
+				mannequin_callback_fired = true;
 				on_mannequin_created?.Invoke();
 			}
 		};
-		GameObject hybridLite = CreatureMorpher.Instance.GetHybridLite(new List<string> { @string, string2 }, delegate
+		Action<LiteModel> wait_for_model_visuals = delegate(LiteModel model)
 		{
-			hybrid_model_ready = true;
-			on_any_part_ready();
-		});
-		hybridLite.transform.SetParent(parent_obj);
-		hybridLite.transform.localPosition = Vector3.zero;
-		hybridLite.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-		hybridLite.GetComponent<LiteModel>().StopAnimation();
-		InventoryItem inventoryItem4 = new InventoryItem("");
-		InventoryItem inventoryItem5 = new InventoryItem("");
-		InventoryItem inventoryItem6 = new InventoryItem("");
+			if (model == null)
+			{
+				finish_mannequin_ready(null);
+			}
+			else
+			{
+				StartCoroutine(WaitForMannequinVisualsCoroutine(model, finish_mannequin_ready));
+			}
+		};
+		Action on_any_part_ready = delegate
+		{
+			if (hat_ready && armor_ready && weapon_ready && scale_applied)
+			{
+				LiteModel liteModel = ((mannequin_creature != null) ? mannequin_creature.GetComponent<LiteModel>() : null);
+				if (wait_for_visuals && liteModel != null && !liteModel.visuals_ready)
+				{
+					wait_for_model_visuals(liteModel);
+				}
+				else
+				{
+					finish_mannequin_ready(liteModel);
+				}
+			}
+		};
+		List<string> parents = new List<string>();
+		parents.Add(@string);
+		parents.Add(string2);
+		LiteModel.context model_context = ((mannequin_item.item_name == "DEBUG-npc" || mannequin_item.item_name == "Companion") ? LiteModel.context.NPC : LiteModel.context.mannequin);
+		mannequin_creature = CreatureMorpher.Instance.GetHybridLite_(parents, model_context, false, wait_for_visuals);
+		mannequin_creature.transform.SetParent(parent_obj);
+		mannequin_creature.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+		mannequin_creature.GetComponent<LiteModel>().StopAnimation();
+		InventoryItem hat = new InventoryItem("");
+		InventoryItem armor = new InventoryItem("");
+		InventoryItem weapon = new InventoryItem("");
+		bool can_hold = item_name == "Custom Statue" || item_name == "Companion" || item_name == "DEBUG-npc";
 		foreach (InventoryItem item in list)
 		{
-			if (!(item.item_name != ""))
+			if (item.item_name != "")
 			{
-				continue;
-			}
-			switch (inventory_ctr.Instance.GetItemType(item))
-			{
-			case inventory_ctr.inv_type_t.holdable:
-				if ((item_name == "Custom Statue" || item_name == "Companion" || item_name == "DEBUG-npc") && inventoryItem6.item_name == "")
+				inventory_ctr.inv_type_t itemType = inventory_ctr.Instance.GetItemType(item);
+				if (itemType == inventory_ctr.inv_type_t.holdable)
 				{
-					inventoryItem6 = item;
+					if (can_hold && weapon.item_name == "")
+					{
+						weapon = item;
+					}
 				}
-				break;
-			case inventory_ctr.inv_type_t.armor:
-				if (inventoryItem5.item_name == "")
+				else if (itemType == inventory_ctr.inv_type_t.armor)
 				{
-					inventoryItem5 = item;
+					if (armor.item_name == "")
+					{
+						armor = item;
+					}
 				}
-				break;
-			case inventory_ctr.inv_type_t.helmet:
-				if (inventoryItem4.item_name == "")
+				else if (itemType == inventory_ctr.inv_type_t.helmet && hat.item_name == "")
 				{
-					inventoryItem4 = item;
+					hat = item;
 				}
-				break;
 			}
 		}
-		string text = "";
+		Material material = null;
+		Material material2 = null;
+		bool use_stand_material = false;
 		if (item_name == "Armor Display" || item_name == "Companion")
 		{
-			text = InventoryUtils.GetEquipmentSkinMat(inventoryItem4.item_name, inventoryItem5.item_name);
-		}
-		Material material;
-		Material material2;
-		if (text != "")
-		{
-			material = MobControl.Instance.GetSkinMaterialByName(text);
-			material2 = material;
-		}
-		else if (item_name == "DEBUG-npc")
-		{
-			material = MobControl.Instance.GetSkinMaterialByName(mannequin_item.GetString("npc_material"));
-			material2 = material;
-		}
-		else if (item_name == "Armor Display")
-		{
-			material = parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer.material;
-			material2 = null;
-		}
-		else if (item_name == "Custom Statue")
-		{
-			material = parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer.material;
-			material2 = parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer.material;
+			string equipmentSkinMat = InventoryUtils.GetEquipmentSkinMat(hat.item_name, armor.item_name);
+			if (equipmentSkinMat != "")
+			{
+				material = MobControl.Instance.GetSkinMaterialByName(equipmentSkinMat);
+				material2 = material;
+			}
+			else
+			{
+				use_stand_material = true;
+			}
 		}
 		else
 		{
-			material = null;
-			material2 = null;
+			use_stand_material = true;
+		}
+		if (use_stand_material)
+		{
+			if (item_name == "DEBUG-npc")
+			{
+				material = MobControl.Instance.GetSkinMaterialByName(mannequin_item.GetString("npc_material"));
+				material2 = material;
+			}
+			else if (item_name == "Armor Display")
+			{
+				material = MaterialSetUtil.GetSharedMaterial(parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer);
+			}
+			else if (item_name == "Custom Statue")
+			{
+				material = MaterialSetUtil.GetSharedMaterial(parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer);
+				material2 = MaterialSetUtil.GetSharedMaterial(parent_obj.parent.GetComponent<PaintableObject>().target_meshes[1].renderer);
+			}
 		}
 		if (material != null)
 		{
-			hybridLite.GetComponent<LiteModel>().ApplySpecialMaterial(material);
+			mannequin_creature.GetComponent<LiteModel>().ApplySpecialMaterial(material);
 		}
 		foreach (InventoryItem item2 in list)
 		{
-			if (!(item2.item_name != ""))
+			if (item2.item_name != "")
 			{
-				continue;
-			}
-			switch (inventory_ctr.Instance.GetItemType(item2))
-			{
-			case inventory_ctr.inv_type_t.armor:
-				if (inventoryItem5.item_name != "")
+				inventory_ctr.inv_type_t itemType2 = inventory_ctr.Instance.GetItemType(item2);
+				if (itemType2 == inventory_ctr.inv_type_t.armor)
 				{
-					hybridLite.GetComponent<LiteModel>().ApplyArmor(item2, material2, delegate
+					if (armor.item_name != "")
 					{
-						armor_ready = true;
-						on_any_part_ready();
-					});
+						mannequin_creature.GetComponent<LiteModel>().ApplyArmor(item2, material2, delegate
+						{
+							armor_ready = true;
+							on_any_part_ready();
+						});
+					}
 				}
-				break;
-			case inventory_ctr.inv_type_t.helmet:
-				if (inventoryItem4.item_name != "")
+				else if (itemType2 == inventory_ctr.inv_type_t.helmet)
 				{
-					hybridLite.GetComponent<LiteModel>().ApplyHat(item2, material2, delegate
+					if (hat.item_name != "")
 					{
-						hat_ready = true;
-						on_any_part_ready();
-					});
+						mannequin_creature.GetComponent<LiteModel>().ApplyHat(item2, material2, delegate
+						{
+							hat_ready = true;
+							on_any_part_ready();
+						});
+					}
 				}
-				break;
-			case inventory_ctr.inv_type_t.holdable:
-				if ((item_name == "Custom Statue" || item_name == "Companion" || item_name == "DEBUG-npc") && inventoryItem6.item_name != "")
+				else if (itemType2 == inventory_ctr.inv_type_t.holdable && can_hold && weapon.item_name != "")
 				{
-					hybridLite.GetComponent<LiteModel>().ApplyWeapon(item2, material2, delegate
+					mannequin_creature.GetComponent<LiteModel>().ApplyWeapon(item2, material2, delegate
 					{
 						weapon_ready = true;
 						on_any_part_ready();
 					});
 				}
-				break;
 			}
 		}
-		if (inventoryItem4.item_name == "")
+		if (hat.item_name == "")
 		{
 			hat_ready = true;
 		}
-		if (inventoryItem5.item_name == "")
+		if (armor.item_name == "")
 		{
 			armor_ready = true;
 		}
-		if (inventoryItem6.item_name == "")
+		if (weapon.item_name == "")
 		{
 			weapon_ready = true;
 		}
@@ -2954,28 +2957,35 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 				num = (float)mannequin_item.GetShort("npc_scale_x10") / 10f;
 			}
 		}
-		else if (!(item_name == "Armor Display"))
+		else if (item_name == "Custom Statue")
 		{
-			if (item_name == "Custom Statue")
-			{
-				num = 0.75f;
-			}
-			else if (item_name == "Companion")
-			{
-				num = InventoryUtils.GetEquipmentScale(inventoryItem4.item_name, inventoryItem5.item_name);
-			}
+			num = 0.75f;
 		}
-		hybridLite.transform.localScale = num * Vector3.one;
+		else if (item_name == "Companion")
+		{
+			num = InventoryUtils.GetEquipmentScale(hat.item_name, armor.item_name);
+		}
+		mannequin_creature.transform.localScale = Vector3.one * num;
+		CreatureMorpherUtils.Instance.SetLocalHeight(mannequin_creature, Vector3.zero);
 		if (item_name == "Companion" || item_name == "DEBUG-npc")
 		{
-			hybridLite.GetComponent<LiteModel>().StartAnimation(0);
+			mannequin_creature.GetComponent<LiteModel>().StartAnimation(0);
 			Interactable component = parent_obj.transform.parent.GetComponent<Interactable>();
-			component.overhead_model_snap = hybridLite.GetComponent<LiteModel>();
+			component.overhead_model_snap = mannequin_creature.GetComponent<LiteModel>();
 			component.interaction_distance = num;
 			component.circle_size = num - 1f - 0.1f + 1f;
 		}
 		scale_applied = true;
 		on_any_part_ready();
+	}
+
+	private IEnumerator WaitForMannequinVisualsCoroutine(LiteModel model, Action<LiteModel> on_ready)
+	{
+		while (model != null && !model.visuals_ready)
+		{
+			yield return null;
+		}
+		on_ready?.Invoke(model);
 	}
 
 	private Vector3 SnapMousePositionToObjectOrigins(Vector3 original_position, InventoryItem item_placing)
@@ -3080,8 +3090,8 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 	public void ClickStatuePropertiesChangeAnimal1(int dir)
 	{
 		InventoryItem interacting_element_item = GameController.Instance.interacting_element_item;
-		int num = CreatureMorpher.Instance.GetCreatureIndex_(interacting_element_item.GetString("creature_A")) + dir;
-		int numCreatures = CreatureMorpher.Instance.GetNumCreatures();
+		int num = CreatureMorpherUtils.Instance.GetCreatureIndex_(interacting_element_item.GetString("creature_A")) + dir;
+		int numCreatures = CreatureMorpherUtils.Instance.GetNumCreatures();
 		int index = num;
 		if (num >= numCreatures)
 		{
@@ -3092,7 +3102,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			index = numCreatures - 1;
 		}
 		ExtraInventoryData extraDataCopy = interacting_element_item.GetExtraDataCopy();
-		extraDataCopy.SetString("creature_A", CreatureMorpher.Instance.GetCreatureName_(index));
+		extraDataCopy.SetString("creature_A", CreatureMorpherUtils.Instance.GetCreatureName_(index));
 		PlayerReplaceInteracting(new InventoryItem(interacting_element_item.item_name, extraDataCopy), true);
 		RefreshAdvancedPropertiesCreatures();
 	}
@@ -3100,8 +3110,8 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 	public void ClickStatuePropertiesChangeAnimal2(int dir)
 	{
 		InventoryItem interacting_element_item = GameController.Instance.interacting_element_item;
-		int num = CreatureMorpher.Instance.GetCreatureIndex_(interacting_element_item.GetString("creature_B")) + dir;
-		int numCreatures = CreatureMorpher.Instance.GetNumCreatures();
+		int num = CreatureMorpherUtils.Instance.GetCreatureIndex_(interacting_element_item.GetString("creature_B")) + dir;
+		int numCreatures = CreatureMorpherUtils.Instance.GetNumCreatures();
 		int index = num;
 		if (num >= numCreatures)
 		{
@@ -3112,7 +3122,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			index = numCreatures - 1;
 		}
 		ExtraInventoryData extraDataCopy = interacting_element_item.GetExtraDataCopy();
-		extraDataCopy.SetString("creature_B", CreatureMorpher.Instance.GetCreatureName_(index));
+		extraDataCopy.SetString("creature_B", CreatureMorpherUtils.Instance.GetCreatureName_(index));
 		PlayerReplaceInteracting(new InventoryItem(interacting_element_item.item_name, extraDataCopy), true);
 		RefreshAdvancedPropertiesCreatures();
 	}
@@ -3123,8 +3133,8 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		if (!(GameController.Instance.interacting_element_item.item_name == "Armor Display") && GameController.Instance.interacting_element_item.item_name == "Custom Statue")
 		{
 			InventoryItem interacting_element_item = GameController.Instance.interacting_element_item;
-			string text = WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_1").transform.Find("Text").GetComponent<Text>().text;
-			string text2 = WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_2").transform.Find("Text").GetComponent<Text>().text;
+			string text = WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_1").transform.Find("Text").GetComponent<TextMeshProUGUI>().text;
+			string text2 = WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_2").transform.Find("Text").GetComponent<TextMeshProUGUI>().text;
 			ExtraInventoryData extraDataCopy = interacting_element_item.GetExtraDataCopy();
 			extraDataCopy.SetString("statue_message1", text);
 			extraDataCopy.SetString("statue_message2", text2);
@@ -3144,8 +3154,8 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			text = TranslationControl.Instance.TranslateGeneral(CompanionController.default_statue_message1, "CompanionsEtc");
 			text2 = TranslationControl.Instance.TranslateGeneral(CompanionController.default_statue_message2, "CompanionsEtc");
 		}
-		WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_1").GetComponent<InputField>().SetTextWithoutNotify(text);
-		WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_2").GetComponent<InputField>().SetTextWithoutNotify(text2);
+		WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_1").GetComponent<TMP_InputField>().SetTextWithoutNotify(text);
+		WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_input_2").GetComponent<TMP_InputField>().SetTextWithoutNotify(text2);
 		if (GameController.Instance.interacting_element_item.item_name == "Armor Display")
 		{
 			WindowPrefabsControl.Instance.GetObject("INVENTORY-statue advanced", "message_strip").SetActive(false);
@@ -3160,8 +3170,8 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 	{
 		string @string = GameController.Instance.interacting_element_item.GetString("creature_A");
 		string string2 = GameController.Instance.interacting_element_item.GetString("creature_B");
-		WindowPrefabsControl.Instance.GetTextLegacy("INVENTORY-statue advanced", "creature1_name").text = @string;
-		WindowPrefabsControl.Instance.GetTextLegacy("INVENTORY-statue advanced", "creature2_name").text = string2;
+		WindowPrefabsControl.Instance.GetText("INVENTORY-statue advanced", "creature1_name").text = @string;
+		WindowPrefabsControl.Instance.GetText("INVENTORY-statue advanced", "creature2_name").text = string2;
 		ResourceControl.Instance.AssignCreatureSprite(@string, WindowPrefabsControl.Instance.GetImage("INVENTORY-statue advanced", "creature1_img"));
 		ResourceControl.Instance.AssignCreatureSprite(string2, WindowPrefabsControl.Instance.GetImage("INVENTORY-statue advanced", "creature2_img"));
 	}
@@ -3204,7 +3214,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 
 	public void PressNavpostAccept()
 	{
-		string text = WindowPrefabsControl.Instance.GetTextLegacy("NAV POST", "navpost_input").text;
+		string text = WindowPrefabsControl.Instance.GetText("NAV POST", "navpost_input").text;
 		if (Startup.StringNullOrEmpty(text))
 		{
 			PopupControl.Instance.ShowMessage("Enter a town name!");
@@ -3215,7 +3225,7 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 		extraDataCopy.SetString("text_col", edit_navpost_col);
 		PlayerReplaceInteracting(new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy), true);
 		GameplayGUIControl.Instance.ShowNotif(FormatNavpostString(text, edit_navpost_col), new InventoryItem("Navpost"), 1, new OnNotifClick(OnNotifClick.type.none));
-		WindowControl.Instance.CloseMiniwindow(true);
+		WindowControl.Instance.CloseMiniwindow(true, true);
 	}
 
 	public string FormatNavpostString(string text, string col)
@@ -3278,5 +3288,32 @@ public class ConstructionControl : MonoBehaviour, OrderedStart
 			return stringFromItemFile;
 		}
 		return "normal";
+	}
+
+
+	public AudioClip sfx_place_thump;
+
+
+	private List<Material> runtime_mats = new List<Material>();
+
+
+
+
+	public void OnFinishedEditSign()
+	{
+		string text = WindowPrefabsControl.Instance.GetText("SIGN", "sign_input").text;
+		if (Startup.StringNullOrEmpty(text))
+		{
+			PopupControl.Instance.ShowMessage("Enter text for your sign!");
+			return;
+		}
+		ExtraInventoryData extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
+		extraDataCopy.SetString("sign_text", text);
+		InventoryItem new_item = new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy);
+		if (Instance != null)
+		{
+			PlayerReplaceInteracting(new_item, true);
+		}
+		WindowControl.Instance.CloseMiniwindow(true, true);
 	}
 }

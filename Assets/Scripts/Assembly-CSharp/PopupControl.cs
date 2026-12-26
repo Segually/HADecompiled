@@ -5,8 +5,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
-public class PopupControl : MonoBehaviour, OrderedStart
+public class PopupControl : MonoBehaviour
 {
 	public enum context
 	{
@@ -15,25 +16,27 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		message_unpause_on_okay = 2,
 		reward_ad_ask = 3,
 		reward_ad_open = 4,
-		reward_ad_skipped = 5,
+		reward_ad_skipped_or_failed = 5,
 		delete_1 = 6,
 		delete_2 = 7,
 		delete_0 = 8,
 		failed_init_market = 9,
 		loading_market = 10,
 		accept_Terms = 11,
-		quest_reward = 12,
-		yesno_ACTION = 13,
-		loading_NO_TIMEOUT = 14,
-		sign_etc = 15,
-		initial_load_world = 16
+		check_18_clicks = 12,
+		quest_reward = 13,
+		yesno_ACTION = 14,
+		loading_NO_TIMEOUT = 15,
+		sign_etc = 16,
+		initial_load_world = 17,
+		rate_show_InAppReview = 18,
+		cross_promotion = 19,
+		backup_reminder = 20
 	}
 
 	public static PopupControl Instance;
 
 	private bool button_was_pressed_;
-
-	private TouchScreenKeyboard keyboard;
 
 	public GameObject black_background;
 
@@ -51,15 +54,15 @@ public class PopupControl : MonoBehaviour, OrderedStart
 
 	public Animation loading_bubbles;
 
-	public Text message_Text;
+	public TextMeshProUGUI message_Text;
 
-	public Text connecting_Text;
+	public TextMeshProUGUI connecting_Text;
 
-	public Text yes_text;
+	public TextMeshProUGUI yes_text;
 
-	public Text no_text;
+	public TextMeshProUGUI no_text;
 
-	public Text okay_text;
+	public TextMeshProUGUI okay_text;
 
 	public bool popup_open;
 
@@ -79,28 +82,12 @@ public class PopupControl : MonoBehaviour, OrderedStart
 
 	private IEnumerator show_cancel_coroutine;
 
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-		}
-	}
-
-	public void Start_1()
-	{
-		if (this == Instance)
-		{
-			UnityEngine.Object.DontDestroyOnLoad(black_background);
-		}
-	}
-
 	public void SetButtonWasPressed()
 	{
 		button_was_pressed_ = true;
-		if (GameController.Instance != null)
+		if (MovementInteractionControl.Instance != null)
 		{
-			GameController.Instance.resume_input_on_next_click = true;
+			MovementInteractionControl.Instance.OnUIButtonPressed();
 		}
 	}
 
@@ -109,42 +96,15 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		return button_was_pressed_;
 	}
 
-	public void ClickEditSignText()
-	{
-		SetButtonWasPressed();
-		if (message_Text.text == "<color=#a5a5a5>[Click to add text]</color>" && !Application.isEditor)
-		{
-			keyboard = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.Default);
-		}
-	}
-
-	public void OnFinishedEditSign(string message)
-	{
-		ExtraInventoryData extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
-		extraDataCopy.SetString("sign_text", message);
-		InventoryItem new_item = new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy);
-		ConstructionControl.Instance.PlayerReplaceInteracting(new_item, true);
-		ShowMessage(message);
-	}
-
 	private void Update()
 	{
-		if (button_was_pressed_ && !GamepadInput.Instance.GetMouseButton())
+		if (button_was_pressed_ && !GamepadInput.Instance.GetLMB())
 		{
 			button_was_pressed_ = false;
 		}
-		if (keyboard == null)
+		if (Application.isEditor && GamepadInput.Instance != null && GamepadInput.Instance.GetKeyDown(KeyCode.B) && Instance != null)
 		{
-			return;
-		}
-		if (keyboard.status == TouchScreenKeyboard.Status.Done)
-		{
-			OnFinishedEditSign(keyboard.text);
-			keyboard = null;
-		}
-		else if (keyboard.status == TouchScreenKeyboard.Status.Canceled || keyboard.status == TouchScreenKeyboard.Status.LostFocus)
-		{
-			keyboard = null;
+			ShowBackupReminder();
 		}
 	}
 
@@ -188,12 +148,12 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void ShowMessage(string message, context popup_context = context.message)
+	public void ShowMessage(string message, context popup_context = context.message, string okay_str = "OKAY")
 	{
-		if (popup_context == context.accept_Terms || curr_popup != context.accept_Terms)
+		if (curr_popup != context.accept_Terms)
 		{
 			HideAll();
-			if (SceneManager.GetActiveScene().name == "Menu" && MenuController.Instance.in_sumenu)
+			if (SceneManager.GetActiveScene().name == "Menu" && MenuController.Instance != null && MenuController.Instance.in_sumenu)
 			{
 				MenuController.Instance.Cancel();
 			}
@@ -201,7 +161,8 @@ public class PopupControl : MonoBehaviour, OrderedStart
 			black_background.SetActive(true);
 			message_screen.SetActive(true);
 			okay_button.SetActive(true);
-			okay_text.text = "OKAY";
+			okay_button_canvas_group.alpha = 1f;
+			okay_text.text = okay_str;
 			message_Text.text = message;
 			curr_popup = popup_context;
 			DestroyAllHeaderSprites();
@@ -285,9 +246,9 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void ShowRewardAskPopup(AdvertControl.reward_ad_type reward_ad_type_t)
+	public void ShowRewardAskPopup(AdvertUtils.reward_ad_type reward_ad_type_t)
 	{
-		AdvertControl.Instance.reward_ad_type_t = reward_ad_type_t;
+		AdvertUtils.Instance.reward_ad_type_t = reward_ad_type_t;
 		GameController.Instance.PAUSE_GAME();
 		ShowMessage("", context.reward_ad_ask);
 		reward_screen.SetActive(true);
@@ -300,25 +261,6 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		black_background.SetActive(true);
 		reward_collect_screen.SetActive(true);
 		RewardsControl.Instance.PlayMysteryBoxAppear();
-	}
-
-	public void ShowTermsPopup()
-	{
-		int num = CurrAcceptedTermVersion();
-		string text;
-		if (num == 0)
-		{
-			text = "Terms of Use and Privacy Policy\n\n<size=14>Accept Version ";
-		}
-		else
-		{
-			if (MenuController.curr_terms_version <= num)
-			{
-				return;
-			}
-			text = "Updated Terms of Use and Privacy Policy\n\n<size=14>Accept Version ";
-		}
-		ShowYesNo(text + MenuController.curr_terms_version + " of our Terms of Use and Privacy Policy?</size>\n<size=16><color=#999999>https://www.abstractsoftwares.com/hybrid-animals-terms</color></size>", "Yes", "No", context.accept_Terms);
 	}
 
 	private void OnPressYes()
@@ -343,15 +285,6 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		case context.failed_init_market:
 			ShopControl.Instance.PressRetryLoadMarket();
 			return;
-		case context.accept_Terms:
-		{
-			List<string> list = new List<string>();
-			list.Add("Version accepted: " + MenuController.curr_terms_version);
-			list.Add("Date accepted: " + DateTime.Now.ToString());
-			File.WriteAllLines(Path.Combine(Startup.persistentDataPath, "Terms.txt"), list.ToArray());
-			cached_terms_version = MenuController.curr_terms_version;
-			break;
-		}
 		}
 		AudioControl.Instance.PlayGenericClick();
 		HideAll();
@@ -424,19 +357,19 @@ public class PopupControl : MonoBehaviour, OrderedStart
 			GameController.Instance.UNPAUSE_GAME();
 			break;
 		case context.reward_ad_ask:
-			AdvertControl.Instance.TryShowRewardAd();
+			AdvertControl.Instance.TryAd(AdvertControl.ad_context.reward);
 			flag = false;
 			break;
 		case context.reward_ad_open:
-			if (AdvertControl.Instance.reward_ad_type_t != AdvertControl.reward_ad_type.on_levelup && WindowControl.Instance.curr_window == (WindowControl.window_type_t)0 && WindowControl.Instance.curr_miniwindow == (WindowControl.miniwindow_type_t)0 && ConstructionControl.Instance.done_button_context == (ConstructionControl.button_state)0)
+			if (AdvertUtils.Instance != null && WindowControl.Instance.curr_window == (WindowControl.window_type_t)0 && WindowControl.Instance.curr_miniwindow == (WindowControl.miniwindow_type_t)0 && ConstructionControl.Instance.done_button_context == (ConstructionControl.button_state)0)
 			{
 				GameplayGUIControl.Instance.ShowGameplayGui();
 				GameController.Instance.UNPAUSE_GAME();
 			}
-			RewardsControl.Instance.PressRewardOkay();
+			RewardsControl.Instance.GiveItemsToPlay();
 			break;
-		case context.reward_ad_skipped:
-			if (AdvertControl.Instance.reward_ad_type_t != AdvertControl.reward_ad_type.on_levelup && WindowControl.Instance.curr_window == (WindowControl.window_type_t)0 && WindowControl.Instance.curr_miniwindow == (WindowControl.miniwindow_type_t)0 && ConstructionControl.Instance.done_button_context == (ConstructionControl.button_state)0)
+		case context.reward_ad_skipped_or_failed:
+			if (WindowControl.Instance.curr_window == (WindowControl.window_type_t)0 && WindowControl.Instance.curr_miniwindow == (WindowControl.miniwindow_type_t)0 && ConstructionControl.Instance.done_button_context == (ConstructionControl.button_state)0)
 			{
 				GameplayGUIControl.Instance.ShowGameplayGui();
 				GameController.Instance.UNPAUSE_GAME();
@@ -446,23 +379,45 @@ public class PopupControl : MonoBehaviour, OrderedStart
 			ShopControl.Instance.CloseLoadingMarketScreen();
 			break;
 		case context.accept_Terms:
-			okay_button.SetActive(false);
-			ShowTermsPopup();
-			flag = false;
+			WriteAcceptedTerms();
+			break;
+		case context.check_18_clicks:
+			if (checking_for_eighteen_clicks)
+			{
+				if (header_clicks == 18)
+				{
+					PlayerPrefs.SetInt("debug_enabled", 1);
+					curr_popup = context.message;
+					message_Text.text = "Debug Mode Enabled";
+					flag = false;
+				}
+				else
+				{
+					header_clicks = 0;
+				}
+				checking_for_eighteen_clicks = false;
+			}
 			break;
 		case context.quest_reward:
 			QuestControl.Instance.ShowQuestCompletePopup(QuestControl.Instance.show_quest_complete_popup_after);
 			QuestControl.Instance.show_quest_complete_popup_after = "";
 			flag = false;
 			break;
-		case context.sign_etc:
-			if (GameServerConnector.Instance.FullyInGame())
-			{
-				GameServerReceiver.Instance.HideReportObjectButton();
-			}
-			break;
 		case context.initial_load_world:
 			TransitionControl.Instance.EndTransitionNow(false);
+			break;
+		case context.rate_show_InAppReview:
+			RateAppControl.Instance.ShowInAppReview();
+			break;
+		case context.cross_promotion:
+			if (AdvertControl.Instance.CanCloseCrossPromotion())
+			{
+				AdvertControl.Instance.OnInterstitialComplete(AdvertControl.ad_show_completion_state.COMPLETED);
+			}
+			flag = false;
+			break;
+		case context.backup_reminder:
+			WindowPrefabsControl.Instance.DestroyScreen("Backup Reminder");
 			break;
 		}
 		AudioControl.Instance.PlayGenericClick();
@@ -507,6 +462,7 @@ public class PopupControl : MonoBehaviour, OrderedStart
 		if (curr_popup != context.loading_NO_TIMEOUT)
 		{
 			okay_button.SetActive(true);
+			okay_button_canvas_group.alpha = 1f;
 			okay_text.text = "CANCEL";
 		}
 	}
@@ -524,6 +480,7 @@ public class PopupControl : MonoBehaviour, OrderedStart
 			okay_button.SetActive(false);
 			reward_collect_screen.SetActive(false);
 			reward_screen.SetActive(false);
+			cross_promotion_window.SetActive(false);
 			DestroyAllHeaderSprites();
 			if (show_cancel_coroutine != null)
 			{
@@ -546,5 +503,111 @@ public class PopupControl : MonoBehaviour, OrderedStart
 	public void PressYes()
 	{
 		OnPressYes();
+	}
+
+
+	public int header_clicks;
+
+
+	public bool checking_for_eighteen_clicks;
+
+
+	public GameObject cross_promotion_window;
+
+
+	public TextMeshProUGUI cross_promotion_text;
+
+
+	public CanvasGroup okay_button_canvas_group;
+
+
+	public void Init()
+	{
+		UnityEngine.Object.DontDestroyOnLoad(black_background);
+	}
+
+
+	public void ShowYesNo(string message, context popup_context)
+	{
+		ShowYesNo(message, TranslationControl.Instance.TranslateGeneral("Yes", "GUI"), TranslationControl.Instance.TranslateGeneral("No", "GUI"), popup_context);
+	}
+
+
+	public void ShowCrossPromotionScreen()
+	{
+		curr_popup = context.cross_promotion;
+		string text = "<link>" + TranslationControl.Instance.TranslateGeneral("I make other games too! Tap above to check them out!", "GUI") + "</link>";
+		cross_promotion_text.text = text.Replace("<link>", "<link=\"" + MenuController.developer_page_url + "\">");
+		popup_open = true;
+		black_background.SetActive(true);
+		cross_promotion_window.SetActive(true);
+		okay_button.SetActive(true);
+		okay_button_canvas_group.alpha = 0.33f;
+	}
+
+
+	public void ShowBackupReminder()
+	{
+		Instance.ShowMessage("", context.backup_reminder);
+		WindowPrefabsControl.Instance.CreateScreen("Backup Reminder", WindowPrefabsControl.build_into_t.persistent_global_screen);
+		GameObject screen = WindowPrefabsControl.Instance.GetScreen("Backup Reminder");
+		TextMeshProUGUI component = screen.transform.Find("Upper-text").GetComponent<TextMeshProUGUI>();
+		TextMeshProUGUI component2 = screen.transform.Find("Lower-text").GetComponent<TextMeshProUGUI>();
+		component.text = TranslationControl.Instance.TranslateGeneral("You haven't backed up your saves to the Cloud in a while. You should do that soon, so you don't lose your progress!", "GUI");
+		component2.text = TranslationControl.Instance.TranslateGeneral("To back up your saves to the Cloud, press 'Back Up / Transfer' in the Settings screen at the Main Menu.", "GUI");
+	}
+
+
+	public void ClickedCrossPromotionImage()
+	{
+		MenuController.GotoDeveloperPage();
+	}
+
+
+	public bool TryShowTermsAndConditionsOnStartup()
+	{
+		int num = CurrAcceptedTermVersion();
+		if (num < 10)
+		{
+			if (!PlayerPrefs.HasKey("age_gate"))
+			{
+				return true;
+			}
+		}
+		else if (num == MenuController.curr_terms_version)
+		{
+			return false;
+		}
+		ActuallyShowTermsAndConditions();
+		return true;
+	}
+
+
+	public void ActuallyShowTermsAndConditions()
+	{
+		string @string = PlayerPrefs.GetString("age_gate");
+		string text = TranslationControl.Instance.TranslateGeneral("We've updated our Terms & Conditions / Privacy Policy", "Menu");
+		string text2;
+		if (@string == "is_child")
+		{
+			text2 = TranslationControl.Instance.TranslateGeneral("Because you’re under 13, a parent or guardian must agree the new <link><b><u>Terms & Conditions</u></b></link> and <link><b><u>Privacy Policy</u></b></link> on your behalf for you to keep using the game. Please have them press 'Continue' to confirm acceptance and proceed.", "Menu");
+			text2 = text2.Replace("13", PlayerPrefs.GetInt("age_gate_min_age").ToString());
+		}
+		else
+		{
+			text2 = TranslationControl.Instance.TranslateGeneral("To continue using the game, you must agree to the new <link><b><u>Terms & Conditions</u></b></link> and affirm you have reviewed our new <link><b><u>Privacy Policy</u></b></link>. Please press “Continue” to acknowledge and proceed.", "Menu");
+		}
+		text2 = text2.Replace("<link>", "<link=\"https://www.abstractsoftwares.com/hybrid-animals-terms\">");
+		ShowMessage(text + "\n\n" + text2, context.accept_Terms, TranslationControl.Instance.TranslateGeneral("CONTINUE", "Menu"));
+	}
+
+
+	public void WriteAcceptedTerms()
+	{
+		List<string> list = new List<string>();
+		list.Add("Version accepted: " + MenuController.curr_terms_version);
+		list.Add("Date accepted: " + DateTime.Now.ToString());
+		File.WriteAllLines(Path.Combine(Startup.persistentDataPath, "Terms.txt"), list.ToArray());
+		cached_terms_version = MenuController.curr_terms_version;
 	}
 }

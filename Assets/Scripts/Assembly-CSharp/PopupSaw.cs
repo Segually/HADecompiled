@@ -156,6 +156,6 @@ public class PopupSaw : MonoBehaviour
 		{
 			num = 1;
 		}
-		combatant.WasHit(num, combatant.gameObject, false, false, Combatant.hit_col.color_red, true);
+		combatant.WasHit(combatant.gameObject, num, false, false, Combatant.hit_col.color_red, true);
 	}
 }

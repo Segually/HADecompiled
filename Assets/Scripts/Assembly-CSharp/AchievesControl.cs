@@ -29,6 +29,10 @@ public class AchievesControl : MonoBehaviour, OrderedStart
 
 	public void Start_1()
 	{
+		if (GameServicesControl.Instance != null)
+		{
+			GameServicesControl.Instance.TryMigratePendingPlatformAchievementsAtStartup();
+		}
 	}
 
 	public void DrawAchievementSlot(int slot_id, int index)
@@ -60,9 +64,17 @@ public class AchievesControl : MonoBehaviour, OrderedStart
 		{
 			if (all_achivements[i].name == achivement_key)
 			{
-				if (PlayerData.Instance.GetGlobalShort("achieve_" + achivement_key) == 0)
+				if (PlayerData.Instance.GetGlobalShort("achieve_" + achivement_key) != 0)
 				{
-					PlayerData.Instance.SetGlobalShort("achieve_" + achivement_key, 1);
+					return;
+				}
+				PlayerData.Instance.SetGlobalShort("achieve_" + achivement_key, 1);
+				if (GameServicesControl.Instance != null)
+				{
+					GameServicesControl.Instance.TryUnlockPlatformAchievement(achivement_key);
+				}
+				if (GameServicesControl.Instance == null || !GameServicesControl.Instance.ShouldSuppressLocalAchievementNotification(achivement_key))
+				{
 					OnNotifClick onNotifClick = new OnNotifClick(OnNotifClick.type.achieves);
 					onNotifClick.data.Add("achievement_page", page.ToString() ?? "");
 					GameplayGUIControl.Instance.ShowNotif("Achievement unlocked! <color=#fff36e>" + achivement_key + "</color>    ", trophy_spr, onNotifClick);

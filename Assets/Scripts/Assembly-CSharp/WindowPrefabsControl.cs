@@ -27,7 +27,8 @@ public class WindowPrefabsControl : MonoBehaviour, OrderedStart
 		mini_window = 0,
 		GAME_CTR = 1,
 		gameplay_top_right = 2,
-		persistent_global_screen = 3
+		persistent_global_screen = 3,
+		breed_ctr = 4
 	}
 
 	public enum set_transform_t
@@ -163,16 +164,6 @@ public class WindowPrefabsControl : MonoBehaviour, OrderedStart
 		return GetObject(parent_name, obj_name).GetComponent<Image>();
 	}
 
-	public Text GetTextLegacy(string parent_name, string obj_name)
-	{
-		return GetObject(parent_name, obj_name).GetComponent<Text>();
-	}
-
-	public TextMeshProUGUI GetTextMeshPro(string parent_name, string obj_name)
-	{
-		return GetObject(parent_name, obj_name).GetComponent<TextMeshProUGUI>();
-	}
-
 	private GameObject InstantiateScreenIfNecessary(string parent_name, build_into_t build_into, set_transform_t set_transform)
 	{
 		if (prefab_screens_instantiated.ContainsKey(parent_name))
@@ -207,5 +198,11 @@ public class WindowPrefabsControl : MonoBehaviour, OrderedStart
 		gameObject.transform.localRotation = Quaternion.identity;
 		prefab_screens_instantiated.Add(parent_name, gameObject);
 		return gameObject;
+	}
+
+
+	public TextMeshProUGUI GetText(string parent_name, string obj_name)
+	{
+		return GetObject(parent_name, obj_name).GetComponent<TextMeshProUGUI>();
 	}
 }

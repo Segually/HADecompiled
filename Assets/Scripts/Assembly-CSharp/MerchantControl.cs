@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -53,7 +54,7 @@ public class MerchantControl : MonoBehaviour, OrderedStart
 		inventory_ctr.Instance.instantiated_crafting_slots[slot_id].LayOutCraftingSlot(title_str, desc, canvas_alpha, false, false, true, true, false, CraftingSlot.req_placement.disable, CraftingSlot.text_area_layout.condensed_merchant, CraftingSlot.slots_positioning.up_and_squashed, false);
 		CraftingSlot craftingSlot = inventory_ctr.Instance.instantiated_crafting_slots[slot_id];
 		ItemSprite buy_ico = craftingSlot.buy_ico;
-		Text buy_cost = craftingSlot.buy_cost;
+		TextMeshProUGUI buy_cost = craftingSlot.buy_cost;
 		int buyPrice = GetBuyPrice(item);
 		buy_ico.RedrawBasicHideCount(new InventoryItem("Coins"), buyPrice);
 		buy_cost.text = string.Format("{0:n0}", buyPrice);
@@ -90,7 +91,7 @@ public class MerchantControl : MonoBehaviour, OrderedStart
 		craftingSlot.result_sprite.RedrawAsBuyItem(item, count);
 	}
 
-	public ItemCountPair[] GenerateRandomSellList(string merchant_type)
+	public ItemCountPair[] GenerateRandomSellList(string merchant_type, InventoryItem merchant_item = null)
 	{
 		List<InventoryItem> list = new List<InventoryItem>();
 		bool file_exists = false;
@@ -179,7 +180,112 @@ public class MerchantControl : MonoBehaviour, OrderedStart
 		{
 			array[l] = new ItemCountPair(list[l], GetNumSell(list[l].item_name));
 		}
+		if (merchant_item != null)
+		{
+			string @string = merchant_item.GetString("bandit_camp_instance");
+			if (@string != "")
+			{
+				BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(@string);
+				if (banditCampInstanceByName.template == "Farm")
+				{
+					AddFarmCropsToSellList(array, banditCampInstanceByName.GetData("CROP_1x1"));
+				}
+			}
+		}
 		return array;
+	}
+
+	private void AddFarmCropsToSellList(ItemCountPair[] array, string crop)
+	{
+		string product = null;
+		switch (crop)
+		{
+		case "Flowers":
+			array[1] = new ItemCountPair(crop, 10);
+			array[2] = new ItemCountPair(crop, 10);
+			return;
+		case "Spawner - Dung":
+			array[1] = new ItemCountPair("Dung", 5);
+			array[2] = new ItemCountPair("Dung", 5);
+			return;
+		case "Spawner - Sticks":
+			product = "Stick";
+			break;
+		case "Spawner - Snowballs":
+			product = "Snowball";
+			break;
+		case "Spawner - Nuts":
+			product = "Nut";
+			break;
+		case "Spawner - Coconuts":
+			product = "Coconut";
+			break;
+		}
+		if (product != null)
+		{
+			array[1] = new ItemCountPair(product, 10);
+			array[2] = new ItemCountPair(product, 10);
+			return;
+		}
+		switch (crop)
+		{
+		case "Beehive":
+			product = "Honeycomb";
+			break;
+		case "Cactus":
+			product = "Cactus Chunk";
+			break;
+		case "Hot Pepper Plant":
+			product = "Hot Pepper";
+			break;
+		case "Goldberry Bush":
+			product = "GoldBerry";
+			break;
+		case "Berry Bush":
+			product = "Berry";
+			break;
+		case "Salmonberry Bush":
+			product = "SalmonBerry";
+			break;
+		case "MoonBerry Bush":
+			product = "MoonBerry";
+			break;
+		case "Lavender Bush":
+			product = "Lavender";
+			break;
+		case "Spiderhive":
+			product = "Silk";
+			break;
+		case "Dug-up Pumpkin":
+			product = "Pumpkin";
+			break;
+		case "Dug-up Wheat":
+			product = "Wheat";
+			break;
+		case "Cotton Plant":
+			product = "Cotton";
+			break;
+		case "Tea Tree":
+			product = "Tea Leaves";
+			break;
+		case "Giant Brown Mushroom":
+		case "Dug-up Brown Mushroom":
+			product = "Brown Mushroom";
+			break;
+		case "Giant Purple Mushroom":
+		case "Dug-up Purple Mushroom":
+			product = "Purple Mushroom";
+			break;
+		case "Giant Red Mushroom":
+		case "Dug-up Red Mushroom":
+			product = "Red Mushroom";
+			break;
+		}
+		if (product != null)
+		{
+			array[1] = new ItemCountPair(crop, 5);
+			array[2] = new ItemCountPair(product, 20);
+		}
 	}
 
 	private int GetNumSell(string item_name)
@@ -248,13 +354,14 @@ public class MerchantControl : MonoBehaviour, OrderedStart
 		InventoryItem interacting_element_item = GameController.Instance.interacting_element_item;
 		string @string = interacting_element_item.GetString("merchant_type");
 		new_craft_list new_craft_list = new new_craft_list();
+		new_craft_list.file_name = "GENERATED_SELL_LIST";
 		if (!interacting_element_item.IsRespawnExpired(@string))
 		{
 			new_craft_list.items = ChunkControl.Instance.GetItemListFromItem("sell_list_" + @string, interacting_element_item);
 		}
 		else
 		{
-			new_craft_list.items = GenerateRandomSellList(@string);
+			new_craft_list.items = GenerateRandomSellList(@string, interacting_element_item);
 			DateTime uTC_when = DateTime.UtcNow.AddSeconds(0.0).AddHours(2.0);
 			InventoryItem old_item = ChunkControl.Instance.EncodeItemListIntoItem("sell_list_" + @string, new_craft_list.items, interacting_element_item);
 			ConstructionControl.Instance.PlayerReplaceInteracting(ChunkControl.Instance.EncodeRespawnIntoItem(@string, old_item, uTC_when), true);

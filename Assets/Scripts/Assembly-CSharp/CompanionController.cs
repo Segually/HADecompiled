@@ -1,3 +1,5 @@
+using TMPro;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -120,7 +122,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		ActiveCompanion currSelectedCompanion = GetCurrSelectedCompanion();
 		if (!currSelectedCompanion.is_temp_companion)
 		{
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
 			PopupControl.Instance.SetButtonWasPressed();
 			ExtraInventoryData extraDataCopy = currSelectedCompanion.companion_item.GetExtraDataCopy();
 			extraDataCopy.SetString("companion_mode", "guard");
@@ -135,10 +137,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 
 	public bool WasMyGuard(string owner_name)
 	{
-		if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-		{
-			return owner_name == PlayerData.Instance.GetGlobalString("username_lower");
-		}
 		if (!(owner_name == "ME"))
 		{
 			return owner_name == PlayerData.Instance.GetGlobalString("username_lower");
@@ -221,6 +219,152 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		}
 	}
 
+	private IEnumerator SetCompanionConstituentsWhenReady(GameObject companion_GUI_model)
+	{
+		LiteModel model = ((companion_GUI_model != null) ? companion_GUI_model.GetComponent<LiteModel>() : null);
+		while (model != null && !model.visuals_ready)
+		{
+			yield return null;
+		}
+		if (companion_GUI_model != null && model != null && model.original != null)
+		{
+			List<string> list = model.original.creatures_that_made_me_TRANSLATED;
+			if (list.Count >= 2)
+			{
+				WindowPrefabsControl.Instance.GetText("COMPANION-commands", "creature-constituents").text = list[0] + "+" + list[1];
+			}
+		}
+	}
+
+	private IEnumerator SetCompanionHatchPerkWhenReady(ActiveCompanion companion)
+	{
+		LiteModel model = null;
+		if (companion != null && companion.obj != null)
+		{
+			model = companion.obj.GetComponent<SharedCreature>().myCreatureModel;
+		}
+		while (model != null && !model.visuals_ready)
+		{
+			yield return null;
+		}
+		if (model != null && model.original != null)
+		{
+			BreedControl.Instance.text_perk.text = PerkControl.Instance.GetPerkDataForInfoDisplay(model.original.start_perk).full_name;
+			ResourceControl.Instance.AssignPerkSprite(model.original.start_perk, BreedControl.Instance.img_perk);
+		}
+	}
+
+	public string GetRandomName()
+	{
+		string path = "";
+		switch (TranslationControl.Instance.use_language)
+		{
+		case TranslationControl.languages.English:
+			path = "Lists/Companions - English Names";
+			break;
+		case TranslationControl.languages.Russian:
+			path = "Translations/lang-Russian/Russian-CommonNames";
+			break;
+		case TranslationControl.languages.Portuguese:
+			path = "Translations/lang-Portuguese/Portuguese-CommonNames";
+			break;
+		case TranslationControl.languages.Indonesian:
+			path = "Translations/lang-Indonesian/Indonesian-CommonNames";
+			break;
+		case TranslationControl.languages.Spanish:
+			path = "Translations/lang-Spanish/Spanish-CommonNames";
+			break;
+		case TranslationControl.languages.Thai:
+			path = "Translations/lang-Thai/Thai-CommonNames";
+			break;
+		case TranslationControl.languages.Arabic:
+			path = "Translations/lang-Arabic/Arabic-CommonNames";
+			break;
+		case TranslationControl.languages.German:
+			path = "Translations/lang-German/German-CommonNames";
+			break;
+		case TranslationControl.languages.Japanese:
+			path = "Translations/lang-Japanese/Japanese-CommonNames";
+			break;
+		case TranslationControl.languages.Korean:
+			path = "Translations/lang-Korean/Korean-CommonNames";
+			break;
+		case TranslationControl.languages.Polish:
+			path = "Translations/lang-Polish/Polish-CommonNames";
+			break;
+		case TranslationControl.languages.Turkish:
+			path = "Translations/lang-Turkish/Turkish-CommonNames";
+			break;
+		case TranslationControl.languages.Vietnamese:
+			path = "Translations/lang-Vietnamese/Vietnamese-CommonNames";
+			break;
+		case TranslationControl.languages.French:
+			path = "Translations/lang-French/French-CommonNames";
+			break;
+		case TranslationControl.languages.Italian:
+			path = "Translations/lang-Italian/Italian-CommonNames";
+			break;
+		}
+		string first = "";
+		bool file_exists = false;
+		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines(path, ref file_exists);
+		if (file_exists)
+		{
+			List<string> list = new List<string>();
+			foreach (string item in textFileLines)
+			{
+				if (!Startup.StringNullOrWhitespace(item))
+				{
+					list.Add(item);
+				}
+			}
+			first = list[UnityEngine.Random.Range(0, list.Count)];
+		}
+		string descriptor = "";
+		file_exists = false;
+		textFileLines = ResourceControl.Instance.GetTextFileLines("Lists/Companions - Descriptors", ref file_exists);
+		if (file_exists)
+		{
+			List<string> list2 = new List<string>();
+			foreach (string item2 in textFileLines)
+			{
+				if (!Startup.StringNullOrWhitespace(item2))
+				{
+					list2.Add(item2);
+				}
+			}
+			descriptor = list2[UnityEngine.Random.Range(0, list2.Count)];
+			if (TranslationControl.Instance.use_language != TranslationControl.languages.English)
+			{
+				descriptor = TranslationControl.Instance.TranslateGeneral(descriptor, "CommonDescriptors");
+			}
+		}
+		switch (TranslationControl.Instance.use_language)
+		{
+		case TranslationControl.languages.English:
+		case TranslationControl.languages.Russian:
+		case TranslationControl.languages.German:
+		case TranslationControl.languages.Korean:
+		case TranslationControl.languages.Polish:
+		case TranslationControl.languages.Turkish:
+			return descriptor + " " + first;
+		case TranslationControl.languages.Portuguese:
+		case TranslationControl.languages.Indonesian:
+		case TranslationControl.languages.Spanish:
+		case TranslationControl.languages.Arabic:
+		case TranslationControl.languages.Vietnamese:
+		case TranslationControl.languages.French:
+		case TranslationControl.languages.Italian:
+			return first + " " + descriptor;
+		case TranslationControl.languages.Thai:
+			return first + descriptor;
+		case TranslationControl.languages.Japanese:
+			return descriptor + first;
+		default:
+			return "???";
+		}
+	}
+
 	public void PressCompanionButton(int index)
 	{
 		PopupControl.Instance.SetButtonWasPressed();
@@ -252,8 +396,8 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		curr_companion_page = 0;
 		RedrawPage(0);
 		ActiveCompanion activeCompanion = active_companions[index];
-		WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-commands", "creature-name-header").text = activeCompanion.companion_name.ToUpper();
-		WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-commands", "creature-level").text = "Level " + activeCompanion.level;
+		WindowPrefabsControl.Instance.GetText("COMPANION-commands", "creature-name-header").text = activeCompanion.companion_name.ToUpper();
+		WindowPrefabsControl.Instance.GetText("COMPANION-commands", "creature-level").text = "Level " + activeCompanion.level;
 		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button0").GetComponent<CanvasGroup>().alpha = 1f;
 		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button1").GetComponent<CanvasGroup>().alpha = 1f;
 		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button4").GetComponent<CanvasGroup>().alpha = 0.4f;
@@ -269,37 +413,45 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button6").GetComponent<CanvasGroup>().alpha = alpha;
 		for (int i = 0; i < 12; i++)
 		{
-			string text = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button" + i).transform.Find("Text").GetComponent<Text>().text;
-			WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button" + i).transform.Find("Text").GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral(text, "GUI");
+			string text = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button" + i).transform.Find("Text").GetComponent<TextMeshProUGUI>().text;
+			WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "button" + i).transform.Find("Text").GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral(text, "GUI");
 		}
-		string text2 = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonL").transform.Find("Text").GetComponent<Text>().text;
-		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonL").transform.Find("Text").GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral(text2, "GUI");
-		string text3 = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonR").transform.Find("Text").GetComponent<Text>().text;
-		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonR").transform.Find("Text").GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral(text3, "GUI");
+		string text2 = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonL").transform.Find("Text").GetComponent<TextMeshProUGUI>().text;
+		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonL").transform.Find("Text").GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral(text2, "GUI");
+		string text3 = WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonR").transform.Find("Text").GetComponent<TextMeshProUGUI>().text;
+		WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "pageButtonR").transform.Find("Text").GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral(text3, "GUI");
 		List<string> list = new List<string>();
 		list.Add(activeCompanion.creature_A);
 		list.Add(activeCompanion.creature_B);
-		GameObject hybridLite = CreatureMorpher.Instance.GetHybridLite(list);
-		hybridLite.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
-		hybridLite.transform.SetParent(WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "model-go-here").transform);
-		hybridLite.transform.localRotation = Quaternion.Euler(0f, 220f, 0f);
-		hybridLite.transform.localPosition = Vector3.zero;
+		GameObject companion_GUI_model = CreatureMorpher.Instance.GetHybridLite_(list, LiteModel.context.companion_GUI_model, true, true);
+		companion_GUI_model.transform.SetParent(WindowPrefabsControl.Instance.GetObject("COMPANION-commands", "model-go-here").transform);
+		companion_GUI_model.transform.localRotation = Quaternion.Euler(0f, 220f, 0f);
+		int gui_lighting_layer = LayerMask.NameToLayer("GUI-lighting");
+		Action on_equipment_applied = delegate
+		{
+			if (companion_GUI_model != null)
+			{
+				ItemSprite.RecursiveApplyLayer(companion_GUI_model.transform, gui_lighting_layer, false);
+			}
+		};
 		if (activeCompanion.hat_.item_name != "" && inventory_ctr.Instance.GetItemType(activeCompanion.hat_) == inventory_ctr.inv_type_t.helmet)
 		{
-			hybridLite.GetComponent<LiteModel>().ApplyHat(activeCompanion.hat_, null);
+			companion_GUI_model.GetComponent<LiteModel>().ApplyHat(activeCompanion.hat_, null, on_equipment_applied);
 		}
 		if (activeCompanion.body_.item_name != "" && inventory_ctr.Instance.GetItemType(activeCompanion.body_) == inventory_ctr.inv_type_t.armor)
 		{
-			hybridLite.GetComponent<LiteModel>().ApplyArmor(activeCompanion.body_, null);
+			companion_GUI_model.GetComponent<LiteModel>().ApplyArmor(activeCompanion.body_, null, on_equipment_applied);
 		}
 		if (activeCompanion.hand_.item_name != "" && inventory_ctr.Instance.GetItemType(activeCompanion.hand_) == inventory_ctr.inv_type_t.holdable)
 		{
-			hybridLite.GetComponent<LiteModel>().ApplyWeapon(activeCompanion.hand_, null);
+			companion_GUI_model.GetComponent<LiteModel>().ApplyWeapon(activeCompanion.hand_, null, on_equipment_applied);
 		}
-		hybridLite.transform.localScale = Vector3.one * 170f;
-		hybridLite.GetComponent<LiteModel>().StartAnimation(0);
-		ItemSprite.RecursiveApplyLayer(hybridLite.transform, LayerMask.NameToLayer("GUI-lighting"), false);
-		WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-commands", "creature-constituents").text = hybridLite.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[0] + "+" + hybridLite.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[1];
+		companion_GUI_model.transform.localScale = Vector3.one * 170f;
+		CreatureMorpherUtils.Instance.SetLocalHeight(companion_GUI_model, Vector3.zero);
+		companion_GUI_model.GetComponent<LiteModel>().StartAnimation(0, -1f);
+		on_equipment_applied();
+		WindowPrefabsControl.Instance.GetText("COMPANION-commands", "creature-constituents").text = "";
+		StartCoroutine(SetCompanionConstituentsWhenReady(companion_GUI_model));
 		Image image = WindowPrefabsControl.Instance.GetImage("COMPANION-commands", "exp-fg");
 		float num = WindowPrefabsControl.Instance.GetImage("COMPANION-commands", "exp-bg").rectTransform.sizeDelta.x * ((float)activeCompanion.curr_exp / (float)activeCompanion.next_exp);
 		image.rectTransform.sizeDelta = new Vector2(num, image.rectTransform.sizeDelta.y);
@@ -313,7 +465,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		if (active_companions.Count > 0 && active_companions[0].obj != null)
 		{
 			companion_nib_0.SetActive(true);
-			companion_nib_0.transform.Find("name").GetComponent<Text>().text = active_companions[0].companion_name;
+			companion_nib_0.transform.Find("name").GetComponent<TextMeshProUGUI>().text = active_companions[0].companion_name;
 			Image component = companion_nib_0.transform.Find("happy").GetComponent<Image>();
 			Sprite[] overhead_logos = DevBuildControl.Instance.overhead_logos;
 			int wait_icon = active_companions[0].wait_icon;
@@ -329,12 +481,12 @@ public class CompanionController : MonoBehaviour, OrderedStart
 				companion_nib_0.transform.Find("healthbar bg").Find("healthbar").GetComponent<Image>().color = col_info_icon_bar;
 			}
 			int wait_iconb = active_companions[0].wait_icon;
-			companion_nib_0.transform.Find("name").GetComponent<Text>().color = ((wait_iconb == 1) ? col_info_icon_text : col_happy_icon_text);
+			companion_nib_0.transform.Find("name").GetComponent<TextMeshProUGUI>().color = ((wait_iconb == 1) ? col_info_icon_text : col_happy_icon_text);
 		}
 		if (active_companions.Count > 1 && active_companions[1].obj != null)
 		{
 			companion_nib_1.SetActive(true);
-			companion_nib_1.transform.Find("name").GetComponent<Text>().text = active_companions[1].companion_name;
+			companion_nib_1.transform.Find("name").GetComponent<TextMeshProUGUI>().text = active_companions[1].companion_name;
 			Image component2 = companion_nib_1.transform.Find("happy").GetComponent<Image>();
 			Sprite[] overhead_logos2 = DevBuildControl.Instance.overhead_logos;
 			int wait_icon2 = active_companions[1].wait_icon;
@@ -350,7 +502,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 				companion_nib_1.transform.Find("healthbar bg").Find("healthbar").GetComponent<Image>().color = col_info_icon_bar;
 			}
 			int wait_icon2b = active_companions[1].wait_icon;
-			companion_nib_1.transform.Find("name").GetComponent<Text>().color = ((wait_icon2b == 1) ? col_info_icon_text : col_happy_icon_text);
+			companion_nib_1.transform.Find("name").GetComponent<TextMeshProUGUI>().color = ((wait_icon2b == 1) ? col_info_icon_text : col_happy_icon_text);
 		}
 	}
 
@@ -401,9 +553,9 @@ public class CompanionController : MonoBehaviour, OrderedStart
 
 	public void PressCommandAttack()
 	{
-		WindowControl.Instance.CloseMiniwindow(false);
+		WindowControl.Instance.CloseMiniwindow(false, true);
 		PopupControl.Instance.SetButtonWasPressed();
-		GameController.Instance.is_picking_companion_target = true;
+		MovementInteractionControl.Instance.BeginPickCompanionTarget();
 		ConstructionControl.Instance.click_to_place.SetActive(true);
 		ConstructionControl.Instance.click_to_place_txt.text = "Pick a target";
 		ConstructionControl.Instance.ShowDoneButton("CANCEL", ConstructionControl.button_state.COMPANION_ATTACK);
@@ -411,9 +563,9 @@ public class CompanionController : MonoBehaviour, OrderedStart
 
 	public void PressCommandWalk()
 	{
-		WindowControl.Instance.CloseMiniwindow(false);
+		WindowControl.Instance.CloseMiniwindow(false, true);
 		PopupControl.Instance.SetButtonWasPressed();
-		GameController.Instance.is_picking_companion_walk_location = true;
+		MovementInteractionControl.Instance.BeginPickCompanionWalkLocation();
 		ConstructionControl.Instance.click_to_place.SetActive(true);
 		ConstructionControl.Instance.click_to_place_txt.text = "Pick a location";
 		ConstructionControl.Instance.ShowDoneButton("CANCEL", ConstructionControl.button_state.COMPANION_MOVE);
@@ -440,7 +592,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		ActiveCompanion currSelectedCompanion = GetCurrSelectedCompanion();
 		if (!currSelectedCompanion.is_temp_companion)
 		{
-			WindowControl.Instance.CloseMiniwindow(false);
+			WindowControl.Instance.CloseMiniwindow(false, false);
 			PopupControl.Instance.SetButtonWasPressed();
 			ExtraInventoryData extraDataCopy = currSelectedCompanion.companion_item.GetExtraDataCopy();
 			extraDataCopy.SetString("companion_mode", "wait");
@@ -461,7 +613,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		{
 			WindowPrefabsControl.Instance.GetScreen("COMPANION-commands").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.CreateScreen("COMPANION-rename", WindowPrefabsControl.build_into_t.mini_window);
-			WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-rename", "desc-text").text = "Type a new name for '" + selected_companion_name + "'";
+			WindowPrefabsControl.Instance.GetText("COMPANION-rename", "desc-text").text = "Type a new name for '" + selected_companion_name + "'";
 		}
 		else
 		{
@@ -479,16 +631,16 @@ public class CompanionController : MonoBehaviour, OrderedStart
 			WindowPrefabsControl.Instance.CreateScreen("COMPANION-advanced", WindowPrefabsControl.build_into_t.mini_window);
 			for (int i = 0; i < 11; i++)
 			{
-				string text = WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-advanced", "translate" + i).GetComponent<Text>().text;
-				WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-advanced", "translate" + i).GetComponent<Text>().text = TranslationControl.Instance.TranslateGeneral(text, "CompanionsEtc");
+				string text = WindowPrefabsControl.Instance.GetText("COMPANION-advanced", "translate" + i).GetComponent<TextMeshProUGUI>().text;
+				WindowPrefabsControl.Instance.GetText("COMPANION-advanced", "translate" + i).GetComponent<TextMeshProUGUI>().text = TranslationControl.Instance.TranslateGeneral(text, "CompanionsEtc");
 			}
 			behaviour_tab_selected = 0;
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_1").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message1);
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_2").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message2);
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_3").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message3);
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_4").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message4);
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_1").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.guard_message1);
-			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_2").GetComponent<InputField>().SetTextWithoutNotify(currSelectedCompanion.guard_message2);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_1").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message1);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_2").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message2);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_3").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message3);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_4").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.wait_message4);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_1").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.guard_message1);
+			WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_2").GetComponent<TMP_InputField>().SetTextWithoutNotify(currSelectedCompanion.guard_message2);
 			curr_wait_icon_selected = currSelectedCompanion.wait_icon;
 			RedrawWaitLogo();
 			attack_XP_orbs_selected = currSelectedCompanion.attack_xp_orbs;
@@ -511,12 +663,12 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		if (attack_XP_orbs_selected)
 		{
 			WindowPrefabsControl.Instance.GetImage("COMPANION-advanced", "option_xp_orb_button").color = col_switcher_YES;
-			WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-advanced", "option_xp_orb_text").text = "YES";
+			WindowPrefabsControl.Instance.GetText("COMPANION-advanced", "option_xp_orb_text").text = "YES";
 		}
 		else
 		{
 			WindowPrefabsControl.Instance.GetImage("COMPANION-advanced", "option_xp_orb_button").color = col_switcher_NO;
-			WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-advanced", "option_xp_orb_text").text = "NO";
+			WindowPrefabsControl.Instance.GetText("COMPANION-advanced", "option_xp_orb_text").text = "NO";
 		}
 	}
 
@@ -553,12 +705,12 @@ public class CompanionController : MonoBehaviour, OrderedStart
 	{
 		if (save)
 		{
-			string text = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_1").GetComponent<InputField>().text;
-			string text2 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_2").GetComponent<InputField>().text;
-			string text3 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_3").GetComponent<InputField>().text;
-			string text4 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_4").GetComponent<InputField>().text;
-			string text5 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_1").GetComponent<InputField>().text;
-			string text6 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_2").GetComponent<InputField>().text;
+			string text = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_1").GetComponent<TMP_InputField>().text;
+			string text2 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_2").GetComponent<TMP_InputField>().text;
+			string text3 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_3").GetComponent<TMP_InputField>().text;
+			string text4 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "wait_message_4").GetComponent<TMP_InputField>().text;
+			string text5 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_1").GetComponent<TMP_InputField>().text;
+			string text6 = WindowPrefabsControl.Instance.GetObject("COMPANION-advanced", "guard_message_2").GetComponent<TMP_InputField>().text;
 			ActiveCompanion currSelectedCompanion = GetCurrSelectedCompanion();
 			ExtraInventoryData extraDataCopy = currSelectedCompanion.companion_item.GetExtraDataCopy();
 			extraDataCopy.SetString("wait_message1", text);
@@ -611,7 +763,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 
 	public void PressAcceptOnRename()
 	{
-		string input_text = WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-rename", "new-name-text").text;
+		string input_text = WindowPrefabsControl.Instance.GetText("COMPANION-rename", "new-name-text").text;
 		if (Startup.StringNullOrWhitespace(input_text))
 		{
 			return;
@@ -631,7 +783,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 
 	public void RenameCompanionManually(string rename_to)
 	{
-		WindowPrefabsControl.Instance.GetTextLegacy("COMPANION-commands", "creature-name-header").text = rename_to.ToUpper();
+		WindowPrefabsControl.Instance.GetText("COMPANION-commands", "creature-name-header").text = rename_to.ToUpper();
 		ActiveCompanion currSelectedCompanion = GetCurrSelectedCompanion();
 		ExtraInventoryData extraDataCopy = currSelectedCompanion.companion_item.GetExtraDataCopy();
 		extraDataCopy.SetString("npc_display_name", rename_to);
@@ -641,7 +793,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		currSelectedCompanion.obj.GetComponent<SharedCreature>().AssignOverheadName(rename_to, overheadNameColor);
 		SaveActiveCompanions();
 		RedrawCompanionNibs();
-		GameServerSender.Instance.SendRenameCompanion(currSelectedCompanion.combat_name, rename_to);
 		short globalShort = PlayerData.Instance.GetGlobalShort("GEMS");
 		PlayerData.Instance.SetGlobalShort("GEMS", globalShort - 2);
 	}
@@ -680,7 +831,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		currSelectedCompanion.obj.GetComponent<SharedCreature>().body_ = currSelectedCompanion.body_;
 		currSelectedCompanion.obj.GetComponent<SharedCreature>().hand_ = currSelectedCompanion.hand_;
 		currSelectedCompanion.obj.GetComponent<SharedCreature>().OnEquipmentChanged();
-		GameServerSender.Instance.SendCompanionChangeEquip(currSelectedCompanion.combat_name, currSelectedCompanion.hat_, currSelectedCompanion.body_, currSelectedCompanion.hand_);
 	}
 
 	public void DeleteAllActiveCompanions()
@@ -693,9 +843,8 @@ public class CompanionController : MonoBehaviour, OrderedStart
 	{
 		if (companion == null) return;
 		RemoveActiveCompanionAt(companion.hatch_index);
-		if (companion.obj != null) Object.Destroy(companion.obj);
+		if (companion.obj != null) UnityEngine.Object.Destroy(companion.obj);
 		RedrawCompanionNibs();
-		GameServerSender.Instance.SendDestroyCompanion(companion.combat_name);
 	}
 
 	public ActiveCompanion GetCurrSelectedCompanion()
@@ -758,7 +907,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 			active_companions.Add(activeCompanion);
 			SaveActiveCompanions();
 			CreateSingleCompanion(activeCompanion, new Vector3((float)(interacting_element_innerX + interacting_element_chunkX * 10) + 0.5f, SharedCreature.H, (float)(interacting_element_innerZ + interacting_element_chunkZ * 10) + 0.5f));
-			GameServerSender.Instance.SendCreatedLocalMob(activeCompanion.combat_name);
 		}
 	}
 
@@ -791,7 +939,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 			RemoveActiveCompanionAt(activeCompanion.hatch_index);
 			if (activeCompanion.obj != null)
 			{
-				Object.Destroy(activeCompanion.obj);
+				UnityEngine.Object.Destroy(activeCompanion.obj);
 			}
 		}
 	}
@@ -826,7 +974,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		ChunkControl.Instance.GetChunkString(ChunkControl.Instance.player_zone, interacting_element_chunkX, interacting_element_chunkZ);
 		ChunkElement remove_element = new ChunkElement(GameController.Instance.interacting_element_item, GameController.Instance.interacting_element_rot);
 		ConstructionControl.Instance.PlayerRemoveAt(remove_element, ChunkControl.Instance.player_zone, interacting_element_chunkX, interacting_element_chunkZ, interacting_element_innerX, interacting_element_innerZ, ConstructionControl.remove_context.self_remove, ConstructionControl.GenerateCacheKey());
-		GameServerSender.Instance.SendCreatedLocalMob(activeCompanion.combat_name);
 	}
 
 	private void SaveCompanionList(List<InventoryItem> companion_item_list, PlayerData.filename_t filename_t)
@@ -856,7 +1003,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		Color color = MobControl.Instance.GetOverheadNameColor(companion.creature_A + companion.creature_B);
 		companion.obj.GetComponent<SharedCreature>().AssignOverheadName(input, color);
 		RedrawCompanionNibs();
-		GameServerSender.Instance.SendRenameCompanion(companion.combat_name, input);
 	}
 
 	public void SaveActiveCompanions()
@@ -885,7 +1031,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		{
 			GameObject last = trail_nodes__[trail_nodes__.Count - 1];
 			trail_nodes__.Remove(last);
-			Object.Destroy(last);
+			UnityEngine.Object.Destroy(last);
 		}
 	}
 
@@ -903,7 +1049,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		Quaternion rotation = Quaternion.Euler(0f, 268f, 0f);
 		GameController.Instance.player.transform.rotation = rotation;
 		GameController.Instance.player.GetComponent<SharedCreature>().SnapSpotterRotation(rotation);
-		EGG = Object.Instantiate(type_animatedEgg);
+		EGG = UnityEngine.Object.Instantiate(type_animatedEgg);
 		int index = active_companions.Count * 2 + 1;
 		if (index >= trail_nodes__.Count) index = trail_nodes__.Count - 1;
 		Vector3 position = trail_nodes__[index].transform.position;
@@ -925,49 +1071,13 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		EGG.GetComponent<CompanionEgg>().VisuallyCrackEgg();
 		GameController.Instance.GetComponent<GameController>().sound_crackshell();
 		GameController.Instance.GetComponent<GameController>().animation_sound_levelScreenAppear();
-		string first = "";
-		string path = "";
-		switch (TranslationControl.Instance.use_language)
-		{
-		case TranslationControl.languages.English: path = "Lists/Companions - English Names"; break;
-		case TranslationControl.languages.Russian: path = "lang-Russian/Russian-CommonNames"; break;
-		case TranslationControl.languages.Portuguese: path = "lang-Portuguese/Portuguese-CommonNames"; break;
-		case TranslationControl.languages.Indonesian: path = "lang-Indonesian/Indonesian-CommonNames"; break;
-		case TranslationControl.languages.Spanish: path = "lang-Spanish/Spanish-CommonNames"; break;
-		case TranslationControl.languages.Thai: path = "lang-Thai/Thai-CommonNames"; break;
-		}
-		bool exists = false;
-		List<string> lines = ResourceControl.Instance.GetTextFileLines(path, ref exists);
-		if (exists)
-		{
-			List<string> names = new List<string>();
-			foreach (string line in lines) if (!Startup.StringNullOrWhitespace(line)) names.Add(line);
-			first = names[Random.Range(0, names.Count)];
-		}
-		string descriptor = "";
-		exists = false;
-		lines = ResourceControl.Instance.GetTextFileLines("Lists/Companions - Descriptors", ref exists);
-		if (exists)
-		{
-			List<string> names = new List<string>();
-			foreach (string line in lines) if (!Startup.StringNullOrWhitespace(line)) names.Add(line);
-			descriptor = names[Random.Range(0, names.Count)];
-			if (TranslationControl.Instance.use_language != TranslationControl.languages.English) descriptor = TranslationControl.Instance.TranslateGeneral(descriptor, "CommonDescriptors");
-		}
-		string name = "???";
-		switch (TranslationControl.Instance.use_language)
-		{
-		case TranslationControl.languages.English:
-		case TranslationControl.languages.Russian: name = descriptor + " " + first; break;
-		case TranslationControl.languages.Portuguese:
-		case TranslationControl.languages.Indonesian:
-		case TranslationControl.languages.Spanish: name = first + " " + descriptor; break;
-		case TranslationControl.languages.Thai: name = first + descriptor; break;
-		}
+		string name = GetRandomName();
 		BreedControl.Instance.SetBannerText(name, "");
 		BreedControl.Instance.ShowBanners(BreedControl.banner_type.companion);
-		if (animal1 == "") animal1 = CreatureMorpher.Instance.GetRandomCreature();
-		if (animal2 == "") animal2 = CreatureMorpher.Instance.GetRandomCreature();
+		BreedControl.Instance.text_perk.text = "???";
+		ResourceControl.Instance.AssignPerkSprite("_blank", BreedControl.Instance.img_perk);
+		if (animal1 == "") animal1 = CreatureMorpherUtils.Instance.GetRandomCreature();
+		if (animal2 == "") animal2 = CreatureMorpherUtils.Instance.GetRandomCreature();
 		string combat = ShopControl.RandomString();
 		int pocket = ConstructionControl.Instance.GetNewUniqueId(true);
 		ActiveCompanion companion = new ActiveCompanion();
@@ -976,10 +1086,10 @@ public class CompanionController : MonoBehaviour, OrderedStart
 		active_companions.Add(companion);
 		SaveActiveCompanions();
 		CreateSingleCompanion(companion, EGG.transform.position);
-		GameServerSender.Instance.SendCreatedLocalMob(combat);
 		yield return new WaitForSeconds(0.02f);
 		BreedControl.Instance.AdjustCamHeightToCreatureHeight(companion.obj.GetComponent<SharedCreature>().myCreatureModel.gameObject, false);
 		companion.obj.GetComponent<SharedCreature>().myCreatureModel.StartAnimation(0, -1f);
+		StartCoroutine(SetCompanionHatchPerkWhenReady(companion));
 		yield return new WaitForSeconds(2.5f);
 	}
 
@@ -998,7 +1108,6 @@ public class CompanionController : MonoBehaviour, OrderedStart
 				the_companion.obj.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
 				the_companion.obj.GetComponent<Combatant>().GainSomeHPOnLevelup();
 				exp -= next;
-				GameServerSender.Instance.SendUpdateCreatureStats(the_companion.obj.GetComponent<Combatant>().combat_name, "");
 				next = new_next;
 			} while (exp >= next);
 			the_companion.obj.GetComponent<SharedCreature>().ShowLevelupParticles(true, 0.6f);
@@ -1016,7 +1125,7 @@ public class CompanionController : MonoBehaviour, OrderedStart
 	{
 		if (!companion.is_temp_companion) AddDeadCompanion(companion.companion_item);
 		RemoveActiveCompanionAt(companion.hatch_index);
-		if (WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.companion_commands) WindowControl.Instance.CloseMiniwindow(true);
+		if (WindowControl.Instance.curr_miniwindow == WindowControl.miniwindow_type_t.companion_commands) WindowControl.Instance.CloseMiniwindow(true, true);
 		GameplayGUIControl.Instance.ShowNotif("<color=#aaaaaa>" + companion.companion_name + " died</color>", companion_died_ico, new OnNotifClick(OnNotifClick.type.none));
 		RedrawCompanionNibs();
 	}

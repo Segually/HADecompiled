@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class DevBuildControl : MonoBehaviour, OrderedStart
 {
@@ -126,6 +125,8 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 
 	public void Start_1()
 	{
+		ReloadNPCMusicboxesFromTextFile();
+		EnsureNPCMusicboxFallback();
 	}
 
 	public void PressClearPaintsFromMemory()
@@ -267,16 +268,16 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 		switch (view_rot)
 		{
 		case 0:
-			GameController.Instance.cam_angle = new Vector3(5f, 15f, -5f);
+			CameraAnglesControl.Instance.cam_angle = new Vector3(5f, 15f, -5f);
 			break;
 		case 1:
-			GameController.Instance.cam_angle = new Vector3(5f, 15f, 5f);
+			CameraAnglesControl.Instance.cam_angle = new Vector3(5f, 15f, 5f);
 			break;
 		case 2:
-			GameController.Instance.cam_angle = new Vector3(-5f, 15f, 5f);
+			CameraAnglesControl.Instance.cam_angle = new Vector3(-5f, 15f, 5f);
 			break;
 		case 3:
-			GameController.Instance.cam_angle = new Vector3(-5f, 15f, -5f);
+			CameraAnglesControl.Instance.cam_angle = new Vector3(-5f, 15f, -5f);
 			break;
 		}
 		Debug.Log("view_rot=" + view_rot);
@@ -324,7 +325,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 	private void ShowObjectSelectScreen(string header_str)
 	{
 		WindowPrefabsControl.Instance.CreateScreen("dev - object pick", WindowPrefabsControl.build_into_t.GAME_CTR);
-		WindowPrefabsControl.Instance.GetTextMeshPro("dev - object pick", "header_text").text = header_str;
+		WindowPrefabsControl.Instance.GetText("dev - object pick", "header_text").text = header_str;
 		curr_shortcut_function = enter_shortcut_function.accept_object;
 		GameObject screen = WindowPrefabsControl.Instance.GetScreen("dev - object pick");
 		for (int i = 0; i < recently_used.Count; i++)
@@ -531,13 +532,13 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 	private void CreateToolHeader(string main_str, string sub_str)
 	{
 		WindowPrefabsControl.Instance.CreateScreen("dev - top text", WindowPrefabsControl.build_into_t.GAME_CTR);
-		WindowPrefabsControl.Instance.GetTextMeshPro("dev - top text", "header_text").text = "<color=#ffffff>" + main_str + "</color>\n" + sub_str;
+		WindowPrefabsControl.Instance.GetText("dev - top text", "header_text").text = "<color=#ffffff>" + main_str + "</color>\n" + sub_str;
 	}
 
 	private void CreateCancelButton(string cancel_str)
 	{
 		WindowPrefabsControl.Instance.CreateScreen("dev - bottom cancel", WindowPrefabsControl.build_into_t.GAME_CTR);
-		WindowPrefabsControl.Instance.GetTextMeshPro("dev - bottom cancel", "cancel_text").text = cancel_str;
+		WindowPrefabsControl.Instance.GetText("dev - bottom cancel", "cancel_text").text = cancel_str;
 	}
 
 	public void PressCancelOnUsingTool()
@@ -658,12 +659,12 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 	{
 		if (Application.isEditor)
 		{
-			if (GamepadInput.Instance.GetKeyDown(Key.R) && is_placing_items && curr_selected_tool != "modify_data" && curr_selected_tool != "lock" && !GameServerConnector.Instance.FullyInGame())
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.R) && is_placing_items && curr_selected_tool != "modify_data" && curr_selected_tool != "lock")
 			{
 				place_rot = ((place_rot + 1 < 4) ? (place_rot + 1) : 0);
 				dev_mouse_obj.transform.Rotate(Vector3.up, 90f);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Enter))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Return))
 			{
 				if (curr_shortcut_function == enter_shortcut_function.close_tool_mode)
 				{
@@ -675,7 +676,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 				}
 			}
 		}
-		if (!is_placing_items || GameServerConnector.Instance.FullyInGame() || (!Mouse.current.leftButton.wasPressedThisFrame && !Mouse.current.rightButton.wasPressedThisFrame) || PopupControl.Instance.GetButtonWasPressed())
+		if (!is_placing_items || (!GamepadInput.Instance.GetLMBDown() && !GamepadInput.Instance.GetRMBDown()) || PopupControl.Instance.GetButtonWasPressed())
 		{
 			return;
 		}
@@ -689,7 +690,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 		int num4 = (int)num;
 		int num5 = (int)num2;
 		int num6 = (int)chunkCoords.z;
-		if (Mouse.current.leftButton.wasPressedThisFrame)
+		if (GamepadInput.Instance.GetLMBDown())
 		{
 			QuestBuildableFile questBuildableFile = LoadQuestBuildableFile(text);
 			if (curr_selected_tool == "paint" || curr_selected_tool == "stamp")
@@ -774,7 +775,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 					mod_chunkX = num3;
 					mod_chunkZ = num6;
 					WindowPrefabsControl.Instance.CreateScreen("dev - modify obj data", WindowPrefabsControl.build_into_t.GAME_CTR);
-					WindowPrefabsControl.Instance.GetTextMeshPro("dev - modify obj data", "header_text").text = "<color=#ffffff>Modifying: </color>" + buildable_entry2.item_name;
+					WindowPrefabsControl.Instance.GetText("dev - modify obj data", "header_text").text = "<color=#ffffff>Modifying: </color>" + buildable_entry2.item_name;
 					TMP_InputField component = WindowPrefabsControl.Instance.GetObject("dev - modify obj data", "input").GetComponent<TMP_InputField>();
 					string text3 = "";
 					foreach (string extra_datum in buildable_entry2.extra_data)
@@ -792,7 +793,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 						return;
 					}
 					gameObject.SetActive(true);
-					WindowPrefabsControl.Instance.GetTextMeshPro("dev - modify obj data", "tooltip_text").text = System.IO.File.ReadAllText(path);
+					WindowPrefabsControl.Instance.GetText("dev - modify obj data", "tooltip_text").text = System.IO.File.ReadAllText(path);
 					return;
 				}
 				return;
@@ -838,7 +839,7 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 		}
 		else
 		{
-			if (!Mouse.current.rightButton.wasPressedThisFrame || !(curr_selected_tool == "build"))
+			if (!GamepadInput.Instance.GetRMBDown() || !(curr_selected_tool == "build"))
 			{
 				return;
 			}
@@ -945,5 +946,193 @@ public class DevBuildControl : MonoBehaviour, OrderedStart
 			lines.Add("");
 		}
 		System.IO.File.WriteAllLines(save_path, lines.ToArray());
+	}
+
+
+	public const string NPCMusicBoxesTextFile = "MusicBoxes";
+
+
+	public const string NPCMusicBoxesTextAssetPath = "Assets/SYNCHRONOUS/TextFiles/MusicBoxes.txt";
+
+
+	public void ReloadNPCMusicboxesFromTextFile()
+	{
+		if (ResourceControl.Instance == null)
+		{
+			return;
+		}
+		bool file_exists = false;
+		string textFile = ResourceControl.Instance.GetTextFile(NPCMusicBoxesTextFile, ".txt", ref file_exists);
+		if (file_exists)
+		{
+			NPC_musicbox[] array = ParseNPCMusicboxesText(textFile, NPC_musicboxes);
+			if (array != null && array.Length != 0)
+			{
+				NPC_musicboxes = array;
+			}
+		}
+	}
+
+
+	private void EnsureNPCMusicboxFallback()
+	{
+		if (NPC_musicboxes == null || NPC_musicboxes.Length == 0)
+		{
+			NPC_musicbox nPC_musicbox = default(NPC_musicbox);
+			nPC_musicbox.name = "NONE";
+			nPC_musicbox.unique_id = 9000;
+			nPC_musicbox.song_filename = "";
+			nPC_musicbox.sale_name = "";
+			nPC_musicbox.sale_col = Color.black;
+			NPC_musicboxes = new NPC_musicbox[1] { nPC_musicbox };
+		}
+	}
+
+
+	public static NPC_musicbox[] ParseNPCMusicboxesText(string text, NPC_musicbox[] fallback)
+	{
+		if (Startup.StringNullOrWhitespace(text))
+		{
+			return fallback;
+		}
+		List<NPC_musicbox> list = new List<NPC_musicbox>();
+		NPC_musicbox item = default(NPC_musicbox);
+		item.sale_col = Color.black;
+		bool flag = false;
+		using (System.IO.StringReader stringReader = new System.IO.StringReader(text))
+		{
+			string text2;
+			while ((text2 = stringReader.ReadLine()) != null)
+			{
+				string text3 = text2.Trim();
+				if (Startup.StringNullOrWhitespace(text3) || text3.StartsWith("#"))
+				{
+					continue;
+				}
+				if (text3 == "[MusicBox]")
+				{
+					if (flag)
+					{
+						list.Add(item);
+					}
+					item = default(NPC_musicbox);
+					item.sale_col = Color.black;
+					flag = true;
+				}
+				else
+				{
+					if (!flag)
+					{
+						continue;
+					}
+					int num = text3.IndexOf('=');
+					if (num != -1)
+					{
+						string text4 = text3.Substring(0, num).Trim();
+						string text5 = text3.Substring(num + 1).Trim();
+						if (text4 == "name")
+						{
+							item.name = text5;
+						}
+						else if (text4 == "unique_id")
+						{
+							item.unique_id = ParseIntInvariant(text5);
+						}
+						else if (text4 == "song_filename")
+						{
+							item.song_filename = text5;
+						}
+						else if (text4 == "sale_name")
+						{
+							item.sale_name = text5;
+						}
+						else if (text4 == "sale_col")
+						{
+							item.sale_col = ParseColorInvariant(text5);
+						}
+					}
+				}
+			}
+		}
+		if (flag)
+		{
+			list.Add(item);
+		}
+		return (list.Count != 0) ? list.ToArray() : fallback;
+	}
+
+
+	public static string SerializeNPCMusicboxesText(NPC_musicbox[] songs)
+	{
+		System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+		stringBuilder.AppendLine("# Index in this file is npc_record_index. Keep NONE at index 0.");
+		for (int i = 0; i < songs.Length; i++)
+		{
+			NPC_musicbox nPC_musicbox = songs[i];
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("[MusicBox]");
+			stringBuilder.Append("name=").AppendLine(CleanMusicBoxTextValue(nPC_musicbox.name));
+			stringBuilder.Append("unique_id=").AppendLine(nPC_musicbox.unique_id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			stringBuilder.Append("song_filename=").AppendLine(CleanMusicBoxTextValue(nPC_musicbox.song_filename));
+			stringBuilder.Append("sale_name=").AppendLine(CleanMusicBoxTextValue(nPC_musicbox.sale_name));
+			stringBuilder.Append("sale_col=").Append(FormatFloatInvariant(nPC_musicbox.sale_col.r)).Append(",")
+				.Append(FormatFloatInvariant(nPC_musicbox.sale_col.g))
+				.Append(",")
+				.Append(FormatFloatInvariant(nPC_musicbox.sale_col.b))
+				.Append(",")
+				.AppendLine(FormatFloatInvariant(nPC_musicbox.sale_col.a));
+		}
+		return stringBuilder.ToString();
+	}
+
+
+	private static int ParseIntInvariant(string value)
+	{
+		int result;
+		int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out result);
+		return result;
+	}
+
+
+	private static Color ParseColorInvariant(string value)
+	{
+		string[] array = value.Split(',');
+		if (array.Length < 3)
+		{
+			return Color.black;
+		}
+		float a = 1f;
+		float r = ParseFloatInvariant(array[0]);
+		float g = ParseFloatInvariant(array[1]);
+		float b = ParseFloatInvariant(array[2]);
+		if (array.Length > 3)
+		{
+			a = ParseFloatInvariant(array[3]);
+		}
+		return new Color(r, g, b, a);
+	}
+
+
+	private static float ParseFloatInvariant(string value)
+	{
+		float result;
+		float.TryParse(value.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out result);
+		return result;
+	}
+
+
+	private static string FormatFloatInvariant(float value)
+	{
+		return value.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+
+	private static string CleanMusicBoxTextValue(string value)
+	{
+		if (value == null)
+		{
+			return "";
+		}
+		return value.Replace("\r", " ").Replace("\n", " ").Replace("\t", " ").Trim();
 	}
 }

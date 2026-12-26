@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class CompanionMerchantWindow : MonoBehaviour
 {
@@ -33,21 +34,21 @@ public class CompanionMerchantWindow : MonoBehaviour
 
 	public GameObject page_accept;
 
-	public Text text_vendor_description;
+	public TextMeshProUGUI text_vendor_description;
 
-	public Text text_example_items;
+	public TextMeshProUGUI text_example_items;
 
-	public Text text_description;
+	public TextMeshProUGUI text_description;
 
-	public Text text_dialogue;
+	public TextMeshProUGUI text_dialogue;
 
 	private List<GameObject> instantiated_merchant_nibs = new List<GameObject>();
 
-	public InputField dialogue1;
+	public TMP_InputField dialogue1;
 
-	public InputField dialogue2;
+	public TMP_InputField dialogue2;
 
-	public Text header_text;
+	public TextMeshProUGUI header_text;
 
 	public Image header_merchant_icon;
 
@@ -69,9 +70,9 @@ public class CompanionMerchantWindow : MonoBehaviour
 
 	public Image gem_icon_on_accept;
 
-	public Text gem_text_on_accept;
+	public TextMeshProUGUI gem_text_on_accept;
 
-	public Text accept_button_text;
+	public TextMeshProUGUI accept_button_text;
 
 	private int clicked_nib_id = -1;
 
@@ -172,7 +173,7 @@ public class CompanionMerchantWindow : MonoBehaviour
 		extraDataCopy.SetString("merchant_type", vendor_types[clicked_nib_id].file_name);
 		currSelectedCompanion.companion_item = new InventoryItem(currSelectedCompanion.companion_item.item_name, extraDataCopy);
 		CompanionController.Instance.SaveActiveCompanions();
-		WindowControl.Instance.CloseMiniwindow(false);
+		WindowControl.Instance.CloseMiniwindow(false, false);
 		PopupControl.Instance.SetButtonWasPressed();
 		ConstructionControl.Instance.EnterBuildMode(currSelectedCompanion.companion_item, Vector3.zero, 0, false);
 	}
@@ -353,13 +354,13 @@ public class CompanionMerchantWindow : MonoBehaviour
 				vendor_desc vendor_desc = vendor_types[num];
 				bool flag = currSelectedCompanion.companion_item.GetString("unlocked_merchant_type_" + vendor_desc.file_name) == "true";
 				instantiated_merchant_nibs[i].SetActive(true);
-				instantiated_merchant_nibs[i].transform.Find("Text and Images").Find("Title").GetComponent<Text>().text = vendor_desc.visual_name;
+				instantiated_merchant_nibs[i].transform.Find("Text and Images").Find("Title").GetComponent<TextMeshProUGUI>().text = vendor_desc.visual_name;
 				instantiated_merchant_nibs[i].GetComponent<Image>().color = (flag ? col_nib_unlocked : col_nib_locked);
 				if (!flag && vendor_desc.n_Gems != 0)
 				{
 					instantiated_merchant_nibs[i].transform.Find("gems_count").gameObject.SetActive(true);
 					instantiated_merchant_nibs[i].transform.Find("Gem_img").gameObject.SetActive(true);
-					instantiated_merchant_nibs[i].transform.Find("gems_count").GetComponent<Text>().text = "x" + vendor_desc.n_Gems;
+					instantiated_merchant_nibs[i].transform.Find("gems_count").GetComponent<TextMeshProUGUI>().text = "x" + vendor_desc.n_Gems;
 					instantiated_merchant_nibs[i].transform.Find("Text and Images").localPosition = new Vector3(0f, 30.9f, 0f);
 				}
 				else

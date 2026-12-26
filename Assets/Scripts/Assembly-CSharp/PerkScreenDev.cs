@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PerkScreenDev : MonoBehaviour
@@ -329,7 +328,7 @@ public class PerkScreenDev : MonoBehaviour
 		}
 		if (bumping)
 		{
-			if (GamepadInput.Instance.GetKeyDown(Key.LeftArrow) || GamepadInput.Instance.GetKeyDown(Key.A))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.LeftArrow) || GamepadInput.Instance.GetKeyDown(KeyCode.A))
 			{
 				if (move_list.Count == 0)
 				{
@@ -337,7 +336,7 @@ public class PerkScreenDev : MonoBehaviour
 				}
 				MoveAll(move_list, bump_direction.left);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.RightArrow) || GamepadInput.Instance.GetKeyDown(Key.D))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.RightArrow) || GamepadInput.Instance.GetKeyDown(KeyCode.D))
 			{
 				if (move_list.Count == 0)
 				{
@@ -345,7 +344,7 @@ public class PerkScreenDev : MonoBehaviour
 				}
 				MoveAll(move_list, bump_direction.right);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.UpArrow) || GamepadInput.Instance.GetKeyDown(Key.W))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.UpArrow) || GamepadInput.Instance.GetKeyDown(KeyCode.W))
 			{
 				if (move_list.Count == 0)
 				{
@@ -353,7 +352,7 @@ public class PerkScreenDev : MonoBehaviour
 				}
 				MoveAll(move_list, bump_direction.up);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.DownArrow) || GamepadInput.Instance.GetKeyDown(Key.S))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.DownArrow) || GamepadInput.Instance.GetKeyDown(KeyCode.S))
 			{
 				if (move_list.Count == 0)
 				{
@@ -366,11 +365,11 @@ public class PerkScreenDev : MonoBehaviour
 		{
 			return;
 		}
-		if (GamepadInput.Instance.GetMouseButtonDown())
+		if (GamepadInput.Instance.GetLMBDown())
 		{
 			PerkScreen.Instance.scrollwheel_releaseButtonTimeRemain = 13f;
 		}
-		if (PerkScreen.Instance.scrollwheel_releaseButtonTimeRemain <= 0f || !GamepadInput.Instance.GetMouseButtonUp())
+		if (PerkScreen.Instance.scrollwheel_releaseButtonTimeRemain <= 0f || !GamepadInput.Instance.GetLMBUp())
 		{
 			return;
 		}

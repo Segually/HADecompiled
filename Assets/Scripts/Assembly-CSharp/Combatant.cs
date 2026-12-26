@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class Combatant : MonoBehaviour
 {
@@ -76,15 +77,13 @@ public class Combatant : MonoBehaviour
 
 	public GameObject healthbar;
 
-	private IEnumerator animate_hit;
-
 	public IEnumerator disappearHealthbar;
 
 	private Image healthbarGreen;
 
 	private Image healthbarYellow;
 
-	private Text splatDmg;
+	private TextMeshProUGUI splatDmg;
 
 	private float yellow_X;
 
@@ -93,10 +92,6 @@ public class Combatant : MonoBehaviour
 	private float yellow_goto_X;
 
 	private float yellow_goto_width;
-
-	private Camera mainCamera;
-
-	private Vector2 hit_start_pos;
 
 	public static float min_target_scale = 0.8f;
 
@@ -141,6 +136,10 @@ public class Combatant : MonoBehaviour
 	public void OnDestroy()
 	{
 		Delete();
+		if (healthbar != null)
+		{
+			Object.Destroy(healthbar);
+		}
 		if (destroy_parent)
 		{
 			Object.Destroy(base.transform.parent.gameObject);
@@ -166,14 +165,13 @@ public class Combatant : MonoBehaviour
 	{
 		if (healthbar != null)
 		{
-			GameController.Instance.possible_destroy.Remove(healthbar);
 			Object.Destroy(healthbar);
 		}
 	}
 
 	private void CloseWindowsOnPlayerHit(int damage)
 	{
-		if (damage != 0 && !GameController.Instance.casting_projectile_at_enemy && !GameController.Instance.casting_projectile_at_ally && !GameController.Instance.picking_cast_custom_location)
+		if (damage != 0 && !MovementInteractionControl.Instance.DontCloseWindowsOnHurt())
 		{
 			WindowControl.Instance.CloseAllWindows();
 		}
@@ -192,7 +190,7 @@ public class Combatant : MonoBehaviour
 		return 0;
 	}
 
-	public void WasHit(int damage, GameObject attacker, bool missed, bool dodged, hit_col col_, bool send_hit, int fake_damage = -1)
+	public void WasHit(GameObject attacker, int damage, bool missed, bool dodged, hit_col col_, bool send_hit, int fake_damage = -1)
 	{
 		if (is_dead)
 		{
@@ -201,11 +199,11 @@ public class Combatant : MonoBehaviour
 		string text = combat_name;
 		if (attacker == GameController.Instance.player)
 		{
-			if (ConsoleControl.Instance.god_mode_enabled)
+			if (CreativeModeControl.PlayerHitsAreInstakill())
 			{
+				damage = Mathf.Max((int)hp, 9999);
+				fake_damage = damage;
 				col_ = hit_col.color_red;
-				damage = 9999;
-				fake_damage = 9999;
 			}
 			if (original_element_item.item_name == "Flagpole" && !CombatControl.Instance.shown_attack_flagpole_notif)
 			{
@@ -214,24 +212,23 @@ public class Combatant : MonoBehaviour
 				CombatControl.Instance.shown_attack_flagpole_notif = true;
 			}
 		}
-		bool flag = GameServerConnector.Instance.FullyInGame() && GameServerInterface.Instance.nearby_players.ContainsKey(text);
+		bool flag = false;
 		bool flag2 = CombatControl.Instance.HitAllowed(attacker, base.gameObject, flag);
 		if (!flag2)
 		{
 			fake_damage = 0;
 			col_ = hit_col.color_blue;
 			damage = 0;
+			missed = false;
 		}
 		byte netMobType = GetNetMobType(flag);
-		if (send_hit && GameServerConnector.Instance.FullyInGame())
-		{
-			GameServerSender.Instance.SendHitMob(text, damage, fake_damage, col_, flag2 && missed, dodged, attacker, netMobType, "");
-		}
 		if (base.gameObject == GameController.Instance.player)
 		{
 			CloseWindowsOnPlayerHit(damage);
 		}
-		ShowVisualSplat(col_, damage, fake_damage, flag2 && missed, dodged);
+		PlaySplatSfx();
+		ShowVisualSplat(col_, damage, fake_damage, missed, dodged);
+		AnimateHitPoof();
 		if (mob_type == TYPE_T.creature)
 		{
 			SharedCreature component = GetComponent<SharedCreature>();
@@ -262,9 +259,13 @@ public class Combatant : MonoBehaviour
 			case "Dark Hasta":
 			case "Dark SwirlSword":
 			case "Dark Scythe":
+			case "Dark MachineGun":
+			case "Dark Sniper":
 			case "Ancient SwirlSword":
 			case "Ancient Scythe":
 			case "Ancient Lance":
+			case "Ancient Bazooka":
+			case "Ancient Sniper":
 				if (Random.value < 0.01f)
 				{
 					flag3 = true;
@@ -272,6 +273,7 @@ public class Combatant : MonoBehaviour
 				break;
 			case "Spirit Scythe":
 			case "Spirit Lance":
+			case "Spirit Bazooka":
 				if (Random.value < 0.01f)
 				{
 					flag4 = true;
@@ -288,12 +290,10 @@ public class Combatant : MonoBehaviour
 				{
 					WindowPrefabsControl.Instance.GetScreen("QUEST COUNTDOWN").GetComponent<QuestCountdown>().IncreaseKills();
 				}
-				GameServerSender.Instance.SendMobDie(text, 0.5f, 0f, origin_zone, origin_chunkX, origin_chunkZ, origin_innerX, origin_innerZ, respawn_secs, attacker, netMobType, darksword_kill: false, aether_banish: false, original_element_item, "");
 				Die(attacker, 0.5f, 0f, respawn_secs);
 			}
 			return;
 		}
-		GameServerSender.Instance.SendMobDie(text, 2f, 1f, origin_zone, origin_chunkX, origin_chunkZ, origin_innerX, origin_innerZ, respawn_secs, attacker, netMobType, flag3, flag4, original_element_item, "");
 		BeginDarkswordParticles(flag3 ? PerkControl.Instance.prefab_darksword_kill : (flag4 ? PerkControl.Instance.prefab_aether_banish : null));
 		Die(attacker, 2f, 1f, respawn_secs);
 	}
@@ -340,12 +340,6 @@ public class Combatant : MonoBehaviour
 		{
 			hp = 0f;
 			is_dead = true;
-			if (GameServerInterface.Instance.nearby_players.ContainsKey(combat_name))
-			{
-				OnlinePlayer onlinePlayer = GameServerInterface.Instance.nearby_players[combat_name];
-				onlinePlayer.currently_using = "";
-				onlinePlayer.sitting_in_chair = "";
-			}
 			StartCoroutine(DieCoroutine(killa, delay, splat_delay, respawn_secs));
 		}
 	}
@@ -355,8 +349,7 @@ public class Combatant : MonoBehaviour
 		string random_fn_validator = "";
 		if (killer != null && killer == GameController.Instance.player)
 		{
-			GameController.Instance.HideTargetCircle();
-			GameController.Instance.resume_input_on_next_click = true;
+			MovementInteractionControl.Instance.OnTargetMobKilled();
 		}
 		if (base.gameObject == GameController.Instance.player)
 		{
@@ -377,7 +370,6 @@ public class Combatant : MonoBehaviour
 						string @string = original_element_item.GetString("companion_owner");
 						if (!CompanionController.Instance.WasMyGuard(@string))
 						{
-							GameServerSender.Instance.SendGuardDieNotif(creature_name, @string);
 						}
 						CompanionController.Instance.OnGuardDie(creature_name, @string);
 					}
@@ -396,7 +388,9 @@ public class Combatant : MonoBehaviour
 		if (delay != 0.5f && healthbar != null)
 		{
 			healthbar.SetActive(true);
+			PlaySplatSfx();
 			ShowVisualSplat(hit_col.color_red, 999, -1, miss: false, dodge: false);
+			AnimateHitPoof();
 		}
 		yield return new WaitForSeconds(splat_delay);
 		if (killer != null)
@@ -454,9 +448,8 @@ public class Combatant : MonoBehaviour
 				else if (exp_recieve != 0)
 				{
 					text = "+" + exp_recieve + " Exp";
-					GameController.Instance.showOverheadNotif(text, base.transform.position, sound: true, delete_on_many: true);
+					GameController.Instance.showOverheadNotifAbovePlayer(text, true, true);
 				}
-				GameServerSender.Instance.SendShowExpReceive(text, base.transform.position);
 			}
 			else if (flag2 && killer.GetComponent<SharedCreature>().is_local_mob)
 			{
@@ -464,15 +457,14 @@ public class Combatant : MonoBehaviour
 				if (exp_recieve != 0)
 				{
 					string text2 = "+" + exp_recieve + " Exp";
-					GameController.Instance.showOverheadNotif(text2, killer.transform.position, sound: false, delete_on_many: false);
+					GameController.Instance.showOverheadNotif(text2, killer.GetComponent<SharedCreature>().TorsoPosition(), killer.transform.localScale.x, false, false);
 					CompanionController.Instance.IncreaseCompanionExp(exp_recieve, component3.companion_struct);
-					GameServerSender.Instance.SendShowExpReceive(text2, killer.transform.position);
 				}
 			}
 		}
 		if (killer != null && killer == GameController.Instance.player && mob_type == TYPE_T.creature && ShouldGiveExpAndDropsOnDie(killer))
 		{
-			string mob_file_name = MobControl.Instance.ItemToMobFileName(original_element_item);
+			string mob_file_name = MobControl.Instance.ItemToMobFileName(original_element_item.item_name, original_element_item.GetString("bandit_camp_instance"));
 			MobFile mobFile = MobControl.Instance.GetMobFile(mob_file_name);
 			bool flag3;
 			bool flag4;
@@ -557,7 +549,6 @@ public class Combatant : MonoBehaviour
 			banditCampInstanceByName.flag_destroyed = true;
 			banditCampInstanceByName.SaveToDisk();
 			ConstructionControl.Instance.PlayerRemoveAt(new ChunkElement(original_element_item, original_element_rot), origin_zone, origin_chunkX, origin_chunkZ, origin_innerX, origin_innerZ, ConstructionControl.remove_context.self_remove, ConstructionControl.GenerateCacheKey());
-			GameServerSender.Instance.SendBanditFlagDestroyed(string2);
 		}
 		Object.Destroy(base.gameObject);
 	}
@@ -686,32 +677,37 @@ public class Combatant : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (healthbar != null)
+		if (healthbar == null)
 		{
-			MobControl.Instance.SnapOverhead((RectTransform)healthbar.transform, base.transform.position);
-			yellow_width = Mathf.Lerp(yellow_width, yellow_goto_width, Time.deltaTime * 7f);
-			yellow_X = Mathf.Lerp(yellow_X, yellow_goto_X, Time.deltaTime * 7f);
-			healthbarYellow.rectTransform.sizeDelta = new Vector2(yellow_width, 9.4f);
-			healthbarYellow.transform.localPosition = new Vector3(yellow_X, healthbarYellow.transform.localPosition.y, 0f);
+			return;
 		}
+		if (mob_type == TYPE_T.creature)
+		{
+			SharedCreature component = GetComponent<SharedCreature>();
+			MobControl.Instance.SnapOverheadCreature(base.transform.localScale.x, component.myCreatureModel.GetLimbWorldPosition(0), (RectTransform)healthbar.transform, 35f);
+		}
+		else
+		{
+			Vector3 worldPos = base.transform.position + Vector3.up * 0.5f;
+			if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.third_person)
+			{
+				MobControl.Instance.SnapOverheadGeneric((RectTransform)healthbar.transform, worldPos + Vector3.up * 0.75f, 0f, true);
+			}
+			else if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.top_down)
+			{
+				MobControl.Instance.SnapOverheadGeneric((RectTransform)healthbar.transform, worldPos, 35f, true);
+			}
+		}
+		yellow_width = Mathf.Lerp(yellow_width, yellow_goto_width, Time.deltaTime * 7f);
+		yellow_X = Mathf.Lerp(yellow_X, yellow_goto_X, Time.deltaTime * 7f);
+		healthbarYellow.rectTransform.sizeDelta = new Vector2(yellow_width, 9.4f);
+		healthbarYellow.transform.localPosition = new Vector3(yellow_X, healthbarYellow.transform.localPosition.y, 0f);
 	}
 
 	private void ShowVisualSplat(hit_col col_, int damage, int fake_damage, bool miss, bool dodge)
 	{
-		if (mob_type == TYPE_T.mineral)
-		{
-			AudioClip[] sfx_ore_impact = GameController.Instance.sfx_ore_impact;
-			AudioSource sfx = GameController.Instance.sfx;
-			sfx.PlayOneShot(sfx_ore_impact[Random.Range(0, sfx_ore_impact.Length)], AudioControl.Instance.general_sfx_volume * 0.31f);
-		}
-		else
-		{
-			AudioControl instance = AudioControl.Instance;
-			AudioClip[] sfx_flesh_impact = GameController.Instance.sfx_flesh_impact;
-			instance.PlayPitch(sfx_flesh_impact[Random.Range(0, 5)], 1f, 0.6f);
-		}
-		GameController.Instance.AssignHealthbar(base.gameObject);
-		GameObject gameObject = healthbar.transform.Find("splat").gameObject;
+		AssignHealthbar();
+		GameObject gameObject = healthbar.transform.Find("scale").Find("splat").gameObject;
 		Color color = col_ switch
 		{
 			hit_col.color_red => MobControl.Instance.color_dmg_hit,
@@ -752,15 +748,6 @@ public class Combatant : MonoBehaviour
 		gameObject.GetComponent<Image>().color = color;
 		gameObject.GetComponent<Animation>().Stop();
 		gameObject.GetComponent<Animation>().PlayQueued("splatAppear");
-		if (animate_hit != null)
-		{
-			StopCoroutine(animate_hit);
-		}
-		animate_hit = AnimateHitCoroutine();
-		if (base.gameObject.activeInHierarchy)
-		{
-			StartCoroutine(animate_hit);
-		}
 		SetHealthVisual(damage);
 		bool flag = GetComponent<SharedCreature>() != null;
 		if (damage == 0 || !flag)
@@ -788,27 +775,6 @@ public class Combatant : MonoBehaviour
 		{
 			GameController.Instance.sound_creature_hit(0.8f, 1f);
 		}
-	}
-
-	public void ReceiveHealthbar(GameObject healthbar, Camera mainCamera)
-	{
-		GameController.Instance.possible_destroy.Add(healthbar);
-		this.mainCamera = mainCamera;
-		this.healthbar = healthbar;
-		healthbarGreen = healthbar.transform.Find("GREEN").GetComponent<Image>();
-		healthbarYellow = healthbar.transform.Find("yellow").GetComponent<Image>();
-		splatDmg = healthbar.transform.Find("splat").Find("dmg").GetComponent<Text>();
-		healthbar.transform.SetParent(MobControl.Instance.gameObject.transform);
-		healthbar.transform.SetAsFirstSibling();
-		healthbar.transform.localRotation = Quaternion.identity;
-		healthbar.transform.localPosition = Vector2.zero;
-		healthbar.transform.localScale = Vector3.one * 0.85f;
-		Transform transform = healthbar.transform;
-		Vector2 vector = Vector2.one * 10f;
-		((RectTransform)healthbar.transform).anchorMax = vector;
-		((RectTransform)transform).anchorMin = vector;
-		hit_start_pos = healthbar.transform.Find("hit").transform.localPosition;
-		RefreshHealthbarDisappearTimer(5f);
 	}
 
 	public void SetHealthVisual(int damage)
@@ -845,25 +811,6 @@ public class Combatant : MonoBehaviour
 					CompanionController.Instance.SetCompanionGuiHealth(companion_struct.hatch_index, num3);
 				}
 			}
-		}
-	}
-
-	private IEnumerator AnimateHitCoroutine()
-	{
-		healthbar.transform.Find("hit").GetComponent<Image>().enabled = true;
-		healthbar.transform.Find("hit").transform.localPosition = hit_start_pos + Random.insideUnitCircle * 23f;
-		healthbar.transform.Find("hit").transform.localRotation = Quaternion.Euler(0f, 0f, Random.value * 360f);
-		for (int i = 0; i < 5; i++)
-		{
-			if (healthbar != null)
-			{
-				healthbar.transform.Find("hit").GetComponent<Image>().sprite = GameController.Instance.hit_sprite_frames[i];
-			}
-			yield return new WaitForSeconds(0.07f);
-		}
-		if (healthbar != null)
-		{
-			healthbar.transform.Find("hit").GetComponent<Image>().enabled = false;
 		}
 	}
 
@@ -928,12 +875,102 @@ public class Combatant : MonoBehaviour
 		MeshRenderer component = T.gameObject.GetComponent<MeshRenderer>();
 		if (component != null)
 		{
-			component.material = mat;
+			MaterialSetUtil.SetMaterial(component, mat);
 		}
 		int childCount = T.childCount;
 		for (int i = 0; i < childCount; i++)
 		{
 			RecursiveApplyMaterial(T.GetChild(i), mat);
 		}
+	}
+
+
+	public const float fallback_torso_height = 0.5f;
+
+
+	public void WasBonusHit(GameObject attacker)
+	{
+		if (!is_dead)
+		{
+			PlaySplatSfx();
+			AnimateHitPoof();
+		}
+	}
+
+
+	private void PlaySplatSfx()
+	{
+		if (mob_type == TYPE_T.mineral)
+		{
+			AudioClip[] sfx_ore_impact = GameController.Instance.sfx_ore_impact;
+			AudioSource sfx = GameController.Instance.sfx;
+			sfx.PlayOneShot(sfx_ore_impact[Random.Range(0, sfx_ore_impact.Length)], AudioControl.Instance.general_sfx_volume * 0.31f);
+		}
+		else
+		{
+			AudioClip[] sfx_flesh_impact = GameController.Instance.sfx_flesh_impact;
+			AudioControl.Instance.PlayPitch(sfx_flesh_impact[Random.Range(0, 5)], 1f, 0.6f);
+		}
+	}
+
+
+	public void AnimateHitPoof()
+	{
+		GameObject gameObject = Object.Instantiate(GameController.Instance.type_hit_puff);
+		gameObject.transform.SetParent(MobControl.Instance.gameObject.transform);
+		gameObject.transform.SetAsFirstSibling();
+		gameObject.transform.localRotation = Quaternion.identity;
+		gameObject.transform.localPosition = Vector2.zero;
+		gameObject.transform.localScale = Vector3.one;
+		((RectTransform)gameObject.transform).anchoredPosition = Vector2.one * 999f;
+		if (mob_type == TYPE_T.creature)
+		{
+			SharedCreature component = GetComponent<SharedCreature>();
+			gameObject.GetComponent<HitPuff>().BeginAnimation(component.myCreatureModel.GetLimbWorldPosition(0));
+		}
+		else
+		{
+			gameObject.GetComponent<HitPuff>().BeginAnimation(base.transform.position + Vector3.up * 0.5f);
+		}
+	}
+
+
+	public void AssignHealthbar()
+	{
+		GameObject gameObject = base.gameObject;
+		if (gameObject.GetComponent<Combatant>().healthbar == null)
+		{
+			SharedCreature component = gameObject.GetComponent<SharedCreature>();
+			if (component != null && component.levelDisplay != null)
+			{
+				Object.Destroy(component.levelDisplay);
+			}
+			gameObject.GetComponent<Combatant>().CreateHealthbar();
+		}
+		else
+		{
+			gameObject.GetComponent<Combatant>().RefreshHealthbarDisappearTimer(5f);
+		}
+	}
+
+
+	public void CreateHealthbar()
+	{
+		if (healthbar != null)
+		{
+			Object.Destroy(healthbar);
+		}
+		healthbar = Object.Instantiate(GameController.Instance.type_healthbar);
+		healthbarGreen = healthbar.transform.Find("scale").Find("GREEN").GetComponent<Image>();
+		healthbarYellow = healthbar.transform.Find("scale").Find("yellow").GetComponent<Image>();
+		splatDmg = healthbar.transform.Find("scale").Find("splat").Find("dmg").GetComponent<TextMeshProUGUI>();
+		healthbar.transform.SetParent(WindowControl.Instance.overheads_folder.transform);
+		healthbar.transform.SetAsFirstSibling();
+		healthbar.transform.localRotation = Quaternion.identity;
+		healthbar.transform.localPosition = Vector2.zero;
+		healthbar.transform.localScale = Vector3.one;
+		((RectTransform)healthbar.transform).anchoredPosition = Vector2.one * 999f;
+		GameplayGUIControl.Instance.destroy_on_hide_GUI.Add(healthbar);
+		RefreshHealthbarDisappearTimer(5f);
 	}
 }

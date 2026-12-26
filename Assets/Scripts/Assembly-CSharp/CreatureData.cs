@@ -19,27 +19,27 @@ public sealed class CreatureData
 
 	public float seed;
 
-	public List<string> creatures_that_made_me;
+	public List<string> creatures_that_made_me = new List<string>();
 
-	public List<string> creatures_that_made_me_TRANSLATED;
+	public List<string> creatures_that_made_me_TRANSLATED = new List<string>();
 
-	public string myName;
+	public string myName = "Shark";
 
-	public string grammatical_gender;
+	public string grammatical_gender = "?";
 
-	public string adjective_M;
+	public string adjective_M = "Untitled";
 
-	public string adjective_F;
+	public string adjective_F = "Untitled";
 
-	public string adjective_N;
+	public string adjective_N = "Untitled";
 
-	public string noun;
+	public string noun = "Untitled";
 
-	public List<string> all_possible_drops;
+	public List<string> all_possible_drops = new List<string>();
 
-	public string drop1;
+	public string drop1 = "";
 
-	public string drop2;
+	public string drop2 = "";
 
 	public float height;
 
@@ -49,19 +49,68 @@ public sealed class CreatureData
 
 	public int handIndex;
 
-	public int eyeIndex;
+	public int eyeIndex = -1;
 
-	public int mouthIndex;
+	public int mouthIndex = -1;
 
 	public void ClearRuntimeCaches()
 	{
+		if (limbs == null)
+		{
+			return;
+		}
+		for (int i = 0; i < limbs.Length; i++)
+		{
+			if (limbs[i] != null)
+			{
+				limbs[i].ClearRuntimeCaches();
+			}
+		}
 	}
 
 	public void RebuildChildrenFromParents()
 	{
+		if (limbs == null)
+		{
+			return;
+		}
+		for (int i = 0; i < limbs.Length; i++)
+		{
+			limbs[i].childrenIndices.Clear();
+		}
+		for (int j = 0; j < limbs.Length; j++)
+		{
+			int parentIndex = limbs[j].parentIndex;
+			if (parentIndex >= 0 && parentIndex < limbs.Length)
+			{
+				limbs[parentIndex].childrenIndices.Add(j);
+			}
+		}
 	}
 
 	public void ComputeDummiesFromSymmetry()
 	{
+		if (limbs == null)
+		{
+			return;
+		}
+		RebuildChildrenFromParents();
+		for (int i = 0; i < limbs.Length; i++)
+		{
+			if (limbs[i].symmetrical)
+			{
+				MarkSubtree(i);
+			}
+		}
+	}
+
+	private void MarkSubtree(int idx)
+	{
+		LimbData limbData = limbs[idx];
+		limbData.has_dummy = true;
+		for (int i = 0; i < limbData.childrenIndices.Count; i++)
+		{
+			MarkSubtree(limbData.childrenIndices[i]);
+		}
 	}
 }

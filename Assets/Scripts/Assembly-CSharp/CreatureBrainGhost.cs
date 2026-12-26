@@ -50,17 +50,12 @@ public class CreatureBrainGhost : MonoBehaviour, CreatureBrainInterface
 	{
 	}
 
-	public void CustomFixedUpdate()
-	{
-	}
-
 	public void OnFallOffWorld()
 	{
 		bool flag = InventoryUtils.IsHeavenDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name);
 		SharedCreature component = GetComponent<SharedCreature>();
 		if (flag)
 		{
-			component.Deload(true);
 			UnityEngine.Object.Destroy(base.gameObject);
 		}
 		else
@@ -70,6 +65,11 @@ public class CreatureBrainGhost : MonoBehaviour, CreatureBrainInterface
 	}
 
 	public void ReactOnHit(GameObject hit_by)
+	{
+	}
+
+
+	public void TickBrain()
 	{
 	}
 }

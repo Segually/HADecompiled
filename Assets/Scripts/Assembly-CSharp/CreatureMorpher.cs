@@ -1,17 +1,269 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
+using System.Globalization;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class CreatureMorpher : MonoBehaviour, OrderedStart
+public class CreatureMorpher : MonoBehaviour
 {
+	private sealed class PendingHybridInstance
+	{
+		public LiteModel model;
+
+		public bool no_fog;
+	}
+
+	private sealed class PendingHybridBuild
+	{
+		public string key;
+
+		public List<string> parents;
+
+		public readonly List<PendingHybridInstance> waiters = new List<PendingHybridInstance>();
+	}
+
+	private sealed class PendingVisualHydration
+	{
+		public LiteModel model;
+
+		public CreatureData data;
+
+		public bool no_fog;
+	}
+
+	[Serializable]
+	private sealed class CreatureSaveDataJson
+	{
+		public float height;
+
+		public BaseColorJson baseColor;
+
+		public string startPerk;
+
+		public float seed;
+
+		public CreatureNamesJson names;
+
+		public CreatureDropsJson drops;
+
+		public List<LimbSaveDataJson> limbs;
+	}
+
+	[Serializable]
+	private sealed class BaseColorJson
+	{
+		public float r;
+
+		public float g;
+
+		public float b;
+
+		public float a = 1f;
+	}
+
+	[Serializable]
+	private sealed class CreatureNamesJson
+	{
+		public string adjective;
+
+		public string noun;
+
+		public string name_Portugese;
+
+		public string adjective_M_Portugese;
+
+		public string noun_Portugese;
+
+		public string name_Russian;
+
+		public string adjective_M_Russian;
+
+		public string noun_Russian;
+
+		public string name_Indonesian;
+
+		public string adjective_Indonesian;
+
+		public string noun_Indonesian;
+
+		public string name_Spanish;
+
+		public string adjective_M_Spanish;
+
+		public string noun_Spanish;
+
+		public string name_Thai;
+
+		public string adjective_Thai;
+
+		public string noun_Thai;
+
+		public string adjective_F_Portugese;
+
+		public string adjective_F_Russian;
+
+		public string adjective_F_Spanish;
+
+		public string gender_Portugese;
+
+		public string gender_Russian;
+
+		public string gender_Spanish;
+
+		public string adjective_N_Russian;
+
+		public string name_Arabic;
+
+		public string noun_Arabic;
+
+		public string adjective_M_Arabic;
+
+		public string adjective_F_Arabic;
+
+		public string gender_Arabic;
+
+		public string name_German;
+
+		public string noun_German;
+
+		public string adjective_M_German;
+
+		public string adjective_F_German;
+
+		public string adjective_N_German;
+
+		public string gender_German;
+
+		public string name_Japanese;
+
+		public string noun_Japanese;
+
+		public string adjective_Japanese;
+
+		public string name_Korean;
+
+		public string noun_Korean;
+
+		public string adjective_Korean;
+
+		public string name_Polish;
+
+		public string noun_Polish;
+
+		public string adjective_M_Polish;
+
+		public string adjective_F_Polish;
+
+		public string adjective_N_Polish;
+
+		public string gender_Polish;
+
+		public string name_Turkish;
+
+		public string noun_Turkish;
+
+		public string adjective_Turkish;
+
+		public string name_Vietnamese;
+
+		public string noun_Vietnamese;
+
+		public string adjective_Vietnamese;
+
+		public string name_French;
+
+		public string noun_French;
+
+		public string adjective_M_French;
+
+		public string adjective_F_French;
+
+		public string gender_French;
+
+		public string name_Italian;
+
+		public string noun_Italian;
+
+		public string adjective_M_Italian;
+
+		public string adjective_F_Italian;
+
+		public string gender_Italian;
+	}
+
+	[Serializable]
+	private sealed class CreatureDropsJson
+	{
+		public string drop_1;
+
+		public string drop_2;
+
+		public string drop_3;
+
+		public string drop_4;
+
+		public string drop_5;
+	}
+
+	[Serializable]
+	private sealed class LimbSaveDataJson
+	{
+		public string compName;
+
+		public bool isDecorative;
+
+		public bool symmetrical;
+
+		public bool invertSymmAnm;
+
+		public bool inherit;
+
+		public bool hideOnHat;
+
+		public string localScaleCsv;
+
+		public string visualLocalPositionCsv;
+
+		public int parentIndex = -1;
+
+		public string hsvValuesCsv;
+
+		public string textureName;
+
+		public List<AnimationSaveDataJson> animations;
+	}
+
+	[Serializable]
+	private sealed class AnimationSaveDataJson
+	{
+		public List<KeyframeSaveDataJson> frames;
+	}
+
+	[Serializable]
+	private sealed class KeyframeSaveDataJson
+	{
+		public string rotationCsv;
+
+		public string snapPositionCsv;
+	}
+
 	public static CreatureMorpher Instance;
 
 	public Material limb_material;
 
+	public Material limb_material_NOFOG;
+
+	public Material limb_material_INSTANCING;
+
+	public Material limb_material_NOFOG_INSTANCING;
+
 	public Material decorative_material;
+
+	public Material decorative_material_NOFOG;
+
+	public Material decorative_material_INSTANCING;
+
+	public Material decorative_material_NOFOG_INSTANCING;
 
 	public Mesh limb_mesh;
 
@@ -19,188 +271,81 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 
 	public Mesh decorative_mesh_dummy;
 
-	public int limb_mesh_vertices_len;
-
-	public Vector3[] limb_mesh_vertices;
-
-	public int decorative_mesh_vertices_len;
-
-	public Vector3[] decorative_mesh_vertices;
-
-	public int decorative_mesh_dummy_vertices_len;
-
-	public Vector3[] decorative_mesh_dummy_vertices;
-
 	public static float animation_choppiness = 1f;
 
-	public Texture2D null_tex;
+	private Dictionary<string, CreatureData> hybrid_prefabs = new Dictionary<string, CreatureData>();
 
-	private GameObject folder_hybrid_prefabs;
+	private Dictionary<string, CreatureData> plain_creature_cache = new Dictionary<string, CreatureData>();
 
-	public GameObject player_particle_type;
+	private readonly Queue<PendingHybridBuild> queued_hybrid_builds = new Queue<PendingHybridBuild>();
+
+	private readonly Dictionary<string, PendingHybridBuild> hybrid_builds_inflight = new Dictionary<string, PendingHybridBuild>();
+
+	private readonly Queue<PendingVisualHydration> queued_visual_hydrations = new Queue<PendingVisualHydration>();
+
+	private readonly List<Coroutine> queued_builds_coroutines = new List<Coroutine>(3);
+
+	private readonly List<Coroutine> queued_visuals_coroutines = new List<Coroutine>(1);
+
+	private const float codex_timeslice_budget_seconds = 0.0015f;
+
+	private const float codex_total_frame_budget_seconds = 0.006f;
+
+	private const int codex_parallel_build_workers = 3;
+
+	private const int codex_parallel_visual_workers = 1;
+
+	private int codex_budget_frame = -1;
+
+	private float codex_budget_spent_seconds;
 
 	private int max_secs_til_deload = 60;
-
-	public GameObject type_creatureModel;
-
-	public GameObject type_limb;
-
-	public GameObject type_limb_dummy;
-
-	public List<string> all_creature_names = new List<string>();
-
-	public List<string> default_creature_names = new List<string>();
-
-	public Dictionary<string, List<string>> premium_creature_names = new Dictionary<string, List<string>>();
 
 	public string[] animationNames;
 
 	public int[] maxFrames;
 
-	public string session_animal = "";
+	private float snap_surface_scale = 1f;
 
-	public bool screen_resized;
-
-	private Dictionary<string, CreatureModel> hybrid_prefabs = new Dictionary<string, CreatureModel>();
-
-	private List<ObjActionPair> adjust_lite_model_heights_next_frame = new List<ObjActionPair>();
-
-	public GameObject floorType;
-
-	public GameObject collidrType;
-
-	private GameObject collidr;
-
-	private int offset;
-
-	private GameObject floor;
-
-	public void Start_0()
+	public void Init()
 	{
-		if (Instance != null)
-		{
-			UnityEngine.Object.Destroy(base.gameObject);
-			return;
-		}
-		Instance = this;
-		limb_mesh_vertices_len = limb_mesh.vertices.Length;
-		limb_mesh_vertices = new Vector3[limb_mesh_vertices_len];
-		for (int i = 0; i < limb_mesh_vertices_len; i++)
-		{
-			limb_mesh_vertices[i] = limb_mesh.vertices[i];
-		}
-		decorative_mesh_vertices_len = decorative_mesh.vertices.Length;
-		decorative_mesh_vertices = new Vector3[decorative_mesh_vertices_len];
-		for (int j = 0; j < decorative_mesh_vertices_len; j++)
-		{
-			decorative_mesh_vertices[j] = decorative_mesh.vertices[j];
-		}
-		decorative_mesh_dummy_vertices_len = decorative_mesh_dummy.vertices.Length;
-		decorative_mesh_dummy_vertices = new Vector3[decorative_mesh_dummy_vertices_len];
-		for (int k = 0; k < decorative_mesh_dummy_vertices_len; k++)
-		{
-			decorative_mesh_dummy_vertices[k] = decorative_mesh_dummy.vertices[k];
-		}
-	}
-
-	public void Start_1()
-	{
-		if (this != Instance)
-		{
-			UnityEngine.Object.Destroy(base.gameObject);
-			return;
-		}
-		UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
-		PlayerPrefs.SetInt("n_sessions", PlayerPrefs.GetInt("n_sessions") + 1);
-		CreateCollider();
-		SceneManager.activeSceneChanged += ChangedActiveScene;
-		folder_hybrid_prefabs = new GameObject("Hybrid Prefabs");
-		UnityEngine.Object.DontDestroyOnLoad(folder_hybrid_prefabs);
 		StartCoroutine(ClearHybridPrefabsCoroutine());
-	}
-
-	public static void GenerateCreatureLists()
-	{
-		string text = Application.dataPath + "/SYNCHRONOUS/TextFiles/AutoGen/";
-		string text2 = Application.dataPath + "/SYNCHRONOUS/TextFiles/creatures";
-		string path = Application.dataPath + "/SYNCHRONOUS/TextFiles/PurchaseStructs";
-		List<string> list = new List<string>();
-		List<string> list2 = new List<string>();
-		string[] files = Directory.GetFiles(text2);
-		foreach (string text3 in files)
+		while (queued_builds_coroutines.Count < 3)
 		{
-			if (Path.GetExtension(text3) == ".txt")
-			{
-				list.Add(Path.GetFileNameWithoutExtension(text3));
-			}
+			queued_builds_coroutines.Add(StartCoroutine(ProcessQueuedHybridBuildsCoroutine()));
 		}
-		files = Directory.GetFiles(path);
-		foreach (string text4 in files)
+		while (queued_visuals_coroutines.Count < 1)
 		{
-			if (!(Path.GetExtension(text4) == ".txt"))
-			{
-				continue;
-			}
-			list2.Add("[" + Path.GetFileNameWithoutExtension(text4) + "]");
-			string[] array = File.ReadAllLines(text4);
-			foreach (string text5 in array)
-			{
-				int num = text5.IndexOf('=');
-				if (num == -1)
-				{
-					continue;
-				}
-				string text6 = text5.Substring(0, num - 1);
-				string text7 = text5.Substring(num + 2, text5.Length - (num + 2));
-				if (text6 == "animal0" || text6 == "animal1" || text6 == "animal2" || text6 == "animal3" || text6 == "animal4")
-				{
-					if (!File.Exists(text2 + "/" + text7 + ".txt"))
-					{
-						Debug.Log("ERROR: '" + text7 + "' DOES NOT EXIST IN '" + Path.GetFileNameWithoutExtension(text4) + "'");
-					}
-					else
-					{
-						list2.Add(text7);
-					}
-					list.Remove(text7);
-				}
-			}
-			list2.Add("");
-		}
-		Startup.WriteOnlyIfChanged(text + "(Auto Gen) Creatures List Premium.txt", list2.ToArray());
-		Startup.WriteOnlyIfChanged(text + "(Auto Gen) Creatures List Default.txt", list.ToArray());
-	}
-
-	public void CreateMutantParticle(LiteModel model)
-	{
-		int count = model.original.creatures_that_made_me.Count;
-		if (count != 2)
-		{
-			GameObject gameObject = UnityEngine.Object.Instantiate(player_particle_type);
-			gameObject.transform.SetParent(model.transform);
-			gameObject.transform.localScale = Vector3.one;
-			gameObject.transform.localPosition = Vector3.zero;
-			gameObject.GetComponent<ParticleSystem>().startColor = get_mutant_particle_color(count - 2);
+			queued_visuals_coroutines.Add(StartCoroutine(ProcessQueuedVisualHydrationsCoroutine()));
 		}
 	}
 
-	private Color get_mutant_particle_color(int N)
+	private void ResetCodexFrameBudgetIfNeeded()
 	{
-		switch (N)
+		if (codex_budget_frame != Time.frameCount)
 		{
-		case 1:
-			return new Color(0f, 1f, 0f, 1f);
-		case 2:
-			return new Color(0.2f, 0.2f, 1f, 1f);
-		case 3:
-			return new Color(0f, 1f, 1f, 1f);
-		case 4:
-			return new Color(0.7f, 0.2f, 1f, 1f);
-		case 5:
-			return new Color(1f, 0f, 0f, 1f);
-		default:
-			return new Color(1f, 1f, 0f, 1f);
+			codex_budget_frame = Time.frameCount;
+			codex_budget_spent_seconds = 0f;
 		}
+	}
+
+	private bool CodexOverBudget(float sliceStart)
+	{
+		ResetCodexFrameBudgetIfNeeded();
+		float num = Time.realtimeSinceStartup - sliceStart;
+		float num2 = num + codex_budget_spent_seconds;
+		bool flag = num >= 0.0015f || num2 >= 0.006f;
+		if (flag)
+		{
+			codex_budget_spent_seconds = num2;
+		}
+		return flag;
+	}
+
+	private void ResetCodexSlice(ref float sliceStart)
+	{
+		ResetCodexFrameBudgetIfNeeded();
+		sliceStart = Time.realtimeSinceStartup;
 	}
 
 	private IEnumerator ClearHybridPrefabsCoroutine()
@@ -209,16 +354,16 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 		while (true)
 		{
 			yield return new WaitForSeconds(interval);
-			List<CreatureModel> list = new List<CreatureModel>();
-			foreach (KeyValuePair<string, CreatureModel> hybrid_prefab in hybrid_prefabs)
+			List<string> list = new List<string>();
+			foreach (KeyValuePair<string, CreatureData> hybrid_prefab in hybrid_prefabs)
 			{
-				CreatureModel value = hybrid_prefab.Value;
+				CreatureData value = hybrid_prefab.Value;
 				if (value.n_LITE_instances == 0)
 				{
 					value.secs_until_deload -= interval;
 					if (value.secs_until_deload < 1)
 					{
-						list.Add(value);
+						list.Add(hybrid_prefab.Key);
 					}
 				}
 				else
@@ -226,84 +371,37 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 					value.secs_until_deload = max_secs_til_deload;
 				}
 			}
-			foreach (CreatureModel item in list)
+			for (int i = 0; i < list.Count; i++)
 			{
-				UnityEngine.Object.Destroy(item.gameObject);
-				hybrid_prefabs.Remove(item.key);
+				CreatureData value2;
+				if (hybrid_prefabs.TryGetValue(list[i], out value2))
+				{
+					value2.ClearRuntimeCaches();
+					hybrid_prefabs.Remove(list[i]);
+				}
 			}
 		}
 	}
 
 	public void ClearAllHybridPrefabs()
 	{
-		foreach (KeyValuePair<string, CreatureModel> hybrid_prefab in hybrid_prefabs)
+		foreach (KeyValuePair<string, CreatureData> hybrid_prefab in hybrid_prefabs)
 		{
-			UnityEngine.Object.Destroy(hybrid_prefab.Value.gameObject);
+			hybrid_prefab.Value.ClearRuntimeCaches();
 		}
 		hybrid_prefabs.Clear();
+		plain_creature_cache.Clear();
 	}
 
-	public string GetRandomCreature()
-	{
-		return all_creature_names[UnityEngine.Random.Range(0, all_creature_names.Count)];
-	}
-
-	public string GetRandomPremiumCreature()
-	{
-		List<string> list = new List<string>(premium_creature_names.Keys);
-		List<string> list2 = premium_creature_names[list[UnityEngine.Random.Range(0, premium_creature_names.Count)]];
-		return list2[UnityEngine.Random.Range(0, list2.Count)];
-	}
-
-	public int GetCreatureIndex_(string name)
-	{
-		int num = all_creature_names.IndexOf(name);
-		if (num != -1)
-		{
-			return num;
-		}
-		return all_creature_names.IndexOf("crab");
-	}
-
-	public string GetCreatureName_(int index)
-	{
-		if (index >= 0 && index < all_creature_names.Count)
-		{
-			return all_creature_names[index];
-		}
-		return "crab";
-	}
-
-	public int GetNumCreatures()
-	{
-		return all_creature_names.Count;
-	}
-
-	public void RecycleCreature(GameObject creature)
-	{
-		UnityEngine.Object.Destroy(creature);
-	}
-
-	public GameObject CreatePlayerCreatureModel(int slot)
-	{
-		GameObject hybridLite = GetHybridLite(GameController.Instance.player_parent_creatures);
-		hybridLite.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
-		return hybridLite;
-	}
-
-	public void SetCubeColor(float[] hsv_get, GameObject g, Color base_color)
+	public Color ComputeCubeColor(float[] hsv_get, Color base_color)
 	{
 		HsvColor hsvColor = HSVUtil.ConvertRgbToHsv(base_color);
 		float normalizedH = hsvColor.normalizedH;
 		float num = hsv_get[0];
-		float normalizedS = hsvColor.normalizedS;
-		float num2 = hsv_get[1];
-		float normalizedV = hsvColor.normalizedV;
-		float num3 = hsv_get[2];
-		normalizedS = Mathf.Clamp01(normalizedS + num2 / 100f * 3f);
-		normalizedV = Mathf.Clamp01(normalizedV + num3 / 100f * 4f);
-		normalizedH = (normalizedH + num / 100f) % 1f;
-		g.GetComponent<Limb>().cube_color = HSVUtil.ConvertHsvToRgb(normalizedH * 360f, normalizedS, normalizedV, 1f);
+		float num2 = Mathf.Clamp01(hsvColor.normalizedS + hsv_get[1] / 100f * 3f);
+		float num3 = Mathf.Clamp01(hsvColor.normalizedV + hsv_get[2] / 100f * 4f);
+		float num4 = (normalizedH + num / 100f) % 1f;
+		return HSVUtil.ConvertHsvToRgb(num4 * 360f, num2, num3, 1f);
 	}
 
 	public List<T> GetCulledParentList<T>(List<T> parents)
@@ -337,54 +435,251 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 		return list;
 	}
 
-	public GameObject GetHybridLite(string parent, Action on_hybrid_ready = null)
+	public GameObject GetHybridLite_(string parent, LiteModel.context model_context, bool no_fog = false, bool always_visible = false)
 	{
 		List<string> list = new List<string>();
 		list.Add(parent);
-		GameObject hybridLite = GetHybridLite(list, on_hybrid_ready);
-		hybridLite.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
-		return hybridLite;
+		return GetHybridLite_Optimized(list, model_context, no_fog, always_visible);
 	}
 
-	public GameObject GetHybridLite(List<string> parents, Action on_hybrid_ready = null)
+	public GameObject GetHybridLite_(List<string> parents, LiteModel.context model_context, bool no_fog = false, bool always_visible = false)
+	{
+		return GetHybridLite_Optimized(parents, model_context, no_fog, always_visible);
+	}
+
+	private GameObject GetHybridLite_Optimized(List<string> parents, LiteModel.context model_context, bool no_fog = false, bool always_visible = false)
+	{
+		string text = BuildHybridName(parents);
+		CreatureData value;
+		if (hybrid_prefabs.TryGetValue(text, out value))
+		{
+			value.secs_until_deload = max_secs_til_deload;
+			value.n_LITE_instances++;
+			GameObject gameObject = CreateDeferredHybridLite_(parents, text, model_context, no_fog, always_visible, value);
+			if (gameObject != null)
+			{
+				EnqueueVisualHydration(gameObject.GetComponent<LiteModel>(), value, no_fog);
+			}
+			return gameObject;
+		}
+		GameObject gameObject2 = CreateDeferredHybridLite_(parents, text, model_context, no_fog, always_visible, null);
+		if (gameObject2 != null)
+		{
+			LiteModel component = gameObject2.GetComponent<LiteModel>();
+			PendingHybridBuild value2;
+			if (!hybrid_builds_inflight.TryGetValue(text, out value2))
+			{
+				value2 = new PendingHybridBuild();
+				value2.key = text;
+				value2.parents = new List<string>(parents);
+				hybrid_builds_inflight.Add(text, value2);
+				queued_hybrid_builds.Enqueue(value2);
+			}
+			value2.waiters.Add(new PendingHybridInstance
+			{
+				model = component,
+				no_fog = no_fog
+			});
+		}
+		return gameObject2;
+	}
+
+	private string BuildHybridName(List<string> parents)
 	{
 		string text = "";
 		foreach (string parent in parents)
 		{
 			text = text + parent + "+";
 		}
-		if (!hybrid_prefabs.ContainsKey(text))
+		return text;
+	}
+
+	private CreatureData CreatePlaceholderCreatureData(List<string> parents, string hybrid_name)
+	{
+		CreatureData creatureData = new CreatureData();
+		creatureData.key = hybrid_name;
+		creatureData.base_color = Color.white;
+		creatureData.height = 1f;
+		creatureData.limbs = new LimbData[0];
+		creatureData.start_perk = "";
+		creatureData.myName = ((parents != null && parents.Count >= 1) ? parents[0] : "creature");
+		if (parents != null && parents.Count > 0)
 		{
-			GameObject gameObject;
-			if (parents.Count == 1)
+			for (int i = 0; i < parents.Count; i++)
 			{
-				gameObject = LoadPlainCreatureFromDisk(parents[0]);
-				gameObject.SetActive(false);
+				creatureData.creatures_that_made_me.Add(parents[i]);
+				creatureData.creatures_that_made_me_TRANSLATED.Add(parents[i]);
+			}
+			if (parents.Count > 1)
+			{
+				creatureData.myName = parents[0] + "-" + parents[1];
+			}
+		}
+		return creatureData;
+	}
+
+	private GameObject CreateDeferredHybridLite_(List<string> parents, string hybrid_name, LiteModel.context model_context, bool no_fog, bool always_visible)
+	{
+		return CreateDeferredHybridLite_(parents, hybrid_name, model_context, no_fog, always_visible, null);
+	}
+
+	private GameObject CreateDeferredHybridLite_(List<string> parents, string hybrid_name, LiteModel.context model_context, bool no_fog, bool always_visible, CreatureData initialData)
+	{
+		GameObject gameObject = new GameObject("model-LITE");
+		LiteModel liteModel = gameObject.AddComponent<LiteModel>();
+		CreatureData placeholderData = initialData ?? CreatePlaceholderCreatureData(parents, hybrid_name);
+		liteModel.InitializeDeferredShell(placeholderData, model_context, no_fog, always_visible);
+		return gameObject;
+	}
+
+	private void EnqueueVisualHydration(LiteModel model, CreatureData data, bool no_fog)
+	{
+		if (!(model == null) && data != null)
+		{
+			model.SetResolvedDataPendingVisuals(data, no_fog);
+			queued_visual_hydrations.Enqueue(new PendingVisualHydration
+			{
+				model = model,
+				data = data,
+				no_fog = no_fog
+			});
+		}
+	}
+
+	private IEnumerator ProcessQueuedHybridBuildsCoroutine()
+	{
+		while (true)
+		{
+			if (queued_hybrid_builds.Count == 0)
+			{
+				yield return null;
+				continue;
+			}
+			PendingHybridBuild pending = queued_hybrid_builds.Dequeue();
+			if (pending == null)
+			{
+				yield return null;
+				continue;
+			}
+			if (hybrid_prefabs.ContainsKey(pending.key))
+			{
+				hybrid_builds_inflight.Remove(pending.key);
+				yield return null;
+				continue;
+			}
+			CreatureData builtData = null;
+			yield return StartCoroutine(BuildHybridDataStaggeredCoroutine(pending.parents, pending.key, delegate(CreatureData result)
+			{
+				builtData = result;
+			}));
+			if (builtData != null)
+			{
+				builtData.key = pending.key;
+				hybrid_prefabs[pending.key] = builtData;
+				for (int i = 0; i < pending.waiters.Count; i++)
+				{
+					PendingHybridInstance pendingHybridInstance = pending.waiters[i];
+					if (pendingHybridInstance != null && !(pendingHybridInstance.model == null))
+					{
+						builtData.secs_until_deload = max_secs_til_deload;
+						builtData.n_LITE_instances++;
+						EnqueueVisualHydration(pendingHybridInstance.model, builtData, pendingHybridInstance.no_fog);
+					}
+				}
+			}
+			hybrid_builds_inflight.Remove(pending.key);
+		}
+	}
+
+	private IEnumerator BuildHybridDataStaggeredCoroutine(List<string> parents, string hybrid_name, Action<CreatureData> on_complete)
+	{
+		CreatureData resultData = null;
+		if (parents == null || parents.Count == 0)
+		{
+			if (on_complete != null)
+			{
+				on_complete(new CreatureData());
+			}
+			yield break;
+		}
+		if (parents.Count == 1)
+		{
+			yield return StartCoroutine(LoadPlainCreatureCachedAsync(parents[0], delegate(CreatureData result)
+			{
+				resultData = result;
+			}));
+		}
+		else
+		{
+			List<string> culled_parent_list = GetCulledParentList(parents);
+			List<CreatureData> parentDatas = new List<CreatureData>(culled_parent_list.Count);
+			for (int i = 0; i < culled_parent_list.Count; i++)
+			{
+				CreatureData parentData = null;
+				yield return StartCoroutine(LoadPlainCreatureCachedAsync(culled_parent_list[i], delegate(CreatureData result)
+				{
+					parentData = result;
+				}));
+				parentDatas.Add(parentData);
+			}
+			yield return StartCoroutine(MorphCreaturesTimeSlicedCoroutine(parentDatas, false, 0, hybrid_name, delegate(CreatureData result)
+			{
+				resultData = result;
+			}));
+		}
+		if (on_complete != null)
+		{
+			on_complete(resultData);
+		}
+	}
+
+	private IEnumerator ProcessQueuedVisualHydrationsCoroutine()
+	{
+		while (true)
+		{
+			if (queued_visual_hydrations.Count == 0)
+			{
+				yield return null;
+				continue;
+			}
+			PendingVisualHydration pendingVisualHydration = queued_visual_hydrations.Dequeue();
+			if (pendingVisualHydration != null && !(pendingVisualHydration.model == null) && pendingVisualHydration.data != null)
+			{
+				yield return StartCoroutine(FinalizeDeferredLiteModelTimeSlicedCoroutine(pendingVisualHydration.model, pendingVisualHydration.data, pendingVisualHydration.no_fog));
 			}
 			else
 			{
-				List<string> culledParentList = GetCulledParentList(parents);
-				List<GameObject> list = new List<GameObject>();
-				foreach (string item in culledParentList)
-				{
-					list.Add(LoadPlainCreatureFromDisk(item));
-				}
-				gameObject = BeginMorph(list, false, 0, text);
-				foreach (GameObject item2 in list)
-				{
-					UnityEngine.Object.Destroy(item2);
-				}
+				yield return null;
 			}
-			gameObject.transform.SetParent(folder_hybrid_prefabs.transform);
-			gameObject.GetComponent<CreatureModel>().GenerateModelAndTexture();
-			hybrid_prefabs.Add(text, gameObject.GetComponent<CreatureModel>());
-			hybrid_prefabs[text].key = text;
 		}
-		hybrid_prefabs[text].secs_until_deload = max_secs_til_deload;
-		hybrid_prefabs[text].n_LITE_instances++;
-		GameObject gameObject2 = CloneHybridLite(hybrid_prefabs[text], on_hybrid_ready);
-		gameObject2.name = "model-LITE";
-		return gameObject2;
+	}
+
+	private CreatureData LoadPlainCreatureCached(string animal_ENGLISH)
+	{
+		CreatureData value;
+		if (!plain_creature_cache.TryGetValue(animal_ENGLISH, out value))
+		{
+			value = LoadPlainCreatureFromDisk(animal_ENGLISH);
+			plain_creature_cache[animal_ENGLISH] = value;
+		}
+		return value;
+	}
+
+	private IEnumerator LoadPlainCreatureCachedAsync(string animal_ENGLISH, Action<CreatureData> on_complete)
+	{
+		CreatureData loaded;
+		if (!plain_creature_cache.TryGetValue(animal_ENGLISH, out loaded))
+		{
+			yield return StartCoroutine(LoadPlainCreatureFromDiskAsync(animal_ENGLISH, delegate(CreatureData result)
+			{
+				loaded = result;
+			}));
+			plain_creature_cache[animal_ENGLISH] = loaded;
+		}
+		if (on_complete != null)
+		{
+			on_complete(loaded);
+		}
 	}
 
 	private string ReadLine(ref List<string> lines, ref int curr_line, int n_skips = 0)
@@ -404,178 +699,539 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 		return text;
 	}
 
-	private GameObject LoadPlainCreatureFromDisk(string animal_ENGLISH)
+	private static string NullSafe(string value)
 	{
-		bool file_exists = false;
-		if (!all_creature_names.Contains(animal_ENGLISH))
+		return value ?? "";
+	}
+
+	private static float[] ParseCsvFloats(string csv, int expectedCount, float[] fallback)
+	{
+		if (fallback == null || fallback.Length < expectedCount)
 		{
-			animal_ENGLISH = "crab";
+			fallback = new float[expectedCount];
 		}
-		GameObject gameObject = UnityEngine.Object.Instantiate(type_creatureModel);
-		CreatureModel component = gameObject.GetComponent<CreatureModel>();
-		component.creatures_that_made_me.Add(animal_ENGLISH);
-		gameObject.name = "FULL-MODEL (" + animal_ENGLISH + ")";
-		file_exists = false;
-		List<string> lines = ResourceControl.Instance.GetTextFileLines("creatures/" + animal_ENGLISH, ref file_exists);
-		int curr_line = 0;
-		int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		component.height = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		float r = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		float g = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		float b = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		component.base_color = new Color(r, g, b, 1f);
-		component.start_perk = ReadLine(ref lines, ref curr_line);
-		ReadLine(ref lines, ref curr_line);
-		component.seed = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		string text = ReadLine(ref lines, ref curr_line);
-		string text2 = ReadLine(ref lines, ref curr_line);
-		string text3 = ReadLine(ref lines, ref curr_line);
-		string text4 = ReadLine(ref lines, ref curr_line);
-		string text5 = ReadLine(ref lines, ref curr_line);
-		string text6 = ReadLine(ref lines, ref curr_line);
-		string text7 = ReadLine(ref lines, ref curr_line);
-		string text8 = ReadLine(ref lines, ref curr_line);
-		string text9 = ReadLine(ref lines, ref curr_line);
-		string text10 = ReadLine(ref lines, ref curr_line);
-		string text11 = ReadLine(ref lines, ref curr_line);
-		string text12 = ReadLine(ref lines, ref curr_line);
-		string text13 = ReadLine(ref lines, ref curr_line);
-		string text14 = ReadLine(ref lines, ref curr_line);
-		string text15 = ReadLine(ref lines, ref curr_line);
-		string text16 = ReadLine(ref lines, ref curr_line);
-		string text17 = ReadLine(ref lines, ref curr_line);
-		string text18 = ReadLine(ref lines, ref curr_line);
-		string text19 = ReadLine(ref lines, ref curr_line);
-		string text20 = ReadLine(ref lines, ref curr_line);
-		string text21 = ReadLine(ref lines, ref curr_line);
-		string text22 = ReadLine(ref lines, ref curr_line);
-		string text23 = ReadLine(ref lines, ref curr_line);
-		string text24 = ReadLine(ref lines, ref curr_line);
+		if (!string.IsNullOrWhiteSpace(csv))
+		{
+			string[] array = csv.Split(',');
+			if (array.Length == expectedCount)
+			{
+				float[] array2 = new float[expectedCount];
+				for (int i = 0; i < expectedCount; i++)
+				{
+					if (!float.TryParse(array[i], NumberStyles.Float, CultureInfo.InvariantCulture, out array2[i]))
+					{
+						return fallback;
+					}
+				}
+				return array2;
+			}
+		}
+		return fallback;
+	}
+
+	private static Vector3 ParseVector3Csv(string csv, Vector3 fallback)
+	{
+		float[] array = ParseCsvFloats(csv, 3, new float[3] { fallback.x, fallback.y, fallback.z });
+		return new Vector3(array[0], array[1], array[2]);
+	}
+
+	private static Quaternion ParseQuaternionCsv(string csv, Quaternion fallback)
+	{
+		float[] array = ParseCsvFloats(csv, 4, new float[4] { fallback.x, fallback.y, fallback.z, fallback.w });
+		return new Quaternion(array[0], array[1], array[2], array[3]);
+	}
+
+	private void AddDropIfValid(CreatureData model, string drop)
+	{
+		string text = ((drop == "none") ? "?" : drop);
+		if (!Startup.StringNullOrWhitespace(text) && text != "?")
+		{
+			model.all_possible_drops.Add(text);
+		}
+	}
+
+	private void ApplyLocalizedNamesFromJson(CreatureData model, string animal_ENGLISH, CreatureNamesJson names)
+	{
+		if (names == null)
+		{
+			names = new CreatureNamesJson();
+		}
 		switch ((int)TranslationControl.Instance.use_language)
 		{
 		case 0:
-			component.myName = animal_ENGLISH;
-			component.noun = text2;
-			component.adjective_M = text;
-			component.adjective_F = "?";
-			component.adjective_N = "?";
-			component.grammatical_gender = "?";
-			component.creatures_that_made_me_TRANSLATED.Add(animal_ENGLISH);
+			model.myName = animal_ENGLISH;
+			model.noun = NullSafe(names.noun);
+			model.adjective_M = NullSafe(names.adjective);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(animal_ENGLISH);
 			break;
 		case 1:
-			component.myName = text6;
-			component.noun = text8;
-			component.adjective_M = text7;
-			component.adjective_F = text19;
-			component.adjective_N = text24;
-			component.grammatical_gender = text22;
-			component.creatures_that_made_me_TRANSLATED.Add(text6);
+			model.myName = NullSafe(names.name_Russian);
+			model.noun = NullSafe(names.noun_Russian);
+			model.adjective_M = NullSafe(names.adjective_M_Russian);
+			model.adjective_F = NullSafe(names.adjective_F_Russian);
+			model.adjective_N = NullSafe(names.adjective_N_Russian);
+			model.grammatical_gender = NullSafe(names.gender_Russian);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Russian));
 			break;
 		case 2:
-			component.myName = text3;
-			component.noun = text5;
-			component.adjective_M = text4;
-			component.adjective_F = text18;
-			component.adjective_N = "?";
-			component.grammatical_gender = text21;
-			component.creatures_that_made_me_TRANSLATED.Add(text3);
+			model.myName = NullSafe(names.name_Portugese);
+			model.noun = NullSafe(names.noun_Portugese);
+			model.adjective_M = NullSafe(names.adjective_M_Portugese);
+			model.adjective_F = NullSafe(names.adjective_F_Portugese);
+			model.adjective_N = "?";
+			model.grammatical_gender = NullSafe(names.gender_Portugese);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Portugese));
 			break;
 		case 3:
-			component.myName = text9;
-			component.noun = text11;
-			component.adjective_M = text10;
-			component.adjective_F = "?";
-			component.adjective_N = "?";
-			component.grammatical_gender = "?";
-			component.creatures_that_made_me_TRANSLATED.Add(text9);
+			model.myName = NullSafe(names.name_Indonesian);
+			model.noun = NullSafe(names.noun_Indonesian);
+			model.adjective_M = NullSafe(names.adjective_Indonesian);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Indonesian));
 			break;
 		case 4:
-			component.myName = text12;
-			component.noun = text14;
-			component.adjective_M = text13;
-			component.adjective_F = text20;
-			component.adjective_N = "?";
-			component.grammatical_gender = text23;
-			component.creatures_that_made_me_TRANSLATED.Add(text12);
+			model.myName = NullSafe(names.name_Spanish);
+			model.noun = NullSafe(names.noun_Spanish);
+			model.adjective_M = NullSafe(names.adjective_M_Spanish);
+			model.adjective_F = NullSafe(names.adjective_F_Spanish);
+			model.adjective_N = "?";
+			model.grammatical_gender = NullSafe(names.gender_Spanish);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Spanish));
 			break;
 		case 5:
-			component.myName = text15;
-			component.noun = text17;
-			component.adjective_M = text16;
-			component.adjective_F = "?";
-			component.adjective_N = "?";
-			component.grammatical_gender = "?";
-			component.creatures_that_made_me_TRANSLATED.Add(text15);
+			model.myName = NullSafe(names.name_Thai);
+			model.noun = NullSafe(names.noun_Thai);
+			model.adjective_M = NullSafe(names.adjective_Thai);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Thai));
+			break;
+		case 6:
+			model.myName = NullSafe(names.name_Arabic);
+			model.noun = NullSafe(names.noun_Arabic);
+			model.adjective_M = NullSafe(names.adjective_M_Arabic);
+			model.adjective_F = NullSafe(names.adjective_F_Arabic);
+			model.adjective_N = "?";
+			model.grammatical_gender = NullSafe(names.gender_Arabic);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Arabic));
+			break;
+		case 7:
+			model.myName = NullSafe(names.name_German);
+			model.noun = NullSafe(names.noun_German);
+			model.adjective_M = NullSafe(names.adjective_M_German);
+			model.adjective_F = NullSafe(names.adjective_F_German);
+			model.adjective_N = NullSafe(names.adjective_N_German);
+			model.grammatical_gender = NullSafe(names.gender_German);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_German));
+			break;
+		case 8:
+			model.myName = NullSafe(names.name_Japanese);
+			model.noun = NullSafe(names.noun_Japanese);
+			model.adjective_M = NullSafe(names.adjective_Japanese);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Japanese));
+			break;
+		case 9:
+			model.myName = NullSafe(names.name_Korean);
+			model.noun = NullSafe(names.noun_Korean);
+			model.adjective_M = NullSafe(names.adjective_Korean);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Korean));
+			break;
+		case 10:
+			model.myName = NullSafe(names.name_Polish);
+			model.noun = NullSafe(names.noun_Polish);
+			model.adjective_M = NullSafe(names.adjective_M_Polish);
+			model.adjective_F = NullSafe(names.adjective_F_Polish);
+			model.adjective_N = NullSafe(names.adjective_N_Polish);
+			model.grammatical_gender = NullSafe(names.gender_Polish);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Polish));
+			break;
+		case 11:
+			model.myName = NullSafe(names.name_Turkish);
+			model.noun = NullSafe(names.noun_Turkish);
+			model.adjective_M = NullSafe(names.adjective_Turkish);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Turkish));
+			break;
+		case 12:
+			model.myName = NullSafe(names.name_Vietnamese);
+			model.noun = NullSafe(names.noun_Vietnamese);
+			model.adjective_M = NullSafe(names.adjective_Vietnamese);
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Vietnamese));
+			break;
+		case 13:
+			model.myName = NullSafe(names.name_French);
+			model.noun = NullSafe(names.noun_French);
+			model.adjective_M = NullSafe(names.adjective_M_French);
+			model.adjective_F = NullSafe(names.adjective_F_French);
+			model.adjective_N = "?";
+			model.grammatical_gender = NullSafe(names.gender_French);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_French));
+			break;
+		case 14:
+			model.myName = NullSafe(names.name_Italian);
+			model.noun = NullSafe(names.noun_Italian);
+			model.adjective_M = NullSafe(names.adjective_M_Italian);
+			model.adjective_F = NullSafe(names.adjective_F_Italian);
+			model.adjective_N = "?";
+			model.grammatical_gender = NullSafe(names.gender_Italian);
+			model.creatures_that_made_me_TRANSLATED.Add(NullSafe(names.name_Italian));
+			break;
+		}
+	}
+
+	private bool TryLoadPlainCreatureFromJson(string animal_ENGLISH, CreatureData model)
+	{
+		bool file_exists = false;
+		string textFile = ResourceControl.Instance.GetTextFile("creatures/" + animal_ENGLISH, ".json", ref file_exists);
+		if (!file_exists || Startup.StringNullOrWhitespace(textFile))
+		{
+			return false;
+		}
+		return TryApplyPlainCreatureJson(animal_ENGLISH, model, textFile);
+	}
+
+	private bool TryApplyPlainCreatureJson(string animal_ENGLISH, CreatureData model, string json)
+	{
+		try
+		{
+			CreatureSaveDataJson creatureSaveDataJson = JsonUtility.FromJson<CreatureSaveDataJson>(json);
+			if (creatureSaveDataJson == null)
+			{
+				return false;
+			}
+			model.height = creatureSaveDataJson.height;
+			model.base_color = ((creatureSaveDataJson.baseColor == null) ? Color.white : new Color(creatureSaveDataJson.baseColor.r, creatureSaveDataJson.baseColor.g, creatureSaveDataJson.baseColor.b, creatureSaveDataJson.baseColor.a));
+			model.start_perk = NullSafe(creatureSaveDataJson.startPerk);
+			model.seed = creatureSaveDataJson.seed;
+			ApplyLocalizedNamesFromJson(model, animal_ENGLISH, creatureSaveDataJson.names);
+			CreatureDropsJson creatureDropsJson = creatureSaveDataJson.drops ?? new CreatureDropsJson();
+			AddDropIfValid(model, creatureDropsJson.drop_1);
+			AddDropIfValid(model, creatureDropsJson.drop_2);
+			AddDropIfValid(model, creatureDropsJson.drop_3);
+			AddDropIfValid(model, creatureDropsJson.drop_4);
+			AddDropIfValid(model, creatureDropsJson.drop_5);
+			int num = ((creatureSaveDataJson.limbs != null) ? creatureSaveDataJson.limbs.Count : 0);
+			model.limbs = new LimbData[num];
+			for (int i = 0; i < num; i++)
+			{
+				model.limbs[i] = new LimbData();
+				model.limbs[i].InitFrames(maxFrames);
+			}
+			for (int j = 0; j < num; j++)
+			{
+				LimbData limbData = model.limbs[j];
+				LimbSaveDataJson limbSaveDataJson = creatureSaveDataJson.limbs[j] ?? new LimbSaveDataJson();
+				limbData.compName = NullSafe(limbSaveDataJson.compName);
+				TestForSpecialLimb(limbData.compName, model, j);
+				if (limbData.compName == "eyes" || limbData.compName == "mouth")
+				{
+					limbData.rigid_limb = true;
+				}
+				limbData.isDecorative = limbSaveDataJson.isDecorative;
+				limbData.symmetrical = limbSaveDataJson.symmetrical;
+				limbData.invertSymmAnm = limbSaveDataJson.invertSymmAnm;
+				limbData.inherit = limbSaveDataJson.inherit;
+				limbData.hide_on_wear_hat = limbSaveDataJson.hideOnHat;
+				limbData.visualLocalScale = ParseVector3Csv(limbSaveDataJson.localScaleCsv, Vector3.one);
+				limbData.visualLocalPosition = ParseVector3Csv(limbSaveDataJson.visualLocalPositionCsv, Vector3.zero);
+				int num2 = limbSaveDataJson.parentIndex;
+				if (num2 >= num || num2 < -1)
+				{
+					num2 = -1;
+				}
+				limbData.parentIndex = num2;
+				limbData.hsv_values = ParseCsvFloats(limbSaveDataJson.hsvValuesCsv, 4, new float[4]);
+				limbData.textureName = NullSafe(limbSaveDataJson.textureName);
+				limbData.cube_color = ComputeCubeColor(limbData.hsv_values, model.base_color);
+				List<AnimationSaveDataJson> animations = limbSaveDataJson.animations;
+				if (animations == null)
+				{
+					continue;
+				}
+				for (int k = 0; k < animations.Count && k < limbData.GetNumAnimations(); k++)
+				{
+					AnimationSaveDataJson animationSaveDataJson = animations[k];
+					if (animationSaveDataJson == null || animationSaveDataJson.frames == null)
+					{
+						continue;
+					}
+					for (int l = 0; l < animationSaveDataJson.frames.Count && l < limbData.GetNumFrames(k); l++)
+					{
+						KeyframeSaveDataJson keyframeSaveDataJson = animationSaveDataJson.frames[l] ?? new KeyframeSaveDataJson();
+						Quaternion value = ParseQuaternionCsv(keyframeSaveDataJson.rotationCsv, Quaternion.identity);
+						Vector3 value2 = ParseVector3Csv(keyframeSaveDataJson.snapPositionCsv, Vector3.zero);
+						limbData.SetFrameRotation(k, l, value);
+						limbData.SetFrameSnapPosition(k, l, value2);
+					}
+				}
+			}
+			if (model.headIndex < 0)
+			{
+				model.headIndex = 0;
+			}
+			model.torsoIndex = 0;
+			if (model.handIndex < 0)
+			{
+				model.handIndex = 0;
+			}
+			model.ComputeDummiesFromSymmetry();
+			return true;
+		}
+		catch (Exception ex)
+		{
+			if (Application.isEditor)
+			{
+				Debug.LogWarning("Creature JSON parse failed for '" + animal_ENGLISH + "': " + ex.Message);
+			}
+			return false;
+		}
+	}
+
+	private IEnumerator TryLoadPlainCreatureFromJsonAsync(string animal_ENGLISH, CreatureData model, Action<bool> on_complete)
+	{
+		string json = "";
+		bool jsonExists = false;
+		bool callbackInvoked = false;
+		ResourceControl.Instance.GetTextFileAsync("creatures/" + animal_ENGLISH, ".json", delegate(string loadedJson, bool fileExists)
+		{
+			json = loadedJson;
+			jsonExists = fileExists;
+			callbackInvoked = true;
+		});
+		while (!callbackInvoked)
+		{
+			yield return null;
+		}
+		if (!jsonExists || Startup.StringNullOrWhitespace(json))
+		{
+			if (on_complete != null)
+			{
+				on_complete(false);
+			}
+		}
+		else if (on_complete != null)
+		{
+			on_complete(TryApplyPlainCreatureJson(animal_ENGLISH, model, json));
+		}
+	}
+
+	private List<string> SplitCreatureTextLines(string text)
+	{
+		if (Startup.StringNullOrWhitespace(text))
+		{
+			return new List<string>();
+		}
+		return new List<string>(text.Split(new string[3] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries));
+	}
+
+	private void PopulateMissingCreatureFallback(string animal_ENGLISH, CreatureData model)
+	{
+		model.myName = animal_ENGLISH;
+		model.base_color = Color.white;
+		model.limbs = new LimbData[0];
+		model.headIndex = 0;
+		model.handIndex = 0;
+		model.torsoIndex = 0;
+	}
+
+	private void ParseLegacyPlainCreatureText(string animal_ENGLISH, CreatureData model, List<string> lines)
+	{
+		int curr_line = 0;
+		int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		model.height = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		float r = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		float g = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		float b = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		model.base_color = new Color(r, g, b, 1f);
+		model.start_perk = ReadLine(ref lines, ref curr_line);
+		ReadLine(ref lines, ref curr_line);
+		model.seed = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+		string adj = ReadLine(ref lines, ref curr_line);
+		string noun = ReadLine(ref lines, ref curr_line);
+		string namePt = ReadLine(ref lines, ref curr_line);
+		string adjPt = ReadLine(ref lines, ref curr_line);
+		string nounPt = ReadLine(ref lines, ref curr_line);
+		string nameRu = ReadLine(ref lines, ref curr_line);
+		string adjRu = ReadLine(ref lines, ref curr_line);
+		string nounRu = ReadLine(ref lines, ref curr_line);
+		string nameId = ReadLine(ref lines, ref curr_line);
+		string adjId = ReadLine(ref lines, ref curr_line);
+		string nounId = ReadLine(ref lines, ref curr_line);
+		string nameEs = ReadLine(ref lines, ref curr_line);
+		string adjEs = ReadLine(ref lines, ref curr_line);
+		string nounEs = ReadLine(ref lines, ref curr_line);
+		string nameTh = ReadLine(ref lines, ref curr_line);
+		string adjTh = ReadLine(ref lines, ref curr_line);
+		string nounTh = ReadLine(ref lines, ref curr_line);
+		string adjFPt = ReadLine(ref lines, ref curr_line);
+		string adjFRu = ReadLine(ref lines, ref curr_line);
+		string adjFEs = ReadLine(ref lines, ref curr_line);
+		string genPt = ReadLine(ref lines, ref curr_line);
+		string genRu = ReadLine(ref lines, ref curr_line);
+		string genEs = ReadLine(ref lines, ref curr_line);
+		string adjNRu = ReadLine(ref lines, ref curr_line);
+		switch ((int)TranslationControl.Instance.use_language)
+		{
+		case 0:
+			model.myName = animal_ENGLISH;
+			model.noun = noun;
+			model.adjective_M = adj;
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(animal_ENGLISH);
+			break;
+		case 1:
+			model.myName = nameRu;
+			model.noun = nounRu;
+			model.adjective_M = adjRu;
+			model.adjective_F = adjFRu;
+			model.adjective_N = adjNRu;
+			model.grammatical_gender = genRu;
+			model.creatures_that_made_me_TRANSLATED.Add(nameRu);
+			break;
+		case 2:
+			model.myName = namePt;
+			model.noun = nounPt;
+			model.adjective_M = adjPt;
+			model.adjective_F = adjFPt;
+			model.adjective_N = "?";
+			model.grammatical_gender = genPt;
+			model.creatures_that_made_me_TRANSLATED.Add(namePt);
+			break;
+		case 3:
+			model.myName = nameId;
+			model.noun = nounId;
+			model.adjective_M = adjId;
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(nameId);
+			break;
+		case 4:
+			model.myName = nameEs;
+			model.noun = nounEs;
+			model.adjective_M = adjEs;
+			model.adjective_F = adjFEs;
+			model.adjective_N = "?";
+			model.grammatical_gender = genEs;
+			model.creatures_that_made_me_TRANSLATED.Add(nameEs);
+			break;
+		case 5:
+			model.myName = nameTh;
+			model.noun = nounTh;
+			model.adjective_M = adjTh;
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add(nameTh);
+			break;
+		case 6:
+		case 13:
+		case 14:
+			model.myName = "";
+			model.noun = "";
+			model.adjective_M = "";
+			model.adjective_F = "";
+			model.adjective_N = "?";
+			model.grammatical_gender = "";
+			model.creatures_that_made_me_TRANSLATED.Add("");
+			break;
+		case 7:
+		case 10:
+			model.myName = "";
+			model.noun = "";
+			model.adjective_M = "";
+			model.adjective_F = "";
+			model.adjective_N = "";
+			model.grammatical_gender = "";
+			model.creatures_that_made_me_TRANSLATED.Add("");
+			break;
+		case 8:
+		case 9:
+		case 11:
+		case 12:
+			model.myName = "";
+			model.noun = "";
+			model.adjective_M = "";
+			model.adjective_F = "?";
+			model.adjective_N = "?";
+			model.grammatical_gender = "?";
+			model.creatures_that_made_me_TRANSLATED.Add("");
 			break;
 		}
 		ReadLine(ref lines, ref curr_line);
 		for (int i = 0; i < 5; i++)
 		{
-			string text25 = ReadLine(ref lines, ref curr_line);
-			string text26 = ((text25 == "none") ? "?" : text25);
-			if (text26 != "?")
-			{
-				component.all_possible_drops.Add(text26);
-			}
+			AddDropIfValid(model, ReadLine(ref lines, ref curr_line));
 		}
 		int num = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-		Limb[] array = new Limb[num];
-		component.limbs_ = array;
+		model.limbs = new LimbData[num];
 		for (int j = 0; j < num; j++)
 		{
-			array[j] = UnityEngine.Object.Instantiate(type_limb).GetComponent<Limb>();
-			array[j].SetUpFrames(false);
+			model.limbs[j] = new LimbData();
+			model.limbs[j].InitFrames(maxFrames);
 		}
-		component.torso_obj = array[0].gameObject;
 		for (int k = 0; k < num; k++)
 		{
-			array[k].transform.SetParent(gameObject.transform);
-			Limb limb = array[k];
-			GameObject visual = limb.visual;
-			limb.compName = ReadLine(ref lines, ref curr_line);
-			TestForSpecialLimb(limb.compName, component, limb.gameObject);
-			if (limb.compName == "eyes" || limb.compName == "mouth")
+			LimbData limbData = model.limbs[k];
+			limbData.compName = ReadLine(ref lines, ref curr_line);
+			TestForSpecialLimb(limbData.compName, model, k);
+			if (limbData.compName == "eyes" || limbData.compName == "mouth")
 			{
-				limb.rigid_limb = true;
+				limbData.rigid_limb = true;
 			}
-			limb.isDecorative = bool.Parse(ReadLine(ref lines, ref curr_line));
-			limb.symmetrical = bool.Parse(ReadLine(ref lines, ref curr_line));
-			array[k].invertSymmAnm = bool.Parse(ReadLine(ref lines, ref curr_line));
-			limb.inherit = bool.Parse(ReadLine(ref lines, ref curr_line));
-			limb.hide_on_wear_hat = bool.Parse(ReadLine(ref lines, ref curr_line));
-			Transform transform = visual.transform;
+			limbData.isDecorative = bool.Parse(ReadLine(ref lines, ref curr_line));
+			limbData.symmetrical = bool.Parse(ReadLine(ref lines, ref curr_line));
+			limbData.invertSymmAnm = bool.Parse(ReadLine(ref lines, ref curr_line));
+			limbData.inherit = bool.Parse(ReadLine(ref lines, ref curr_line));
+			limbData.hide_on_wear_hat = bool.Parse(ReadLine(ref lines, ref curr_line));
 			float x = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			float y = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			float z = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-			transform.localScale = new Vector3(x, y, z);
-			Transform transform2 = visual.transform;
+			limbData.visualLocalScale = new Vector3(x, y, z);
 			float x2 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			float y2 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			float z2 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-			transform2.localPosition = new Vector3(x2, y2, z2);
+			limbData.visualLocalPosition = new Vector3(x2, y2, z2);
+			limbData.parentIndex = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			int num2 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-			if (num2 != -1)
+			for (int l = 0; l < num2; l++)
 			{
-				limb.parent_limb_ = array[num2];
-				limb.snap_par = limb.parent_limb_.visual.transform;
+				ReadLine(ref lines, ref curr_line);
 			}
-			limb.sub_limbs = new List<Limb>();
-			int num3 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-			for (int l = 0; l < num3; l++)
+			if (limbData.hsv_values == null || limbData.hsv_values.Length < 4)
 			{
-				limb.sub_limbs.Add(array[int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture)]);
+				limbData.hsv_values = new float[4];
 			}
 			for (int m = 0; m < 4; m++)
 			{
-				limb.hsv_values[m] = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+				limbData.hsv_values[m] = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 			}
-			limb.textureName = ReadLine(ref lines, ref curr_line);
-			SetCubeColor(limb.hsv_values, array[k].gameObject, component.base_color);
-			int num4 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-			for (int n = 0; n < num4; n++)
+			limbData.textureName = ReadLine(ref lines, ref curr_line);
+			limbData.cube_color = ComputeCubeColor(limbData.hsv_values, model.base_color);
+			int num3 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+			for (int n = 0; n < num3; n++)
 			{
-				int num5 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-				for (int num6 = 0; num6 < num5; num6++)
+				int num4 = int.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
+				for (int num5 = 0; num5 < num4; num5++)
 				{
 					float x3 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 					float y3 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
@@ -584,460 +1240,937 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 					float x4 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 					float y4 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
 					float z4 = float.Parse(ReadLine(ref lines, ref curr_line), Startup.parse_culture);
-					if (num6 < limb.GetNumFrames(n))
+					if (num5 < limbData.GetNumFrames(n))
 					{
-						limb.SetFrameRotation(n, num6, new Quaternion(x3, y3, z3, w));
-						limb.SetFrameSnapPosition(n, num6, new Vector3(x4, y4, z4));
+						limbData.SetFrameRotation(n, num5, new Quaternion(x3, y3, z3, w));
+						limbData.SetFrameSnapPosition(n, num5, new Vector3(x4, y4, z4));
 					}
 				}
 			}
 		}
-		if (component.head_obj == null)
+		if (model.headIndex < 0)
 		{
-			component.head_obj = array[0].gameObject;
+			model.headIndex = 0;
 		}
-		for (int num7 = 0; num7 < num; num7++)
+		model.torsoIndex = 0;
+		if (model.handIndex < 0)
 		{
-			if (array[num7].symmetrical)
+			model.handIndex = 0;
+		}
+		model.ComputeDummiesFromSymmetry();
+	}
+
+	private CreatureData LoadPlainCreatureFromDisk(string animal_ENGLISH)
+	{
+		if (!CreatureMorpherUtils.Instance.all_creature_names.Contains(animal_ENGLISH))
+		{
+			animal_ENGLISH = "crab";
+		}
+		CreatureData creatureData = new CreatureData();
+		creatureData.creatures_that_made_me.Add(animal_ENGLISH);
+		if (!TryLoadPlainCreatureFromJson(animal_ENGLISH, creatureData))
+		{
+			bool file_exists = false;
+			List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("creatures/" + animal_ENGLISH, ref file_exists);
+			if (!file_exists)
 			{
-				array[num7].ChainMakeDummy(true);
-			}
-			array[num7].transform.rotation = array[num7].GetFrameRotation(0, 0);
-			if (array[num7].parent_limb_ != null)
-			{
-				array[num7].SetSnapLocal(array[num7].GetFrameSnapPosition(0, 0));
+				PopulateMissingCreatureFallback(animal_ENGLISH, creatureData);
 			}
 			else
 			{
-				array[num7].visual.transform.localPosition = array[num7].GetFrameSnapPosition(0, 0);
+				ParseLegacyPlainCreatureText(animal_ENGLISH, creatureData, textFileLines);
 			}
 		}
-		array[0].transform.localPosition = Vector3.zero;
-		return gameObject;
+		return creatureData;
 	}
 
-	public GameObject CloneHybridLite(CreatureModel original_model, Action on_hybrid_ready = null)
+	private CreatureData MorphCreatures(List<CreatureData> creaturesToMorph, bool justHead, int screenshot, string key)
 	{
-		GameObject gameObject = new GameObject("model-LITE");
-		gameObject.AddComponent<LiteModel>();
-		LiteModel component = gameObject.GetComponent<LiteModel>();
-		component.original = original_model;
-		component.limbs_ = new LimbLite[original_model.limbs_.Length];
-		for (int i = 0; i < original_model.limbs_.Length; i++)
+		CreatureData creatureData = new CreatureData();
+		creatureData.key = key;
+		if (creaturesToMorph == null || creaturesToMorph.Count == 0)
 		{
-			Limb limb = original_model.limbs_[i];
-			LimbLite limbLite = new LimbLite();
-			component.limbs_[i] = limbLite;
-			limbLite.original = limb;
-			limbLite.transform_position = limb.transform.localPosition;
-			limbLite.transform_rotation = limb.transform.localRotation;
-			limbLite.visual_transform_localPosition = limb.visual.transform.localPosition;
-			limbLite.visual_transform_localScale = limb.visual.transform.localScale;
-			if (limbLite.visual_transform_localScale.x < 0f || limbLite.visual_transform_localScale.z < 0f || limbLite.visual_transform_localScale.y < 0f)
+			return creatureData;
+		}
+		CreatureData first = creaturesToMorph[0];
+		CreatureData last = creaturesToMorph[creaturesToMorph.Count - 1];
+		string myName = creaturesToMorph[0].myName;
+		if (creaturesToMorph.Count >= 2)
+		{
+			myName = myName + "-" + creaturesToMorph[1].myName;
+		}
+		creatureData.myName = myName;
+		creatureData.adjective_M = first.adjective_M;
+		creatureData.adjective_F = first.adjective_F;
+		creatureData.adjective_N = first.adjective_N;
+		creatureData.noun = last.noun;
+		creatureData.grammatical_gender = last.grammatical_gender;
+		int drop1_num = 0;
+		int drop2_num = 0;
+		int letter_counter = 0;
+		foreach (CreatureData item in creaturesToMorph)
+		{
+			if (item != null)
 			{
-				limbLite.visual_transform_localScale = new Vector3(Mathf.Abs(limbLite.visual_transform_localScale.x), Mathf.Abs(limbLite.visual_transform_localScale.y), Mathf.Abs(limbLite.visual_transform_localScale.z));
-			}
-			if (original_model.head_obj == limb.gameObject)
-			{
-				component.head_limb_index = i;
-			}
-			else if (original_model.hand_obj == limb.gameObject)
-			{
-				component.hand_limb_index = i;
-			}
-			else if (original_model.eyeObject_ == limb.gameObject)
-			{
-				component.eye_limb_index = i;
-			}
-			else if (original_model.mouthObject_ == limb.gameObject)
-			{
-				component.mouth_limb_index = i;
-			}
-			if (limb.has_dummy)
-			{
-				limbLite.dummy_visual_transform_localPosition = new Vector3(0f - limb.visual.transform.localPosition.x, limb.visual.transform.localPosition.y, limb.visual.transform.localPosition.z);
+				AddParentStrings(creatureData, item, ref drop1_num, ref drop2_num, ref letter_counter);
 			}
 		}
-		for (int j = 0; j < original_model.limbs_.Length; j++)
+		int count = creatureData.all_possible_drops.Count;
+		if (count > 0)
 		{
-			Limb limb2 = original_model.limbs_[j];
-			LimbLite limbLite2 = component.limbs_[j];
-			if (!(limb2.parent_limb_ != null))
+			creatureData.drop1 = creatureData.all_possible_drops[drop1_num % count];
+			creatureData.drop2 = creatureData.all_possible_drops[((count >= 2) ? drop2_num : drop1_num) % count];
+		}
+		Color base_color = Color.white;
+		int base_color_index = -1;
+		double largest_color_score = 0.0;
+		for (int r = 0; r < creaturesToMorph.Count; r++)
+		{
+			CreatureData creatureData2 = creaturesToMorph[r];
+			if (creatureData2 != null)
 			{
-				continue;
-			}
-			for (int k = 0; k < original_model.limbs_.Length; k++)
-			{
-				if (original_model.limbs_[k] == limb2.parent_limb_)
+				HsvColor hsvColor = HSVUtil.ConvertRgbToHsv(creatureData2.base_color);
+				bool flag = (hsvColor.V > (double)0.85f && hsvColor.S < (double)0.15f) || hsvColor.V < (double)0.1f;
+				double num = (flag ? 2.0 : (hsvColor.S + hsvColor.V));
+				if (largest_color_score < num)
 				{
-					limbLite2.parent_limb_ = component.limbs_[k];
-					break;
+					largest_color_score = num;
+					base_color = creatureData2.base_color;
+					base_color_index = r;
 				}
 			}
 		}
-		component.animation_choppiness = GraphicsControl.Instance.DefaultAnimationChoppiness();
-		component.CreateMeshClones();
-		component.TryAssignEyeTexture();
-		component.StartBlinking();
-		component.TryAssignMouthTexture("Mouths");
-		ObjActionPair objActionPair = new ObjActionPair();
-		objActionPair.obj = gameObject;
-		objActionPair.action = delegate
+		bool delete_nose = false;
+		List<string> list = new List<string>();
+		List<LimbData> list2 = new List<LimbData>();
+		for (int r2 = 0; r2 < creaturesToMorph.Count; r2++)
 		{
-			on_hybrid_ready?.Invoke();
-		};
-		if (original_model.height == 0f)
-		{
-			original_model.lite_models_that_need_height.Add(objActionPair);
-		}
-		else
-		{
-			component.original.height = original_model.height;
-			adjust_lite_model_heights_next_frame.Add(objActionPair);
-		}
-		return gameObject;
-	}
-
-	private void SetHeight(GameObject obj)
-	{
-		Component component;
-		Transform transform;
-		Vector3 localPosition;
-		float height;
-		if (obj.GetComponent<CreatureModel>() != null)
-		{
-			CreatureModel component2 = obj.GetComponent<CreatureModel>();
-			transform = component2.gameObject.transform;
-			localPosition = component2.gameObject.transform.localPosition;
-			height = component2.height;
-			component = component2;
-		}
-		else
-		{
-			if (!(obj.GetComponent<LiteModel>() != null))
+			CreatureData creatureData3 = creaturesToMorph[r2];
+			if (creatureData3 != null && creatureData3.limbs != null)
 			{
-				Debug.Log("ERROR: no creatureModel or liteModel");
-				return;
+				if (!CollectLimbNames(creatureData, creatureData3, list, list2))
+				{
+					delete_nose = true;
+				}
+				if (r2 != base_color_index)
+				{
+					base_color = Color.Lerp(base_color, creatureData3.base_color, 1f / (float)creaturesToMorph.Count * 0.25f);
+				}
 			}
-			LiteModel component3 = obj.GetComponent<LiteModel>();
-			transform = component3.gameObject.transform;
-			localPosition = component3.gameObject.transform.localPosition;
-			height = component3.original.height;
-			component = component3;
 		}
-		transform.localPosition = localPosition + Vector3.up * (height * component.gameObject.transform.localScale.y);
+		if (delete_nose)
+		{
+			RemoveNose(creatureData, list, list2);
+		}
+		for (int p = 0; p < list2.Count; p++)
+		{
+			string text = list[p];
+			int nInstancesOfLimb = 0;
+			for (int q = 0; q < creaturesToMorph.Count; q++)
+			{
+				CreatureData creatureData4 = creaturesToMorph[q];
+				if (creatureData4 != null && creatureData4.limbs != null)
+				{
+					for (int m = 0; m < creatureData4.limbs.Length; m++)
+					{
+						if (!(creatureData4.limbs[m].compName != text))
+						{
+							MergeLimb(creatureData4, creatureData4.limbs[m], list, list2[p], ref nInstancesOfLimb);
+						}
+					}
+				}
+			}
+			if (nInstancesOfLimb == 1 && list2[p].compName == "mouth")
+			{
+				list2[p].textureName = "InvisibleMouth";
+			}
+		}
+		creatureData.base_color = base_color;
+		creatureData.limbs = list2.ToArray();
+		if (creatureData.headIndex < 0)
+		{
+			creatureData.headIndex = 0;
+		}
+		creatureData.torsoIndex = 0;
+		if (creatureData.handIndex < 0)
+		{
+			creatureData.handIndex = 0;
+		}
+		for (int n = 0; n < creatureData.limbs.Length; n++)
+		{
+			LimbData limbData = creatureData.limbs[n];
+			if (limbData.hsv_values == null || limbData.hsv_values.Length < 4)
+			{
+				limbData.hsv_values = new float[4];
+			}
+			limbData.cube_color = ComputeCubeColor(limbData.hsv_values, creatureData.base_color);
+		}
+		creatureData.ComputeDummiesFromSymmetry();
+		BakeAllSnapsToSurface(creatureData);
+		creatureData.height = CalculateHeight(creatureData);
+		if (creaturesToMorph.Count < 2)
+		{
+			creatureData.start_perk = creaturesToMorph[0].start_perk;
+		}
+		else
+		{
+			creatureData.start_perk = GetStartingPerk(creaturesToMorph[0].start_perk, creaturesToMorph[1].start_perk, creaturesToMorph[0].seed, creaturesToMorph[1].seed);
+		}
+		return creatureData;
 	}
 
-	private void FixedUpdate()
+	private IEnumerator LoadPlainCreatureFromDiskAsync(string animal_ENGLISH, Action<CreatureData> on_complete)
 	{
-		if (adjust_lite_model_heights_next_frame.Count == 0)
+		if (!CreatureMorpherUtils.Instance.all_creature_names.Contains(animal_ENGLISH))
+		{
+			animal_ENGLISH = "crab";
+		}
+		CreatureData model = new CreatureData();
+		model.creatures_that_made_me.Add(animal_ENGLISH);
+		bool loadedFromJson = false;
+		yield return StartCoroutine(TryLoadPlainCreatureFromJsonAsync(animal_ENGLISH, model, delegate(bool result)
+		{
+			loadedFromJson = result;
+		}));
+		if (!loadedFromJson)
+		{
+			string text = "";
+			bool fileExists = false;
+			bool callbackInvoked = false;
+			ResourceControl.Instance.GetTextFileAsync("creatures/" + animal_ENGLISH, ".txt", delegate(string loadedText, bool exists)
+			{
+				text = loadedText;
+				fileExists = exists;
+				callbackInvoked = true;
+			});
+			while (!callbackInvoked)
+			{
+				yield return null;
+			}
+			if (!fileExists)
+			{
+				PopulateMissingCreatureFallback(animal_ENGLISH, model);
+			}
+			else
+			{
+				ParseLegacyPlainCreatureText(animal_ENGLISH, model, SplitCreatureTextLines(text));
+			}
+		}
+		if (on_complete != null)
+		{
+			on_complete(model);
+		}
+	}
+
+	private IEnumerator MorphCreaturesTimeSlicedCoroutine(List<CreatureData> creaturesToMorph, bool justHead, int screenshot, string key, Action<CreatureData> on_complete)
+	{
+		CreatureData creatureData = new CreatureData();
+		creatureData.key = key;
+		if (creaturesToMorph == null || creaturesToMorph.Count == 0)
+		{
+			if (on_complete != null)
+			{
+				on_complete(creatureData);
+			}
+			yield break;
+		}
+		float sliceStart = Time.realtimeSinceStartup;
+		CreatureData first = creaturesToMorph[0];
+		CreatureData last = creaturesToMorph[creaturesToMorph.Count - 1];
+		string myName = creaturesToMorph[0].myName;
+		if (creaturesToMorph.Count >= 2)
+		{
+			myName = myName + "-" + creaturesToMorph[1].myName;
+		}
+		creatureData.myName = myName;
+		creatureData.adjective_M = first.adjective_M;
+		creatureData.adjective_F = first.adjective_F;
+		creatureData.adjective_N = first.adjective_N;
+		creatureData.noun = last.noun;
+		creatureData.grammatical_gender = last.grammatical_gender;
+		int drop1_num = 0;
+		int drop2_num = 0;
+		int letter_counter = 0;
+		foreach (CreatureData item in creaturesToMorph)
+		{
+			if (item != null)
+			{
+				AddParentStrings(creatureData, item, ref drop1_num, ref drop2_num, ref letter_counter);
+				if (CodexOverBudget(sliceStart))
+				{
+					yield return null;
+					ResetCodexSlice(ref sliceStart);
+				}
+			}
+		}
+		int count = creatureData.all_possible_drops.Count;
+		if (count > 0)
+		{
+			creatureData.drop1 = creatureData.all_possible_drops[drop1_num % count];
+			creatureData.drop2 = creatureData.all_possible_drops[((count >= 2) ? drop2_num : drop1_num) % count];
+		}
+		Color base_color = Color.white;
+		int base_color_index = -1;
+		double largest_color_score = 0.0;
+		for (int r = 0; r < creaturesToMorph.Count; r++)
+		{
+			CreatureData creatureData2 = creaturesToMorph[r];
+			if (creatureData2 != null)
+			{
+				HsvColor hsvColor = HSVUtil.ConvertRgbToHsv(creatureData2.base_color);
+				bool flag = (hsvColor.V > (double)0.85f && hsvColor.S < (double)0.15f) || hsvColor.V < (double)0.1f;
+				double num = (flag ? 2.0 : (hsvColor.S + hsvColor.V));
+				if (largest_color_score < num)
+				{
+					largest_color_score = num;
+					base_color = creatureData2.base_color;
+					base_color_index = r;
+				}
+				if (CodexOverBudget(sliceStart))
+				{
+					yield return null;
+					ResetCodexSlice(ref sliceStart);
+				}
+			}
+		}
+		bool delete_nose = false;
+		List<string> list = new List<string>();
+		List<LimbData> list2 = new List<LimbData>();
+		for (int r2 = 0; r2 < creaturesToMorph.Count; r2++)
+		{
+			CreatureData creatureData3 = creaturesToMorph[r2];
+			if (creatureData3 != null && creatureData3.limbs != null)
+			{
+				if (!CollectLimbNames(creatureData, creatureData3, list, list2))
+				{
+					delete_nose = true;
+				}
+				if (r2 != base_color_index)
+				{
+					base_color = Color.Lerp(base_color, creatureData3.base_color, 1f / (float)creaturesToMorph.Count * 0.25f);
+				}
+				if (CodexOverBudget(sliceStart))
+				{
+					yield return null;
+					ResetCodexSlice(ref sliceStart);
+				}
+			}
+		}
+		if (delete_nose)
+		{
+			RemoveNose(creatureData, list, list2);
+		}
+		for (int p = 0; p < list2.Count; p++)
+		{
+			string text = list[p];
+			int nInstancesOfLimb = 0;
+			for (int q = 0; q < creaturesToMorph.Count; q++)
+			{
+				CreatureData creatureData4 = creaturesToMorph[q];
+				if (creatureData4 != null && creatureData4.limbs != null)
+				{
+					for (int m = 0; m < creatureData4.limbs.Length; m++)
+					{
+						if (!(creatureData4.limbs[m].compName != text))
+						{
+							MergeLimb(creatureData4, creatureData4.limbs[m], list, list2[p], ref nInstancesOfLimb);
+						}
+					}
+					if (CodexOverBudget(sliceStart))
+					{
+						yield return null;
+						ResetCodexSlice(ref sliceStart);
+					}
+				}
+			}
+			if (nInstancesOfLimb == 1 && list2[p].compName == "mouth")
+			{
+				list2[p].textureName = "InvisibleMouth";
+			}
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		creatureData.base_color = base_color;
+		creatureData.limbs = list2.ToArray();
+		if (creatureData.headIndex < 0)
+		{
+			creatureData.headIndex = 0;
+		}
+		creatureData.torsoIndex = 0;
+		if (creatureData.handIndex < 0)
+		{
+			creatureData.handIndex = 0;
+		}
+		for (int n = 0; n < creatureData.limbs.Length; n++)
+		{
+			LimbData limbData = creatureData.limbs[n];
+			if (limbData.hsv_values == null || limbData.hsv_values.Length < 4)
+			{
+				limbData.hsv_values = new float[4];
+			}
+			limbData.cube_color = ComputeCubeColor(limbData.hsv_values, creatureData.base_color);
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		creatureData.ComputeDummiesFromSymmetry();
+		yield return StartCoroutine(BakeAllSnapsToSurfaceTimeSlicedCoroutine(creatureData));
+		float height = 0f;
+		yield return StartCoroutine(CalculateHeightTimeSlicedCoroutine(creatureData, 0, 0, delegate(float value)
+		{
+			height = value;
+		}));
+		creatureData.height = height;
+		if (creaturesToMorph.Count < 2)
+		{
+			creatureData.start_perk = creaturesToMorph[0].start_perk;
+		}
+		else
+		{
+			creatureData.start_perk = GetStartingPerk(creaturesToMorph[0].start_perk, creaturesToMorph[1].start_perk, creaturesToMorph[0].seed, creaturesToMorph[1].seed);
+		}
+		if (on_complete != null)
+		{
+			on_complete(creatureData);
+		}
+		yield break;
+	}
+
+	private void TestForSpecialLimb(string compName, CreatureData model, int limbIndex)
+	{
+		if (compName == "head")
+		{
+			model.headIndex = limbIndex;
+		}
+		if (compName == "mouth")
+		{
+			model.mouthIndex = limbIndex;
+		}
+		if (compName == "eyes")
+		{
+			model.eyeIndex = limbIndex;
+		}
+		if (compName == "hand")
+		{
+			model.handIndex = limbIndex;
+		}
+		else if ((compName == "arm" || compName == "wing") && model.handIndex < 0)
+		{
+			model.handIndex = limbIndex;
+		}
+	}
+
+	private static Vector3 SnapDirectionToUnitBoxSurface(Vector3 v, Vector3 halfExtents)
+	{
+		if (!(v.sqrMagnitude > 1E-12f))
+		{
+			return Vector3.zero;
+		}
+		Vector3 normalized = v.normalized;
+		float a = ((Mathf.Abs(normalized.x) <= 1E-06f) ? float.PositiveInfinity : (halfExtents.x / Mathf.Abs(normalized.x)));
+		float b = ((Mathf.Abs(normalized.y) <= 1E-06f) ? float.PositiveInfinity : (halfExtents.y / Mathf.Abs(normalized.y)));
+		float b2 = ((Mathf.Abs(normalized.z) <= 1E-06f) ? float.PositiveInfinity : (halfExtents.z / Mathf.Abs(normalized.z)));
+		float num = Mathf.Min(a, Mathf.Min(b, b2));
+		if (num > 0f && !float.IsInfinity(num))
+		{
+			return normalized * num;
+		}
+		return Vector3.zero;
+	}
+
+	private Vector3 UnitHalfExtentsForLimbMesh(bool decorative)
+	{
+		Mesh mesh = (decorative ? decorative_mesh : limb_mesh);
+		if (mesh != null)
+		{
+			Vector3 extents = mesh.bounds.extents;
+			float num = Mathf.Max(extents.x, Mathf.Max(extents.y, extents.z));
+			if (num > 1E-06f)
+			{
+				return extents / num;
+			}
+		}
+		return Vector3.one;
+	}
+
+	private void BakeAllSnapsToSurface(CreatureData creature)
+	{
+		if (creature == null || creature.limbs == null || creature.limbs.Length == 0)
 		{
 			return;
 		}
-		foreach (ObjActionPair item in adjust_lite_model_heights_next_frame)
+		for (int i = 0; i < creature.limbs.Length; i++)
 		{
-			if (item.obj != null)
+			LimbData limbData = creature.limbs[i];
+			int parentIndex = limbData.parentIndex;
+			if (parentIndex < 0)
 			{
-				SetHeight(item.obj);
+				continue;
 			}
-			if (item.action != null)
+			bool decorative = parentIndex < creature.limbs.Length && creature.limbs[parentIndex].isDecorative;
+			Vector3 halfExtents = UnitHalfExtentsForLimbMesh(decorative) * snap_surface_scale;
+			for (int j = 0; j < limbData.GetNumAnimations(); j++)
 			{
-				item.action();
+				for (int k = 0; k < limbData.GetNumFrames(j); k++)
+				{
+					limbData.SetFrameSnapPosition(j, k, SnapDirectionToUnitBoxSurface(limbData.GetFrameSnapPosition(j, k), halfExtents));
+				}
 			}
-		}
-		adjust_lite_model_heights_next_frame.Clear();
-	}
-
-	private void CreateCollider()
-	{
-		floor = UnityEngine.Object.Instantiate(floorType);
-		collidr = UnityEngine.Object.Instantiate(collidrType);
-		collidr.name = "Collidr";
-		collidr.transform.localPosition = Vector3.one * 27f;
-	}
-
-	private void ChangedActiveScene(Scene current, Scene next)
-	{
-		floor = UnityEngine.Object.Instantiate(floorType);
-		collidr = UnityEngine.Object.Instantiate(collidrType);
-		collidr.name = "Collidr";
-		collidr.transform.localPosition = Vector3.one * 27f;
-	}
-
-	private void TestForSpecialLimb(string str, CreatureModel model, GameObject o)
-	{
-		if (str == "head")
-		{
-			model.head_obj = o;
-		}
-		if (str == "mouth")
-		{
-			model.mouthObject_ = o;
-		}
-		if (str == "eyes")
-		{
-			model.eyeObject_ = o;
-		}
-		if (str == "hand")
-		{
-			model.hand_obj = o;
-		}
-		else if ((str == "arm" || str == "wing") && model.hand_obj == null)
-		{
-			model.hand_obj = o;
 		}
 	}
 
-	private GameObject BeginMorph(List<GameObject> creaturesToMorph, bool justHead, int screenshot, string key)
+	private IEnumerator BakeAllSnapsToSurfaceTimeSlicedCoroutine(CreatureData creature)
 	{
-		List<string> list = new List<string>();
-		List<GameObject> list2 = new List<GameObject>();
-		GameObject gameObject = UnityEngine.Object.Instantiate(type_creatureModel);
-		CreatureModel component = gameObject.GetComponent<CreatureModel>();
-		component.myName = creaturesToMorph[0].GetComponent<CreatureModel>().myName + "-" + creaturesToMorph[1].GetComponent<CreatureModel>().myName;
-		gameObject.name = "FULL-MODEL (" + component.myName + ")";
-		CreatureModel component2 = creaturesToMorph[0].GetComponent<CreatureModel>();
-		CreatureModel component3 = creaturesToMorph[creaturesToMorph.Count - 1].GetComponent<CreatureModel>();
-		component.adjective_M = component2.adjective_M;
-		component.adjective_F = component2.adjective_F;
-		component.adjective_N = component2.adjective_N;
-		component.noun = component3.noun;
-		component.grammatical_gender = component3.grammatical_gender;
-		int num = 0;
-		int num2 = 0;
-		int num3 = 0;
-		foreach (GameObject item in creaturesToMorph)
+		if (creature == null || creature.limbs == null || creature.limbs.Length == 0)
 		{
-			CreatureModel component4 = item.GetComponent<CreatureModel>();
-			foreach (string item2 in component4.creatures_that_made_me)
-			{
-				component.creatures_that_made_me.Add(item2);
-				for (int i = 0; i < item2.Length; i++)
-				{
-					char c = item2[i];
-					num3 += c;
-					num2++;
-					if (num2 > 2)
-					{
-						num += c;
-						num2 = 0;
-					}
-				}
-			}
-			foreach (string item3 in component4.creatures_that_made_me_TRANSLATED)
-			{
-				component.creatures_that_made_me_TRANSLATED.Add(item3);
-			}
-			foreach (string all_possible_drop in component4.all_possible_drops)
-			{
-				if (!component.all_possible_drops.Contains(all_possible_drop))
-				{
-					component.all_possible_drops.Add(all_possible_drop);
-				}
-			}
+			yield break;
 		}
-		if (component.all_possible_drops.Count > 0)
+		float sliceStart = Time.realtimeSinceStartup;
+		for (int i = 0; i < creature.limbs.Length; i++)
 		{
-			component.drop1 = component.all_possible_drops[num3 % component.all_possible_drops.Count];
-			int index = ((component.all_possible_drops.Count >= 2) ? (num % component.all_possible_drops.Count) : (num3 % gameObject.GetComponent<CreatureModel>().all_possible_drops.Count));
-			component.drop2 = component.all_possible_drops[index];
-		}
-		Color color = new Color(1f, 1f, 1f, 1f);
-		if (creaturesToMorph.Count >= 1)
-		{
-			int num4 = -1;
-			double num5 = 0.0;
-			for (int j = 0; j < creaturesToMorph.Count; j++)
+			LimbData limbData = creature.limbs[i];
+			int parentIndex = limbData.parentIndex;
+			if (parentIndex < 0)
 			{
-				Color base_color = creaturesToMorph[j].GetComponent<CreatureModel>().base_color;
-				HsvColor hsvColor = HSVUtil.ConvertRgbToHsv(base_color);
-				double num6 = (((hsvColor.V > 0.85f && hsvColor.S < 0.15f) || hsvColor.V < 0.1f) ? 2.0 : (hsvColor.S + hsvColor.V));
-				if (num5 < num6)
-				{
-					num5 = num6;
-					color = base_color;
-					num4 = j;
-				}
+				continue;
 			}
-			bool flag = false;
-			for (int k = 0; k < creaturesToMorph.Count; k++)
+			bool decorative = parentIndex < creature.limbs.Length && creature.limbs[parentIndex].isDecorative;
+			Vector3 halfExtents = UnitHalfExtentsForLimbMesh(decorative) * snap_surface_scale;
+			for (int a = 0; a < limbData.GetNumAnimations(); a++)
 			{
-				bool flag2 = false;
-				for (int l = 0; l < creaturesToMorph[k].GetComponent<CreatureModel>().limbs_.Length; l++)
+				int frames = limbData.GetNumFrames(a);
+				for (int f = 0; f < frames; f++)
 				{
-					string compName = creaturesToMorph[k].GetComponent<CreatureModel>().limbs_[l].compName;
-					bool flag3 = compName == "nose";
-					if (list.IndexOf(compName) == -1)
+					limbData.SetFrameSnapPosition(a, f, SnapDirectionToUnitBoxSurface(limbData.GetFrameSnapPosition(a, f), halfExtents));
+					if (CodexOverBudget(sliceStart))
 					{
-						list.Add(compName);
-						GameObject gameObject2 = UnityEngine.Object.Instantiate(type_limb);
-						gameObject2.GetComponent<Limb>().compName = compName;
-						gameObject2.GetComponent<Limb>().SetUpFrames(false);
-						list2.Add(gameObject2);
-						TestForSpecialLimb(compName, component, gameObject2);
-						if (compName == "eyes" || compName == "mouth")
-						{
-							gameObject2.GetComponent<Limb>().rigid_limb = true;
-						}
-					}
-					flag2 = flag2 || flag3;
-				}
-				if (component.hand_obj == null)
-				{
-					component.hand_obj = list2[0];
-				}
-				if (component.head_obj == null)
-				{
-					component.head_obj = list2[0];
-				}
-				component.torso_obj = list2[0];
-				if (k != num4)
-				{
-					CreatureModel component5 = creaturesToMorph[k].GetComponent<CreatureModel>();
-					color = Color.Lerp(color, component5.base_color, 1f / (float)creaturesToMorph.Count * 0.25f);
-				}
-				flag = flag || !flag2;
-			}
-			if (flag)
-			{
-				int num7 = list.IndexOf("nose");
-				if (num7 != -1)
-				{
-					UnityEngine.Object.Destroy(list2[num7]);
-					list2.RemoveAt(num7);
-					list.RemoveAt(num7);
-				}
-			}
-		}
-		for (int m = 0; m < list2.Count; m++)
-		{
-			list2[m].transform.SetParent(gameObject.transform);
-			string text = list[m];
-			int num8 = 0;
-			for (int n = 0; n < creaturesToMorph.Count; n++)
-			{
-				for (int num9 = 0; num9 < creaturesToMorph[n].GetComponent<CreatureModel>().limbs_.Length; num9++)
-				{
-					if (!(creaturesToMorph[n].GetComponent<CreatureModel>().limbs_[num9].compName == text))
-					{
-						continue;
-					}
-					Limb limb = creaturesToMorph[n].GetComponent<CreatureModel>().limbs_[num9];
-					Limb component6 = list2[m].GetComponent<Limb>();
-					GameObject visual = component6.visual;
-					GameObject visual2 = limb.visual;
-					Transform transform = visual.transform;
-					if (num8 == 0)
-					{
-						transform.localScale = visual2.transform.localScale;
-						visual.transform.localPosition = visual2.transform.localPosition;
-						component6.isDecorative = limb.isDecorative;
-						component6.symmetrical = limb.symmetrical;
-						component6.inherit = limb.inherit;
-						if (limb.hide_on_wear_hat)
-						{
-							component6.hide_on_wear_hat = true;
-						}
-						list2[m].GetComponent<Limb>().invertSymmAnm = creaturesToMorph[n].GetComponent<CreatureModel>().limbs_[num9].invertSymmAnm;
-						component6.hsv_values = (float[])limb.hsv_values.Clone();
-						component6.textureName = limb.textureName;
-						if (limb.parent_limb_ != null)
-						{
-							Limb component7 = list2[list.IndexOf(limb.parent_limb_.compName)].GetComponent<Limb>();
-							component6.snap_par = component7.visual.transform;
-							component6.parent_limb_ = component7;
-							list2[list.IndexOf(limb.parent_limb_.compName)].GetComponent<Limb>().sub_limbs.Add(list2[m].GetComponent<Limb>());
-						}
-						component6.sub_limbs = new List<Limb>();
-						for (int num10 = 0; num10 < limb.GetNumAnimations(); num10++)
-						{
-							for (int num11 = 0; num11 < limb.GetNumFrames(num10); num11++)
-							{
-								component6.SetFrameRotation(num10, num11, limb.GetFrameRotation(num10, num11));
-								component6.SetFrameSnapPosition(num10, num11, limb.GetFrameSnapPosition(num10, num11));
-							}
-						}
-						num8 = 1;
-						continue;
-					}
-					float num12 = num8;
-					num8++;
-					float num13 = num8;
-					transform.localScale = (visual.transform.localScale * num12 + visual2.transform.localScale) / num13;
-					visual.transform.localPosition = (visual.transform.localPosition * num12 + visual2.transform.localPosition) / num13;
-					for (int num14 = 0; num14 < 4; num14++)
-					{
-						component6.hsv_values[num14] = (component6.hsv_values[num14] * num12 + limb.hsv_values[num14]) / num13;
-					}
-					if (component6.textureName == "None")
-					{
-						component6.textureName = limb.textureName;
-					}
-					for (int num15 = 0; num15 < limb.GetNumAnimations(); num15++)
-					{
-						for (int num16 = 0; num16 < limb.GetNumFrames(num15); num16++)
-						{
-							component6.SetFrameRotation(num15, num16, Quaternion.Lerp(component6.GetFrameRotation(num15, num16), limb.GetFrameRotation(num15, num16), 0.5f));
-							if (limb.parent_limb_ != null)
-							{
-								Vector3 normalized = component6.GetFrameSnapPosition(num15, num16).normalized;
-								Vector3 normalized2 = limb.GetFrameSnapPosition(num15, num16).normalized;
-								component6.SetFrameSnapPosition(num15, num16, ((normalized * num12 + normalized2) / num13).normalized);
-							}
-						}
-					}
-				}
-			}
-			if (num8 == 1 && list2[m].GetComponent<Limb>().compName == "mouth")
-			{
-				list2[m].GetComponent<Limb>().textureName = "InvisibleMouth";
-			}
-		}
-		component.base_color = color;
-		GameObject[] array = new GameObject[list2.Count];
-		for (int num17 = 0; num17 < list2.Count; num17++)
-		{
-			SetCubeColor(list2[num17].GetComponent<Limb>().hsv_values, list2[num17], component.base_color);
-		}
-		for (int num18 = 0; num18 < list2.Count; num18++)
-		{
-			if (list2[num18].GetComponent<Limb>().symmetrical)
-			{
-				list2[num18].GetComponent<Limb>().ChainMakeDummy(true);
-			}
-			array[num18] = list2[num18];
-		}
-		gameObject.transform.position = new Vector3(offset + 100, offset + 100, offset + 100);
-		offset += 10;
-		for (int num19 = 0; num19 < list2[0].GetComponent<Limb>().GetNumAnimations(); num19++)
-		{
-			for (int num20 = 0; num20 < list2[0].GetComponent<Limb>().GetNumFrames(num19); num20++)
-			{
-				LoadFrame(num19, num20, array);
-				for (int num21 = 0; num21 < list2.Count; num21++)
-				{
-					if (list2[num21].GetComponent<Limb>().parent_limb_ != null)
-					{
-						list2[num21].GetComponent<Limb>().parent_limb_.SetUpCollider(collidr);
-						DoRaycast(list2[num21], num19, num20);
-						collidr.GetComponent<BoxCollider>().enabled = false;
+						yield return null;
+						ResetCodexSlice(ref sliceStart);
 					}
 				}
 			}
 		}
-		collidr.transform.SetParent(null);
-		collidr.transform.position = Vector3.up * 20f;
-		LoadFrame(0, 0, array);
-		Limb[] array2 = new Limb[array.Length];
-		for (int num22 = 0; num22 < array.Length; num22++)
+	}
+
+	private void PopulateLiteModelFromData(LiteModel new_lite_model, CreatureData original_model, bool no_fog)
+	{
+		new_lite_model.original = original_model;
+		int num = ((original_model != null && original_model.limbs != null) ? original_model.limbs.Length : 0);
+		new_lite_model.limbs_ = new LimbLite[num];
+		if (num < 1)
 		{
-			array2[num22] = array[num22].GetComponent<Limb>();
+			new_lite_model.head_limb_index = -1;
+			new_lite_model.hand_limb_index = -1;
+			new_lite_model.mouth_limb_index = -1;
+			new_lite_model.eye_limb_index = -1;
 		}
-		component.limbs_ = array2;
-		StartCoroutine(DelayedCalculateHeightCoroutine(gameObject, floor, screenshot, key));
-		component.start_perk = GetStartingPerk(creaturesToMorph[0].GetComponent<CreatureModel>().start_perk, creaturesToMorph[1].GetComponent<CreatureModel>().start_perk, creaturesToMorph[0].GetComponent<CreatureModel>().seed, creaturesToMorph[1].GetComponent<CreatureModel>().seed);
-		list2[0].transform.localPosition = Vector3.zero;
+		else
+		{
+			new_lite_model.head_limb_index = ((original_model.headIndex >= 0) ? Mathf.Min(original_model.headIndex, num - 1) : 0);
+			new_lite_model.hand_limb_index = ((original_model.handIndex >= 0) ? Mathf.Min(original_model.handIndex, num - 1) : 0);
+			new_lite_model.eye_limb_index = ((original_model.eyeIndex >= 0 && original_model.eyeIndex < num) ? original_model.eyeIndex : (-1));
+			new_lite_model.mouth_limb_index = ((original_model.mouthIndex >= 0 && original_model.mouthIndex < num) ? original_model.mouthIndex : (-1));
+		}
+		for (int i = 0; i < num; i++)
+		{
+			LimbData limbData = original_model.limbs[i];
+			LimbLite limbLite = LimbLite.Rent();
+			new_lite_model.limbs_[i] = limbLite;
+			limbLite.original = limbData;
+			limbLite.visual_transform_localScale = limbData.visualLocalScale;
+			Vector3 s = limbLite.visual_transform_localScale;
+			if (s.x < 0f || s.y < 0f || s.z < 0f)
+			{
+				limbLite.visual_transform_localScale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+			}
+			Vector3 vector = ((limbData.parentIndex < 0) ? limbData.GetFrameSnapPosition(0, 0) : limbData.visualLocalPosition);
+			limbLite.visual_transform_localPosition = vector;
+			if (limbData.has_dummy)
+			{
+				limbLite.dummy_visual_transform_localPosition = new Vector3(0f - vector.x, vector.y, vector.z);
+			}
+		}
+		for (int j = 0; j < num; j++)
+		{
+			int parentIndex = original_model.limbs[j].parentIndex;
+			if (parentIndex >= 0 && parentIndex < num)
+			{
+				new_lite_model.limbs_[j].parent_limb_ = new_lite_model.limbs_[parentIndex];
+			}
+		}
+		int[] array = BuildDepthOrder(original_model.limbs);
+		foreach (int num2 in array)
+		{
+			ApplyBindPose(new_lite_model.limbs_[num2], original_model.limbs[num2]);
+		}
+		new_lite_model.CreateMeshClones(no_fog);
+		new_lite_model.TryAssignEyeTexture();
+		new_lite_model.StartBlinking();
+		new_lite_model.TryAssignMouthTexture("Mouths");
+	}
+
+	public GameObject CloneHybridLite_(CreatureData original_model, LiteModel.context model_context, bool no_fog, bool always_visible = false)
+	{
+		GameObject gameObject = new GameObject("model-LITE");
+		LiteModel liteModel = gameObject.AddComponent<LiteModel>();
+		liteModel.model_context = model_context;
+		liteModel.always_visible = always_visible;
+		PopulateLiteModelFromData(liteModel, original_model, no_fog);
 		return gameObject;
+	}
+
+	public void FinalizeDeferredLiteModel(LiteModel lite_model, CreatureData original_model, bool no_fog)
+	{
+		if (!(lite_model == null))
+		{
+			PopulateLiteModelFromData(lite_model, original_model, no_fog);
+		}
+	}
+
+	private IEnumerator FinalizeDeferredLiteModelTimeSlicedCoroutine(LiteModel lite_model, CreatureData original_model, bool no_fog)
+	{
+		if (lite_model == null || original_model == null)
+		{
+			yield break;
+		}
+		lite_model.SetResolvedDataPendingVisuals(original_model, no_fog);
+		float sliceStart = Time.realtimeSinceStartup;
+		LiteModel new_lite_model = lite_model;
+		int limbCount = ((original_model.limbs != null) ? original_model.limbs.Length : 0);
+		new_lite_model.limbs_ = new LimbLite[limbCount];
+		if (limbCount < 1)
+		{
+			new_lite_model.head_limb_index = -1;
+			new_lite_model.hand_limb_index = -1;
+			new_lite_model.mouth_limb_index = -1;
+			new_lite_model.eye_limb_index = -1;
+		}
+		else
+		{
+			new_lite_model.head_limb_index = ((original_model.headIndex >= 0) ? Mathf.Min(original_model.headIndex, limbCount - 1) : 0);
+			new_lite_model.hand_limb_index = ((original_model.handIndex >= 0) ? Mathf.Min(original_model.handIndex, limbCount - 1) : 0);
+			new_lite_model.eye_limb_index = ((original_model.eyeIndex >= 0 && original_model.eyeIndex < limbCount) ? original_model.eyeIndex : (-1));
+			new_lite_model.mouth_limb_index = ((original_model.mouthIndex >= 0 && original_model.mouthIndex < limbCount) ? original_model.mouthIndex : (-1));
+		}
+		for (int i = 0; i < limbCount; i++)
+		{
+			LimbData limbData = original_model.limbs[i];
+			LimbLite limbLite = LimbLite.Rent();
+			new_lite_model.limbs_[i] = limbLite;
+			limbLite.original = limbData;
+			limbLite.visual_transform_localScale = limbData.visualLocalScale;
+			Vector3 s = limbLite.visual_transform_localScale;
+			if (s.x < 0f || s.y < 0f || s.z < 0f)
+			{
+				limbLite.visual_transform_localScale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+			}
+			Vector3 vector = ((limbData.parentIndex < 0) ? limbData.GetFrameSnapPosition(0, 0) : limbData.visualLocalPosition);
+			limbLite.visual_transform_localPosition = vector;
+			if (limbData.has_dummy)
+			{
+				limbLite.dummy_visual_transform_localPosition = new Vector3(0f - vector.x, vector.y, vector.z);
+			}
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				if (lite_model == null)
+				{
+					yield break;
+				}
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		for (int j = 0; j < limbCount; j++)
+		{
+			int parentIndex = original_model.limbs[j].parentIndex;
+			if (parentIndex >= 0 && parentIndex < limbCount)
+			{
+				new_lite_model.limbs_[j].parent_limb_ = new_lite_model.limbs_[parentIndex];
+			}
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				if (lite_model == null)
+				{
+					yield break;
+				}
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		int[] order = BuildDepthOrder(original_model.limbs);
+		for (int k = 0; k < order.Length; k++)
+		{
+			ApplyBindPose(new_lite_model.limbs_[order[k]], original_model.limbs[order[k]]);
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				if (lite_model == null)
+				{
+					yield break;
+				}
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		yield return new_lite_model.CreateMeshClonesTimeSliced(no_fog, () => CodexOverBudget(sliceStart), () => lite_model == null, delegate
+		{
+			ResetCodexFrameBudgetIfNeeded();
+			sliceStart = Time.realtimeSinceStartup;
+		});
+		if (lite_model == null)
+		{
+			yield break;
+		}
+		if (CodexOverBudget(sliceStart))
+		{
+			yield return null;
+			if (lite_model == null)
+			{
+				yield break;
+			}
+			ResetCodexSlice(ref sliceStart);
+		}
+		new_lite_model.TryAssignEyeTexture();
+		if (CodexOverBudget(sliceStart))
+		{
+			yield return null;
+			if (lite_model == null)
+			{
+				yield break;
+			}
+			ResetCodexSlice(ref sliceStart);
+		}
+		new_lite_model.StartBlinking();
+		if (CodexOverBudget(sliceStart))
+		{
+			yield return null;
+			if (lite_model == null)
+			{
+				yield break;
+			}
+			ResetCodexSlice(ref sliceStart);
+		}
+		new_lite_model.TryAssignMouthTexture("Mouths");
+		if (CodexOverBudget(sliceStart))
+		{
+			yield return null;
+			if (lite_model == null)
+			{
+				yield break;
+			}
+			ResetCodexSlice(ref sliceStart);
+		}
+		new_lite_model.FinishDeferredVisualsReady();
+	}
+
+	private static Vector3 LimbLite_ParentTransformPoint(LimbLite parent, Vector3 localPoint)
+	{
+		return parent.transform_position + parent.transform_rotation * (Vector3.Scale(localPoint, parent.visual_transform_localScale) + parent.visual_transform_localPosition);
+	}
+
+	private static Vector3 LimbLite_ParentDummyTransformPoint(LimbLite parent, Vector3 localPoint)
+	{
+		return parent.dummy_transform_position + parent.dummy_transform_rotation * (Vector3.Scale(localPoint, parent.visual_transform_localScale) + parent.dummy_visual_transform_localPosition);
+	}
+
+	private int[] BuildDepthOrder(LimbData[] limbs)
+	{
+		int n = limbs.Length;
+		int[] array = new int[n];
+		for (int i = 0; i < n; i++)
+		{
+			array[i] = i;
+		}
+		int[] depthMemo = new int[n];
+		bool[] depthSet = new bool[n];
+		bool[] visiting = new bool[n];
+		Func<int, int> Depth = null;
+		Depth = delegate(int i)
+		{
+			if (i < 0 || i >= n)
+			{
+				return 0;
+			}
+			if (depthSet[i])
+			{
+				return depthMemo[i];
+			}
+			if (visiting[i])
+			{
+				return 0;
+			}
+			visiting[i] = true;
+			int parentIndex = limbs[i].parentIndex;
+			int num = ((parentIndex >= 0) ? (Depth(parentIndex) + 1) : 0);
+			visiting[i] = false;
+			depthSet[i] = true;
+			depthMemo[i] = num;
+			return num;
+		};
+		Array.Sort(array, delegate(int a, int b)
+		{
+			int num2 = Depth(a).CompareTo(Depth(b));
+			return (num2 != 0) ? num2 : a.CompareTo(b);
+		});
+		return array;
+	}
+
+	private float CalculateHeight(CreatureData model, int animationNumber = 0, int frameNumber = 0)
+	{
+		if (model == null || model.limbs == null || model.limbs.Length == 0)
+		{
+			return 0f;
+		}
+		LimbData[] limbs = model.limbs;
+		int n = limbs.Length;
+		animationNumber = ((animationNumber >= 0) ? Mathf.Min(animationNumber, limbs[0].GetNumAnimations() - 1) : 0);
+		frameNumber = ((frameNumber >= 0) ? Mathf.Min(frameNumber, limbs[0].GetNumFrames(animationNumber) - 1) : 0);
+		int[] order = BuildDepthOrder(limbs);
+		Vector3[] pivotPos = new Vector3[n];
+		Quaternion[] pivotRot = new Quaternion[n];
+		Vector3[] visualPos = new Vector3[n];
+		for (int i = 0; i < n; i++)
+		{
+			visualPos[i] = ((limbs[i].parentIndex < 0) ? limbs[i].GetFrameSnapPosition(animationNumber, frameNumber) : limbs[i].visualLocalPosition);
+			Quaternion quaternion = limbs[i].GetFrameRotation(animationNumber, frameNumber);
+			int parentIndex = limbs[i].parentIndex;
+			if (parentIndex >= 0 && limbs[i].inherit)
+			{
+				quaternion = pivotRot[parentIndex] * quaternion;
+			}
+			pivotRot[i] = quaternion;
+		}
+		for (int j = 0; j < order.Length; j++)
+		{
+			int num = order[j];
+			int parentIndex2 = limbs[num].parentIndex;
+			if (parentIndex2 < 0)
+			{
+				pivotPos[num] = Vector3.zero;
+			}
+			else
+			{
+				Vector3 frameSnapPosition = limbs[num].GetFrameSnapPosition(animationNumber, frameNumber);
+				pivotPos[num] = pivotPos[parentIndex2] + pivotRot[parentIndex2] * (Vector3.Scale(frameSnapPosition, limbs[parentIndex2].visualLocalScale) + visualPos[parentIndex2]);
+			}
+		}
+		int num2 = ((model.torsoIndex >= 0) ? Mathf.Min(model.torsoIndex, n - 1) : 0);
+		Vector3 vector = pivotPos[num2] + pivotRot[num2] * visualPos[num2];
+		float num3 = float.PositiveInfinity;
+		for (int k = 0; k < n; k++)
+		{
+			Vector3 vector2 = UnitHalfExtentsForLimbMesh(limbs[k].isDecorative);
+			Vector3 visualLocalScale = limbs[k].visualLocalScale;
+			for (int x = -1; x <= 1; x += 2)
+			{
+				for (int y = -1; y <= 1; y += 2)
+				{
+					for (int z = -1; z <= 1; z += 2)
+					{
+						Vector3 point = new Vector3(visualLocalScale.x * vector2.x * (float)x, visualLocalScale.y * vector2.y * (float)y, visualLocalScale.z * vector2.z * (float)z) + visualPos[k];
+						float num4 = pivotPos[k].y + (pivotRot[k] * point).y;
+						if (num4 < num3)
+						{
+							num3 = num4;
+						}
+					}
+				}
+			}
+		}
+		return Mathf.Max(vector.y - num3, 0f);
+	}
+
+	private IEnumerator CalculateHeightTimeSlicedCoroutine(CreatureData model, int animationNumber, int frameNumber, Action<float> on_complete)
+	{
+		if (model == null || model.limbs == null || model.limbs.Length == 0)
+		{
+			if (on_complete != null)
+			{
+				on_complete(0f);
+			}
+			yield break;
+		}
+		LimbData[] limbs = model.limbs;
+		int n = limbs.Length;
+		animationNumber = ((animationNumber >= 0) ? Mathf.Min(animationNumber, limbs[0].GetNumAnimations() - 1) : 0);
+		frameNumber = ((frameNumber >= 0) ? Mathf.Min(frameNumber, limbs[0].GetNumFrames(animationNumber) - 1) : 0);
+		int[] order = BuildDepthOrder(limbs);
+		Vector3[] pivotPos = new Vector3[n];
+		Quaternion[] pivotRot = new Quaternion[n];
+		Vector3[] visualPos = new Vector3[n];
+		float sliceStart = Time.realtimeSinceStartup;
+		for (int i = 0; i < n; i++)
+		{
+			visualPos[i] = ((limbs[i].parentIndex < 0) ? limbs[i].GetFrameSnapPosition(animationNumber, frameNumber) : limbs[i].visualLocalPosition);
+			Quaternion quaternion = limbs[i].GetFrameRotation(animationNumber, frameNumber);
+			int parentIndex = limbs[i].parentIndex;
+			if (parentIndex >= 0 && limbs[i].inherit)
+			{
+				quaternion = pivotRot[parentIndex] * quaternion;
+			}
+			pivotRot[i] = quaternion;
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		for (int j = 0; j < order.Length; j++)
+		{
+			int num = order[j];
+			int parentIndex2 = limbs[num].parentIndex;
+			if (parentIndex2 < 0)
+			{
+				pivotPos[num] = Vector3.zero;
+			}
+			else
+			{
+				Vector3 frameSnapPosition = limbs[num].GetFrameSnapPosition(animationNumber, frameNumber);
+				pivotPos[num] = pivotPos[parentIndex2] + pivotRot[parentIndex2] * (Vector3.Scale(frameSnapPosition, limbs[parentIndex2].visualLocalScale) + visualPos[parentIndex2]);
+			}
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		int num2 = ((model.torsoIndex >= 0) ? Mathf.Min(model.torsoIndex, n - 1) : 0);
+		Vector3 vector = pivotPos[num2] + pivotRot[num2] * visualPos[num2];
+		float num3 = float.PositiveInfinity;
+		for (int k = 0; k < n; k++)
+		{
+			Vector3 vector2 = UnitHalfExtentsForLimbMesh(limbs[k].isDecorative);
+			Vector3 visualLocalScale = limbs[k].visualLocalScale;
+			for (int x = -1; x <= 1; x += 2)
+			{
+				for (int y = -1; y <= 1; y += 2)
+				{
+					for (int z = -1; z <= 1; z += 2)
+					{
+						Vector3 point = new Vector3(visualLocalScale.x * vector2.x * (float)x, visualLocalScale.y * vector2.y * (float)y, visualLocalScale.z * vector2.z * (float)z) + visualPos[k];
+						float num4 = pivotPos[k].y + (pivotRot[k] * point).y;
+						if (num4 < num3)
+						{
+							num3 = num4;
+						}
+					}
+				}
+			}
+			if (CodexOverBudget(sliceStart))
+			{
+				yield return null;
+				ResetCodexSlice(ref sliceStart);
+			}
+		}
+		if (on_complete != null)
+		{
+			on_complete(Mathf.Max(vector.y - num3, 0f));
+		}
+		yield break;
 	}
 
 	public string GetStartingPerk(string perkA, string perkB, float seedA, float seedB)
@@ -1061,80 +2194,220 @@ public class CreatureMorpher : MonoBehaviour, OrderedStart
 		return perkB;
 	}
 
-	private IEnumerator DelayedCalculateHeightCoroutine(GameObject MODEL, GameObject floor, int screenshot, string key)
+	private static void AddParentStrings(CreatureData model, CreatureData parent, ref int drop1_num, ref int drop2_num, ref int letter_counter)
 	{
-		yield return new WaitForSeconds(0.01f);
-		if (MODEL == null || floor == null)
+		foreach (string item in parent.creatures_that_made_me)
 		{
-			Debug.Log("MORPH ERROR");
-			yield break;
-		}
-		_ = MODEL.transform.localPosition;
-		MODEL.transform.localPosition = new Vector3(offset + 100, offset + 100, offset + 100);
-		offset += 10;
-		floor.transform.position = MODEL.transform.position + new Vector3(0f, -10f, 0f);
-		Limb[] limbs_ = MODEL.GetComponent<CreatureModel>().limbs_;
-		for (int i = 0; i < limbs_.Length; i++)
-		{
-			limbs_[i].visual.GetComponent<BoxCollider>().enabled = true;
-		}
-		if (floor.GetComponent<Rigidbody>().SweepTest(Vector3.up, out var hitInfo, 20f))
-		{
-			MODEL.GetComponent<CreatureModel>().height = 9.88f - hitInfo.distance;
-		}
-		SetHeight(MODEL);
-		for (int j = 0; j < limbs_.Length; j++)
-		{
-			limbs_[j].visual.GetComponent<BoxCollider>().enabled = false;
-		}
-		MODEL.SetActive(false);
-		if (!hybrid_prefabs.ContainsKey(key))
-		{
-			yield break;
-		}
-		CreatureModel creatureModel = hybrid_prefabs[key];
-		foreach (ObjActionPair item in creatureModel.lite_models_that_need_height)
-		{
-			if (item.obj != null)
+			model.creatures_that_made_me.Add(item);
+			for (int i = 0; i < item.Length; i++)
 			{
-				SetHeight(item.obj);
-			}
-			if (item.action != null)
-			{
-				item.action();
+				int num = item[i];
+				drop1_num += num;
+				letter_counter++;
+				if (letter_counter >= 3)
+				{
+					drop2_num += num;
+					letter_counter = 0;
+				}
 			}
 		}
-		creatureModel.lite_models_that_need_height.Clear();
-	}
-
-	public void DoRaycast(GameObject obj, int anm, int frame)
-	{
-		GameObject visual = obj.GetComponent<Limb>().parent_limb_.visual;
-		Limb component = obj.GetComponent<Limb>();
-		Vector3 normalized = (component.snap_global - visual.transform.position).normalized;
-		float num = 10f;
-		if (Physics.Raycast(visual.transform.position + normalized * 10f, -normalized, out var hitInfo, 10f))
+		foreach (string item2 in parent.creatures_that_made_me_TRANSLATED)
 		{
-			num = hitInfo.distance;
+			model.creatures_that_made_me_TRANSLATED.Add(item2);
 		}
-		component.snap_global = visual.transform.position + normalized * 10f + -normalized * num;
-		obj.GetComponent<Limb>().SetFrameSnapPosition(anm, frame, component.GetSnapLocal());
+		foreach (string all_possible_drop in parent.all_possible_drops)
+		{
+			if (!model.all_possible_drops.Contains(all_possible_drop))
+			{
+				model.all_possible_drops.Add(all_possible_drop);
+			}
+		}
 	}
 
-	public void LoadFrame(int animationNumber, int frameNumber, GameObject[] g)
+	// Returns whether this parent has a nose.
+	private bool CollectLimbNames(CreatureData model, CreatureData parent, List<string> compNames, List<LimbData> limbs)
 	{
-		for (int i = 0; i < g.Length; i++)
+		bool flag = false;
+		for (int i = 0; i < parent.limbs.Length; i++)
 		{
-			Limb component = g[i].GetComponent<Limb>();
-			g[i].transform.rotation = component.GetFrameRotation(animationNumber, frameNumber);
-			if (component.compName != "torso")
+			string compName = parent.limbs[i].compName;
+			flag |= compName == "nose";
+			if (compNames.IndexOf(compName) == -1)
 			{
-				component.SetSnapLocal(component.GetFrameSnapPosition(animationNumber, frameNumber));
+				compNames.Add(compName);
+				LimbData limbData = new LimbData();
+				limbData.compName = compName;
+				limbData.InitFrames(maxFrames);
+				if (limbData.hsv_values == null || limbData.hsv_values.Length < 4)
+				{
+					limbData.hsv_values = new float[4];
+				}
+				int count = limbs.Count;
+				limbs.Add(limbData);
+				TestForSpecialLimb(compName, model, count);
+				if (compName == "eyes" || compName == "mouth")
+				{
+					limbData.rigid_limb = true;
+				}
+			}
+		}
+		return flag;
+	}
+
+	private static void RemoveNose(CreatureData model, List<string> compNames, List<LimbData> limbs)
+	{
+		int num = compNames.IndexOf("nose");
+		if (num == -1)
+		{
+			return;
+		}
+		compNames.RemoveAt(num);
+		limbs.RemoveAt(num);
+		for (int i = 0; i < limbs.Count; i++)
+		{
+			if (limbs[i].parentIndex == num)
+			{
+				limbs[i].parentIndex = 0;
+			}
+			else if (limbs[i].parentIndex > num)
+			{
+				limbs[i].parentIndex--;
+			}
+		}
+		model.headIndex = ShiftRemovedIndex(model.headIndex, num);
+		model.mouthIndex = ShiftRemovedIndex(model.mouthIndex, num);
+		model.eyeIndex = ShiftRemovedIndex(model.eyeIndex, num);
+		model.handIndex = ShiftRemovedIndex(model.handIndex, num);
+		model.torsoIndex = ShiftRemovedIndex(model.torsoIndex, num);
+	}
+
+	private static int ShiftRemovedIndex(int index, int removed)
+	{
+		if (index == removed)
+		{
+			return -1;
+		}
+		return (index > removed) ? (index - 1) : index;
+	}
+
+	private static void MergeLimb(CreatureData parent, LimbData source, List<string> compNames, LimbData target, ref int nInstancesOfLimb)
+	{
+		if (nInstancesOfLimb == 0)
+		{
+			target.visualLocalScale = source.visualLocalScale;
+			target.visualLocalPosition = source.visualLocalPosition;
+			target.isDecorative = source.isDecorative;
+			target.symmetrical = source.symmetrical;
+			target.inherit = source.inherit;
+			if (source.hide_on_wear_hat)
+			{
+				target.hide_on_wear_hat = true;
+			}
+			target.invertSymmAnm = source.invertSymmAnm;
+			target.rigid_limb = source.rigid_limb;
+			if (source.hsv_values == null)
+			{
+				if (target.hsv_values == null || target.hsv_values.Length < 4)
+				{
+					target.hsv_values = new float[4];
+				}
 			}
 			else
 			{
-				component.visual.transform.localPosition = component.GetFrameSnapPosition(animationNumber, frameNumber);
+				target.hsv_values = (float[])source.hsv_values.Clone();
 			}
+			target.textureName = source.textureName;
+			int parentIndex = source.parentIndex;
+			target.parentIndex = ((parentIndex >= 0 && parentIndex < parent.limbs.Length) ? compNames.IndexOf(parent.limbs[parentIndex].compName) : (-1));
+			for (int i = 0; i < source.GetNumAnimations(); i++)
+			{
+				for (int j = 0; j < source.GetNumFrames(i); j++)
+				{
+					target.SetFrameRotation(i, j, source.GetFrameRotation(i, j));
+					target.SetFrameSnapPosition(i, j, source.GetFrameSnapPosition(i, j));
+				}
+			}
+			nInstancesOfLimb = 1;
+			return;
+		}
+		float num = nInstancesOfLimb;
+		nInstancesOfLimb++;
+		float num2 = nInstancesOfLimb;
+		target.visualLocalScale = (target.visualLocalScale * num + source.visualLocalScale) / num2;
+		target.visualLocalPosition = (target.visualLocalPosition * num + source.visualLocalPosition) / num2;
+		if (source.isDecorative)
+		{
+			target.isDecorative = true;
+		}
+		if (source.symmetrical)
+		{
+			target.symmetrical = true;
+		}
+		if (source.hide_on_wear_hat)
+		{
+			target.hide_on_wear_hat = true;
+		}
+		if (source.invertSymmAnm)
+		{
+			target.invertSymmAnm = true;
+		}
+		if (target.hsv_values == null || target.hsv_values.Length < 4)
+		{
+			target.hsv_values = new float[4];
+		}
+		if (source.hsv_values != null && source.hsv_values.Length > 3)
+		{
+			for (int k = 0; k < 4; k++)
+			{
+				target.hsv_values[k] = (target.hsv_values[k] * num + source.hsv_values[k]) / num2;
+			}
+		}
+		if (target.textureName == "None")
+		{
+			target.textureName = source.textureName;
+		}
+		for (int l = 0; l < source.GetNumAnimations(); l++)
+		{
+			for (int m = 0; m < source.GetNumFrames(l); m++)
+			{
+				target.SetFrameRotation(l, m, Quaternion.Lerp(target.GetFrameRotation(l, m), source.GetFrameRotation(l, m), 0.5f));
+				if (source.parentIndex >= 0)
+				{
+					Vector3 vector = (target.GetFrameSnapPosition(l, m).normalized * num + source.GetFrameSnapPosition(l, m).normalized) / num2;
+					target.SetFrameSnapPosition(l, m, vector.normalized);
+				}
+			}
+		}
+	}
+
+	private static void ApplyBindPose(LimbLite limbLite, LimbData limbData)
+	{
+		Quaternion frameRotation = limbData.GetFrameRotation(0, 0);
+		Vector3 frameSnapPosition = limbData.GetFrameSnapPosition(0, 0);
+		Quaternion quaternion = new Quaternion(0f - frameRotation.x, frameRotation.y, frameRotation.z, 0f - frameRotation.w);
+		LimbLite parent_limb_ = limbLite.parent_limb_;
+		if (parent_limb_ == null)
+		{
+			limbLite.transform_rotation = frameRotation;
+			limbLite.transform_position = Vector3.zero;
+			if (limbData.has_dummy)
+			{
+				limbLite.dummy_transform_position = Vector3.zero;
+				limbLite.dummy_transform_rotation = quaternion;
+			}
+			return;
+		}
+		limbLite.transform_position = LimbLite_ParentTransformPoint(parent_limb_, frameSnapPosition);
+		limbLite.transform_rotation = (limbData.inherit ? (parent_limb_.transform_rotation * frameRotation) : frameRotation);
+		if (limbData.has_dummy)
+		{
+			Vector3 localPoint = new Vector3(0f - frameSnapPosition.x, frameSnapPosition.y, frameSnapPosition.z);
+			limbLite.dummy_transform_position = (limbData.symmetrical ? LimbLite_ParentTransformPoint(parent_limb_, localPoint) : LimbLite_ParentDummyTransformPoint(parent_limb_, localPoint));
+			if (limbData.inherit)
+			{
+				quaternion = (limbData.symmetrical ? parent_limb_.transform_rotation : parent_limb_.dummy_transform_rotation) * quaternion;
+			}
+			limbLite.dummy_transform_rotation = quaternion;
 		}
 	}
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class CraftingSlot : MonoBehaviour
 {
@@ -28,15 +29,15 @@ public class CraftingSlot : MonoBehaviour
 
 	public Image graphic;
 
-	public Text TITLE;
+	public TextMeshProUGUI TITLE;
 
-	public Text description;
+	public TextMeshProUGUI description;
 
-	public Text costA_txt;
+	public TextMeshProUGUI costA_txt;
 
-	public Text costB_txt;
+	public TextMeshProUGUI costB_txt;
 
-	public Text or_text;
+	public TextMeshProUGUI or_text;
 
 	public ItemSprite result_sprite;
 
@@ -48,7 +49,7 @@ public class CraftingSlot : MonoBehaviour
 
 	public Color locked_col;
 
-	public Text buy_cost;
+	public TextMeshProUGUI buy_cost;
 
 	public GameObject teleporter_particles;
 
@@ -133,15 +134,12 @@ public class CraftingSlot : MonoBehaviour
 			bool flag;
 			if (WindowControl.Instance.curr_miniwindow_tab_selected == WindowControl.tab.left)
 			{
-				GameServerConnector.Instance.FullyInGame();
 				flag = CustomTeleporterControl.Instance.IsHardcodedTeleporterDiscovered(num);
 			}
 			else
 			{
 				flag = true;
 			}
-			if (!GameServerConnector.Instance.FullyInGame() || WindowControl.Instance.curr_miniwindow_tab_selected != WindowControl.tab.right || GameServerConnector.Instance.is_host)
-			{
 				if (WindowControl.Instance.curr_miniwindow_tab_selected == WindowControl.tab.left)
 				{
 					if (!CustomTeleporterControl.Instance.IsHardcodedTeleporterDiscovered(num))
@@ -157,37 +155,6 @@ public class CraftingSlot : MonoBehaviour
 				{
 					CustomTeleporterControl.Instance.DelayedTeleportTransition(num, CustomTeleporterControl.tele_type.custom_local);
 				}
-			}
-			else
-			{
-				OnlineTeleporter onlineTeleporter = null;
-				switch (index)
-				{
-				case 2:
-					onlineTeleporter = CustomTeleporterControl.Instance.teleporter_R;
-					break;
-				case 1:
-					onlineTeleporter = CustomTeleporterControl.Instance.teleporter_mid;
-					break;
-				case 0:
-					onlineTeleporter = CustomTeleporterControl.Instance.teleporter_L;
-					break;
-				}
-				if (onlineTeleporter != null)
-				{
-					CustomTeleporterControl.Instance.click_teleport_zone_to = onlineTeleporter.to_zone;
-					CustomTeleporterControl.Instance.click_teleport_to_chunkX = onlineTeleporter.to_chunkX;
-					CustomTeleporterControl.Instance.click_teleport_to_chunkZ = onlineTeleporter.to_chunkZ;
-					CustomTeleporterControl.Instance.click_teleport_to_innerX = onlineTeleporter.to_innerX;
-					CustomTeleporterControl.Instance.click_teleport_to_innerZ = onlineTeleporter.to_innerZ;
-					CustomTeleporterControl.Instance.DelayedTeleportTransition(-1, CustomTeleporterControl.tele_type.custom_network);
-				}
-				else
-				{
-					GetComponent<Animation>().Stop();
-					GetComponent<Animation>().Play();
-				}
-			}
 			if (flag)
 			{
 				CustomTeleporterControl.Instance.VisuallyTeleportMainPlayer(CustomTeleporterControl.Instance.click_teleport_zone_to + "," + CustomTeleporterControl.Instance.click_teleport_to_chunkX + "," + CustomTeleporterControl.Instance.click_teleport_to_chunkZ + "," + CustomTeleporterControl.Instance.click_teleport_to_innerX + "," + CustomTeleporterControl.Instance.click_teleport_to_innerZ);
@@ -201,47 +168,6 @@ public class CraftingSlot : MonoBehaviour
 		IL_anim:
 		GetComponent<Animation>().Stop();
 		GetComponent<Animation>().Play();
-	}
-
-	public void OnClickReport()
-	{
-		OnlineTeleporter onlineTeleporter;
-		switch (index)
-		{
-		case 2:
-			onlineTeleporter = CustomTeleporterControl.Instance.teleporter_R;
-			break;
-		case 1:
-			onlineTeleporter = CustomTeleporterControl.Instance.teleporter_mid;
-			break;
-		case 0:
-			onlineTeleporter = CustomTeleporterControl.Instance.teleporter_L;
-			break;
-		default:
-			return;
-		}
-		if (onlineTeleporter != null)
-		{
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
-			dictionary.Add("category", "report_object_teleporter");
-			dictionary.Add("zone", onlineTeleporter.to_zone);
-			dictionary.Add("chunkX", onlineTeleporter.to_chunkX.ToString() ?? "");
-			dictionary.Add("chunkZ", onlineTeleporter.to_chunkZ.ToString() ?? "");
-			dictionary.Add("innerX", onlineTeleporter.to_innerX.ToString() ?? "");
-			dictionary.Add("innerZ", onlineTeleporter.to_innerZ.ToString() ?? "");
-			dictionary.Add("title", onlineTeleporter.title);
-			dictionary.Add("desc", onlineTeleporter.description);
-			dictionary.Add("tele_str", onlineTeleporter.tele_str);
-			dictionary.Add("n_strings", "2");
-			dictionary.Add("string0_key", "item_id");
-			dictionary.Add("string0_val", "Teleporter");
-			dictionary.Add("string1_key", "built_by");
-			dictionary.Add("string1_val", onlineTeleporter.built_by);
-			FriendServerInterface.Instance.report_data.Clear();
-			FriendServerInterface.Instance.report_data = dictionary;
-			WindowControl.Instance.SwitchMiniwindow(WindowControl.miniwindow_type_t.report_object);
-			GameServerReceiver.Instance.DrawReportObjectScreen();
-		}
 	}
 
 	public void LayOutCraftingSlot(string title_str, string desc, float canvas_alpha, bool show_graphic_sprite, bool show_tele_particles, bool show_market_cost, bool show_result_sprite, bool show_or_text, req_placement req_place, text_area_layout text_layout, slots_positioning slot_positioning, bool show_online_report_button)

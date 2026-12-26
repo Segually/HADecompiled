@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Diagnostics;
 
 public class CreatureBrain : MonoBehaviour
 {
@@ -62,7 +63,6 @@ public class CreatureBrain : MonoBehaviour
 				}
 				if (flag)
 				{
-					GameServerSender.Instance.UpdateSyncedTargetIds(base.gameObject);
 				}
 				if (cached_main_target == null)
 				{
@@ -129,7 +129,7 @@ public class CreatureBrain : MonoBehaviour
 		{
 			attack_cooldown--;
 		}
-		if (base.transform.position.y < GameController.lowest_player_y)
+		if (base.transform.position.y < CameraAnglesControl.lowest_player_y)
 		{
 			custom_brain.OnFallOffWorld();
 		}
@@ -143,7 +143,11 @@ public class CreatureBrain : MonoBehaviour
 		}
 		SharedCreature component = GetComponent<SharedCreature>();
 		component.SpotterLookAt(main_target.transform.position);
-		if (!component.isQuickTagging)
+		if (inventory_ctr.Instance.IsRangedWeaponItem(component.hand_))
+		{
+			component.SetMoveTo(base.transform.position);
+		}
+		else if (!component.isQuickTagging)
 		{
 			float spacing = combat_spacing + (GetComponent<Combatant>().scale + main_target.GetComponent<Combatant>().scale) * 0.5f;
 			component.SetMoveTo(component.DestinationWithSpacing(base.transform.position, main_target.transform.position, spacing));
@@ -171,12 +175,13 @@ public class CreatureBrain : MonoBehaviour
 	private IEnumerator AttackCoroutine()
 	{
 		GetComponent<SharedCreature>().VisuallyAttack();
-		GameServerSender.Instance.SendAttackAnimation(GetComponent<Combatant>().combat_name);
-		yield return new WaitForSeconds(0.15f);
-		if (CloseEnoughToStrike())
+		SharedCreature shared = GetComponent<SharedCreature>();
+		if (shared.hand_ != null && shared.hand_.item_name != "")
 		{
-			CombatControl.Instance.CalculateHitLocally(base.gameObject);
+			yield break;
 		}
+		yield return new WaitForSeconds(0.15f);
+		GetComponent<SharedCreature>().AttemptHit();
 	}
 
 	public bool CloseEnoughToStrike()
@@ -185,13 +190,16 @@ public class CreatureBrain : MonoBehaviour
 		{
 			return false;
 		}
+		if (inventory_ctr.Instance.IsRangedWeaponItem(GetComponent<SharedCreature>().hand_))
+		{
+			return true;
+		}
 		return Mathf.Abs(Vector3.Distance(new Vector3(base.transform.position.x, 0f, base.transform.position.z), new Vector3(main_target.transform.position.x, 0f, main_target.transform.position.z)) - (combat_spacing + (GetComponent<Combatant>().scale + main_target.GetComponent<Combatant>().scale) * 0.5f)) < 1f;
 	}
 
 	public void ClearAllTargets()
 	{
 		list_of_targets.Clear();
-		GameServerSender.Instance.UpdateSyncedTargetIds(base.gameObject);
 		cached_main_target = null;
 	}
 
@@ -216,7 +224,6 @@ public class CreatureBrain : MonoBehaviour
 			{
 				list_of_targets.Insert(0, target);
 			}
-			GameServerSender.Instance.UpdateSyncedTargetIds(base.gameObject);
 			cached_main_target = target;
 			PursueTarget();
 		}
@@ -229,10 +236,15 @@ public class CreatureBrain : MonoBehaviour
 		{
 			list_of_targets.Remove(target);
 		}
-		GameServerSender.Instance.UpdateSyncedTargetIds(base.gameObject);
 		if (flag)
 		{
 			cached_main_target = null;
 		}
 	}
+
+
+	public string perk_to_cast;
+
+
+	private Stopwatch temp_stopwatch = new Stopwatch();
 }

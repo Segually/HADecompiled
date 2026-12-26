@@ -79,7 +79,7 @@ public class CreatureBrainAggressive : MonoBehaviour, CreatureBrainInterface
 								if (component2.mob_type == Combatant.TYPE_T.creature)
 								{
 									SharedCreature.brain_type_t brain_type = value.GetComponent<SharedCreature>().brain_type;
-									flag = ((brain_type != SharedCreature.brain_type_t.local_player) ? (brain_type == SharedCreature.brain_type_t.net_player || brain_type == SharedCreature.brain_type_t.companion) : (PlayerData.Instance.GetGlobalShort("dev_mode") != 1));
+									flag = ((brain_type != SharedCreature.brain_type_t.local_player) ? (brain_type == SharedCreature.brain_type_t.net_player || brain_type == SharedCreature.brain_type_t.companion) : (!CreativeModeControl.MobsShouldIgnorePlayer()));
 								}
 								float num2 = Vector3.Distance(value.transform.position, base.transform.position);
 								if (flag && num2 < ai_lockon_range && num2 < num)
@@ -120,25 +120,12 @@ public class CreatureBrainAggressive : MonoBehaviour, CreatureBrainInterface
 		}
 	}
 
-	public void CustomFixedUpdate()
-	{
-		if (curr_state == state.attacking_target)
-		{
-			CreatureBrain component = GetComponent<CreatureBrain>();
-			if (component.main_target != null && !component.main_target.GetComponent<PerkReceiver>().CheckPerkBoolApplied("Mobs Targetting Me Will Pause"))
-			{
-				component.AttackWhenPossible();
-			}
-		}
-	}
-
 	public void OnFallOffWorld()
 	{
 		bool flag = InventoryUtils.IsHeavenDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name);
 		SharedCreature component = GetComponent<SharedCreature>();
 		if (flag)
 		{
-			component.Deload(true);
 			Object.Destroy(base.gameObject);
 		}
 		else
@@ -151,8 +138,27 @@ public class CreatureBrainAggressive : MonoBehaviour, CreatureBrainInterface
 	{
 		if (curr_state <= state.attacking_target && !(hit_by == null))
 		{
+			SharedCreature component = hit_by.GetComponent<SharedCreature>();
+			if (component != null && component.brain_type == SharedCreature.brain_type_t.local_player && CreativeModeControl.MobsShouldIgnorePlayer())
+			{
+				return;
+			}
 			GetComponent<CreatureBrain>().AddToFrontOfTargetList(hit_by);
 			curr_state = state.attacking_target;
+		}
+	}
+
+
+	public void TickBrain()
+	{
+		if (curr_state != state.attacking_target)
+		{
+			return;
+		}
+		CreatureBrain component = GetComponent<CreatureBrain>();
+		if (component.main_target != null && !component.main_target.GetComponent<PerkReceiver>().CheckPerkBoolApplied("Mobs Targetting Me Will Pause"))
+		{
+			component.AttackWhenPossible();
 		}
 	}
 }

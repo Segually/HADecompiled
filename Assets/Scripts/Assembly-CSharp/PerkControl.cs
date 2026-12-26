@@ -51,10 +51,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 
 	public PerkData about_to_cast_data;
 
-	public GameObject slotA_main;
-
-	public GameObject slotB_main;
-
 	public GameObject curr_sel_perk;
 
 	public string curr_sel_perk_key;
@@ -62,18 +58,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 	public float mana_modifier;
 
 	public float mana_available;
-
-	public Text mana_text;
-
-	public Image mana_foreground;
-
-	public Image mana_mask;
-
-	private Vector2 mana_mask_start_pos;
-
-	private Vector2 mana_overlay_start_pos;
-
-	public GameObject mana_meter;
 
 	public int perk_screen_x;
 
@@ -97,8 +81,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 
 	public void Start_1()
 	{
-		mana_mask_start_pos = mana_mask.transform.localPosition;
-		mana_overlay_start_pos = mana_foreground.transform.localPosition;
 		StartCoroutine(RegenerateMana());
 	}
 
@@ -634,11 +616,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 		string text = ((index == 0) ? perk_slot_A : perk_slot_B);
 		int perkLevel = GetPerkLevel(text);
 		PerkData perkData = ClonePerkForCasting(text, GameController.Instance.player);
-		if (GameServerConnector.Instance.FullyInGame() && GameServerReceiver.Instance.disabled_perks.Contains(text))
-		{
-			PopupControl.Instance.ShowMessage(perkData.full_name + " is not allowed on this server right now.\n\nIt will be enabled in the future =)", PopupControl.context.message);
-			return;
-		}
 		if (text == "perk_giant" && ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") == "true")
 		{
 			PopupControl.Instance.ShowMessage("Giant perk is not allowed during this quest.", PopupControl.context.message);
@@ -682,15 +659,15 @@ public class PerkControl : MonoBehaviour, OrderedStart
 		}
 		if (flag2)
 		{
-			GameController.Instance.casting_projectile_at_enemy = true;
+			MovementInteractionControl.Instance.BeginCastProjectileAtEnemy();
 		}
 		else if (flag3)
 		{
-			GameController.Instance.casting_projectile_at_ally = true;
+			MovementInteractionControl.Instance.BeginCastProjectileAtAlly();
 		}
 		else if (flag)
 		{
-			GameController.Instance.picking_cast_custom_location = true;
+			MovementInteractionControl.Instance.BeginPickCustomCastLocation();
 		}
 		GameController.Instance.PAUSE_GAME();
 		GameplayGUIControl.Instance.HideGameplayGui();
@@ -725,12 +702,17 @@ public class PerkControl : MonoBehaviour, OrderedStart
 
 	public void ApplyInitialCastOnto(PerkData perk_data, int perkLevel, string casted_from, int caster_level, GameObject cast_onto)
 	{
+		ApplyInitialCastOnto(perk_data, perkLevel, casted_from, caster_level, cast_onto, false, Vector3.zero);
+	}
+
+	public void ApplyInitialCastOnto(PerkData perk_data, int perkLevel, string casted_from, int caster_level, GameObject cast_onto, bool use_drop_position_override, Vector3 drop_position_override)
+	{
 		PerkReceiver component = cast_onto.GetComponent<PerkReceiver>();
 		foreach (InitialCastCommand item in perk_data.on_initial_cast)
 		{
 			foreach (string effect_name in item.effect_names)
 			{
-				component.ApplyPerkEffect(false, effect_name, perk_data, perkLevel, casted_from, caster_level, true);
+				component.ApplyPerkEffect(false, effect_name, perk_data, perkLevel, casted_from, caster_level, true, use_drop_position_override, drop_position_override);
 			}
 		}
 	}
@@ -791,17 +773,12 @@ public class PerkControl : MonoBehaviour, OrderedStart
 		perkReceiver.ApplyPerkEffect(false, effect_name2, perk_data, perk_level, caster_id, caster_level, notify_others_of_drop);
 		if (notify_others_of_drop)
 		{
-			GameServerSender.Instance.SendCreatePerkDrop(position, effect_name, perk_data, perk_level, caster_id, caster_level, "");
 		}
 	}
 
 	public bool ShouldApplyEffectRightNow(string caster_id)
 	{
-		if (!GameServerConnector.Instance.FullyInGame() || caster_id == "LOCAL")
-		{
-			return true;
-		}
-		return MobControl.Instance.my_claimed_creatures.Contains(caster_id);
+		return true;
 	}
 
 	public void PlayerCastPerkAtTarget(PerkData perk_data, int perk_level, GameObject target, Vector3 custom_location)
@@ -821,7 +798,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 			{
 				string combat_name = target.GetComponent<Combatant>().combat_name;
 				LaunchProjectile(perk_data, perk_level, combat_name, "LOCAL", playerLevel, target.transform.position, GameController.Instance.player.transform.position);
-				GameServerSender.Instance.SendLaunchProjectilePerk(perk_data, perk_level, combat_name, "LOCAL", playerLevel, target.transform.position, GameController.Instance.player.transform.position, "");
 				break;
 			}
 			case InitialCastCommand.initial_cast_type.on_quick_tag:
@@ -830,7 +806,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 				GameController.Instance.player.GetComponent<SharedCreature>().quickTagEffects = item.effect_names;
 				GameController.Instance.player.GetComponent<SharedCreature>().quickTagPerkData = perk_data;
 				GameController.Instance.player.GetComponent<SharedCreature>().quickTagPerkLevel = perk_level;
-				GameServerSender.Instance.SendQuickTag(1, "");
 				break;
 			case InitialCastCommand.initial_cast_type.on_click_location:
 				foreach (string effect_name2 in item.effect_names)
@@ -876,20 +851,9 @@ public class PerkControl : MonoBehaviour, OrderedStart
 		if (cast_cost > 0f)
 		{
 			mana_available -= cast_cost;
-			UpdateManaVisual();
-			UpdateMainSlotsColor();
+			GameplayGUIControl.Instance.UpdateManaVisual();
+			GameplayGUIControl.Instance.UpdateMainSlotsColor();
 		}
-	}
-
-	public void UpdateMainSlotsColor()
-	{
-		float num = mana_available;
-		PerkData perkDataForInfoDisplay = GetPerkDataForInfoDisplay(perk_slot_A);
-		int perkLevel = GetPerkLevel(perk_slot_A);
-		PerkData perkDataForInfoDisplay2 = GetPerkDataForInfoDisplay(perk_slot_B);
-		int perkLevel2 = GetPerkLevel(perk_slot_B);
-		slotA_main.GetComponent<Image>().color = (((float)perkDataForInfoDisplay.GetManaCost(perkLevel) <= num) ? available_for_casting : unavailable_for_casting);
-		slotB_main.GetComponent<Image>().color = (((float)perkDataForInfoDisplay2.GetManaCost(perkLevel2) <= num) ? available_for_casting : unavailable_for_casting);
 	}
 
 	public void ClosePerkManageScreen()
@@ -910,55 +874,6 @@ public class PerkControl : MonoBehaviour, OrderedStart
 		GameController.Instance.level_up_animation_playing = false;
 	}
 
-	public void RedrawEquippedPerkSlots()
-	{
-		int perkLevel = GetPerkLevel(perk_slot_A);
-		bool flag = perk_slot_A != "";
-		if (perkLevel > 0 && flag)
-		{
-			slotA_main.SetActive(true);
-			ResourceControl.Instance.AssignPerkSprite(perk_slot_A, slotA_main.GetComponent<Image>());
-			GameObject gameObject = slotA_main.transform.Find("Image").gameObject;
-			if (perkLevel > 1)
-			{
-				gameObject.SetActive(true);
-				slotA_main.transform.Find("Image").Find("Text").gameObject.GetComponent<Text>().text = perkLevel.ToString() ?? "";
-			}
-			else
-			{
-				gameObject.SetActive(false);
-			}
-		}
-		else
-		{
-			slotA_main.SetActive(false);
-		}
-		int perkLevel2 = GetPerkLevel(perk_slot_B);
-		bool flag2 = perk_slot_B != "";
-		if (perkLevel2 > 0 && flag2)
-		{
-			slotB_main.SetActive(true);
-			ResourceControl.Instance.AssignPerkSprite(perk_slot_B, slotB_main.GetComponent<Image>());
-			GameObject gameObject2 = slotB_main.transform.Find("Image").gameObject;
-			if (perkLevel2 > 1)
-			{
-				gameObject2.SetActive(true);
-				slotB_main.transform.Find("Image").Find("Text").gameObject.GetComponent<Text>().text = perkLevel2.ToString() ?? "";
-			}
-			else
-			{
-				gameObject2.SetActive(false);
-			}
-			mana_meter.transform.localPosition = new Vector3(-182f, 160f, 0f);
-		}
-		else
-		{
-			slotB_main.SetActive(false);
-			mana_meter.transform.localPosition = new Vector3(-80f, 153f, 0f);
-		}
-		UpdateMainSlotsColor();
-	}
-
 	public float MaxManaWithModifiers()
 	{
 		return mana_modifier * 100f;
@@ -976,18 +891,7 @@ public class PerkControl : MonoBehaviour, OrderedStart
 			break;
 		}
 		SaveEquippedPerksToDisk();
-		RedrawEquippedPerkSlots();
-	}
-
-	public void UpdateManaVisual()
-	{
-		float num = mana_available;
-		mana_text.text = (int)num + "%";
-		float num2 = num / MaxManaWithModifiers();
-		mana_mask.rectTransform.sizeDelta = new Vector2(100f, num2 * 100f);
-		float num3 = 1f - num2;
-		mana_mask.transform.localPosition = mana_mask_start_pos + Vector2.down * num3 * 50f;
-		mana_foreground.transform.localPosition = mana_overlay_start_pos + num3 * Vector2.up * 50f;
+		GameplayGUIControl.Instance.RedrawEquippedPerkSlots();
 	}
 
 	public void RegenerateSurroundingPlants(Vector3 origin, float radius, int perk_level)
@@ -1035,8 +939,8 @@ public class PerkControl : MonoBehaviour, OrderedStart
 			yield return new WaitForSeconds(0.2f);
 			float t = CombatControl.Instance.CalcCombatSlider(CombatControl.slider_type.mana_recharge);
 			mana_available = Mathf.Min(mana_available + Mathf.Lerp(0.6f, 1.1f, t), MaxManaWithModifiers());
-			UpdateManaVisual();
-			UpdateMainSlotsColor();
+			GameplayGUIControl.Instance.UpdateManaVisual();
+			GameplayGUIControl.Instance.UpdateMainSlotsColor();
 		}
 	}
 
@@ -1335,7 +1239,7 @@ public class PerkControl : MonoBehaviour, OrderedStart
 					string text13 = text12.Substring(0, text12.IndexOf(',') - 1);
 					text12 = text12.Replace(text13 + "\", remove \"", "");
 					string remove_suffix2 = text12.Substring(0, text12.Length - 1);
-					int num6 = (int)perk_data.GetFloat(text13, text11, curr_perk_level, player_level, remove_suffix2);
+					int num6 = perk_data.GetInt(text13, text11, curr_perk_level, player_level, remove_suffix2);
 					description_str = description_str.Replace("GetInt[" + text10 + "]", num6.ToString() ?? "");
 					break;
 				}
@@ -1362,7 +1266,7 @@ public class PerkControl : MonoBehaviour, OrderedStart
 					string text18 = text16.Substring(0, text16.IndexOf(',') - 1);
 					text16 = text16.Replace(text18 + "\", add \"", "");
 					text16 = text16.Substring(0, text16.Length - 1);
-					int num8 = (int)perk_data.GetFloat(text17, text15, curr_perk_level, player_level, text18) - (int)perk_data.GetFloat(text17, text15, curr_perk_level - 1, player_level, text18);
+					int num8 = perk_data.GetInt(text17, text15, curr_perk_level, player_level, text18) - perk_data.GetInt(text17, text15, curr_perk_level - 1, player_level, text18);
 					string oldValue2 = "DiffInt[" + text14 + "]";
 					if (num8 == 0 || !show_diffs)
 					{

@@ -1,11 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
-public class ConsoleControl : MonoBehaviour, OrderedStart
+public class ConsoleControl : MonoBehaviour
 {
 	private struct nuke_element
 	{
@@ -24,13 +24,13 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 
 	public GameObject error_notif_obj;
 
-	public InputField input;
+	public TMP_InputField input;
 
 	public bool console_open;
 
 	public bool show_errors;
 
-	public Text debug_log_text;
+	public TextMeshProUGUI debug_log_text;
 
 	public GameObject debug_log_obj;
 
@@ -49,20 +49,6 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 	private int prev_command_index = -1;
 
 	private List<string> previous_commands = new List<string>();
-
-	public void Start_0()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-			god_mode_enabled = false;
-		}
-	}
-
-	public void Start_1()
-	{
-		Application.logMessageReceived += HandleLog;
-	}
 
 	private void HandleLog(string logString, string stackTrace, LogType type)
 	{
@@ -194,8 +180,13 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 
 	public void OnPressSubmit()
 	{
-		error_notif_obj.SetActive(false);
+		PopupControl.Instance.SetButtonWasPressed();
 		string text = input.text;
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			return;
+		}
+		error_notif_obj.SetActive(false);
 		if (previous_commands.Count == 0)
 		{
 			previous_commands.Add(text);
@@ -214,7 +205,10 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 		}
 		prev_command_index = -1;
 		input.SetTextWithoutNotify("");
-		input.ActivateInputField();
+		if (Application.isEditor)
+		{
+			input.ActivateInputField();
+		}
 		int num = text.IndexOf(" ");
 		string text2 = text;
 		if (num != -1)
@@ -246,17 +240,28 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			PlayerData.Instance.SetGlobalShort("dev_mode", num3);
 			if (SceneManager.GetActiveScene().name == "Game")
 			{
-				float walk_speed = GameController.Instance.player.GetComponent<SharedCreature>().walk_speed;
-				float num4 = auto_sprint_speed;
-				if (num3 == 0)
+				SharedCreature component = GameController.Instance.player.GetComponent<SharedCreature>();
+				float player_walk_speed_BASE = MovementInteractionControl.player_walk_speed_BASE;
+				if (globalShort == 0)
 				{
-					GameController.Instance.player.GetComponent<SharedCreature>().walk_speed = walk_speed / num4;
-					GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.standard_gameplay;
+					component.walk_speed_ = player_walk_speed_BASE * auto_sprint_speed;
+					GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.dev_interface;
 				}
 				else
 				{
-					GameController.Instance.player.GetComponent<SharedCreature>().walk_speed = walk_speed * num4;
-					GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.dev_interface;
+					component.walk_speed_ = player_walk_speed_BASE;
+					if (!GameplayGUIControl.Instance.show_play_styles_button)
+					{
+						GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.classic;
+					}
+					else if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.top_down)
+					{
+						GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.classic_play_styles_button_visible;
+					}
+					else if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.third_person)
+					{
+						GameplayGUIControl.Instance.curr_GUI = GameplayGUIControl.GUI_layout_t.third_person;
+					}
 				}
 				GameplayGUIControl.Instance.ShowGameplayGui();
 			}
@@ -270,58 +275,6 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			PerkScreenDev.Instance.EnableDevMode();
 			ShowNotif("<color=#00ff00>PERK DEV ENABLED</color>");
 			return;
-		case "banana123":
-			PlayerData.Instance.SetGlobalString("username_lower", "banana");
-			PlayerData.Instance.SetGlobalString("username_punctuated", "Banana");
-			ShowNotif("<color=#00ff00>Welcome, Banana</color>");
-			return;
-		case "tfh123":
-			PlayerData.Instance.SetGlobalString("username_lower", "thefirsthybrid");
-			PlayerData.Instance.SetGlobalString("username_punctuated", "TheFirstHybrid");
-			ShowNotif("<color=#00ff00>Welcome, Tfh</color>");
-			return;
-		case "custom_item":
-		{
-			if (SceneManager.GetActiveScene().name != "Game")
-			{
-				ShowNotif("CANNOT RECEIVE ITEM IN MENU");
-				return;
-			}
-			ExtraInventoryData extraInventoryData = new ExtraInventoryData();
-			extraInventoryData.SetShort("custom_graphic_version", 1);
-			Texture2D texture2D = new Texture2D(128, 128);
-			// Changed so it works on any computer. The commented-out line below is how it looked on the developer's machine.
-			string path_texture2D = Application.dataPath + "/SYNCHRONOUS/Custom Items/item wisdom chest.png";
-			if (System.IO.File.Exists(path_texture2D))
-			{
-				texture2D.LoadImage(System.IO.File.ReadAllBytes(path_texture2D));
-			}
-			// texture2D.LoadImage(System.IO.File.ReadAllBytes("C:\\Hybrid Animals Stuff\\Custom Items\\item wisdom chest.png"));
-			SaveCustomGraphic(texture2D, extraInventoryData, "n_img_bts", "ib");
-			extraInventoryData.SetShort("custom_mesh_version", 1);
-			SaveCustomItemMesh(inventory_ctr.Instance.CUSTOM_ITEM_MODEL, extraInventoryData);
-			extraInventoryData.SetShort("custom_texture_version", 1);
-			Texture2D texture2D2 = new Texture2D(64, 64);
-			// Changed so it works on any computer. The commented-out line below is how it looked on the developer's machine.
-			string path_texture2D2 = Application.dataPath + "/SYNCHRONOUS/Custom Items/wisdom chest tex.png";
-			if (System.IO.File.Exists(path_texture2D2))
-			{
-				texture2D2.LoadImage(System.IO.File.ReadAllBytes(path_texture2D2));
-			}
-			// texture2D2.LoadImage(System.IO.File.ReadAllBytes("C:\\Hybrid Animals Stuff\\Custom Items\\wisdom chest tex.png"));
-			SaveCustomGraphic(texture2D2, extraInventoryData, "n_tex_bts", "Tb");
-			extraInventoryData.SetString("custom_type", "furniture");
-			extraInventoryData.SetString("interaction_type", "chest");
-			extraInventoryData.SetShort("extra_interact_dist", 3);
-			extraInventoryData.SetShort("uses_basket_id", 1);
-			extraInventoryData.SetShort("loot_reset_hours", 24);
-			extraInventoryData.SetString("mono_loot_type", "Coins");
-			extraInventoryData.SetShort("mono_loot_amount", 10000);
-			InventoryItem item = new InventoryItem(text.Substring(num + 1, text.Length - (num + 1)) + "'s Wisdom Chest", extraInventoryData);
-			inventory_ctr.Instance.GiveItem(item, 1, "");
-			ShowNotif("<color=#00ff00>RECEIVED CUSTOM ITEM</color>");
-			return;
-		}
 		case "god_mode":
 			if (SceneManager.GetActiveScene().name != "Game")
 			{
@@ -355,18 +308,9 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 				text3 = text.Substring(num + 1, text.Length - (num + 1));
 				num5 = 1;
 			}
-			InventoryItem item2;
-			if (text3 == "Trophy")
-			{
-				Trophy trophy = new Trophy("Debug Trophy", "For Testing Purposes", "Basic Red", "Editor", "", System.DateTime.UtcNow.ToString());
-				item2 = FriendServerInterface.Instance.GenerateTrophy(trophy);
-			}
-			else
-			{
-				ExtraInventoryData extraInventoryData2 = new ExtraInventoryData();
-				LootControl.Instance.ResolveLootExtraData(text3, extraInventoryData2);
-				item2 = new InventoryItem(text3, extraInventoryData2);
-			}
+			ExtraInventoryData extraInventoryData2 = new ExtraInventoryData();
+			LootControl.Instance.ResolveLootExtraData(text3, extraInventoryData2);
+			InventoryItem item2 = new InventoryItem(text3, extraInventoryData2);
 			inventory_ctr.Instance.GiveItem(item2, num5, "");
 			ShowNotif("<color=#00ff00>Gave x" + num5 + " of '" + text3 + "'</color>");
 			return;
@@ -390,30 +334,6 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			int num6 = int.Parse(text.Substring(num + 1, text.Length - (num + 1)), Startup.parse_culture);
 			PlayerData.Instance.SetGlobalShort("dev_perk_level", num6);
 			ShowNotif("<color=#00ff00>SET PERK_LEVEL=" + num6 + "</color>");
-			return;
-		}
-		case "set_custom_pass":
-		case "set_rand_code":
-		case "set_random_code":
-		case "set_custom_password":
-		{
-			string text4 = text.Substring(num + 1, text.Length - (num + 1));
-			PlayerData.Instance.SetGlobalString("rand_code", text4);
-			ShowNotif("<color=#00ff00>SET CUSTOM_PASS=" + text4 + "</color>");
-			return;
-		}
-		case "set_custom_port":
-		{
-			string text4 = text.Substring(num + 1, text.Length - (num + 1));
-			PlayerData.Instance.SetGlobalString("custom_port", text4);
-			ShowNotif("<color=#00ff00>SET CUSTOM_PORT=" + text4 + "</color>");
-			return;
-		}
-		case "set_custom_ip":
-		{
-			string text4 = text.Substring(num + 1, text.Length - (num + 1));
-			PlayerData.Instance.SetGlobalString("custom_ip", text4);
-			ShowNotif("<color=#00ff00>SET CUSTOM_IP=" + text4 + "</color>");
 			return;
 		}
 		case "perks_neglected":
@@ -444,7 +364,7 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 					}
 				}
 			}
-			PerkControl.Instance.RedrawEquippedPerkSlots();
+			GameplayGUIControl.Instance.RedrawEquippedPerkSlots();
 			ShowNotif("<color=#00ff00>PERKS REVISED</color>");
 			return;
 		}
@@ -464,12 +384,8 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 				ShowNotif("CANNOT KILL IN MENU");
 				return;
 			}
-			GameController.Instance.player.GetComponent<Combatant>().WasHit(99999, GameController.Instance.player, false, false, Combatant.hit_col.color_red, true);
+			GameController.Instance.player.GetComponent<Combatant>().WasHit(GameController.Instance.player, 99999, false, false, Combatant.hit_col.color_red, true);
 			ShowNotif("<color=#00ff00>KILL SUCCESSFUL</color>");
-			return;
-		case "connect_langford":
-			PopupControl.Instance.ShowMessage("Use 'connect_custom' instead", PopupControl.context.message);
-			ShowNotif("<color=#ff0000>USE CONNECT_CUSTOM</color>");
 			return;
 		case "place":
 			ShowNotif("Use 'dev' mode to place objects");
@@ -485,15 +401,6 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 		case "reset_username":
 			PlayerData.Instance.SetGlobalString("username_lower", "");
 			ShowNotif("<color=#00ff00>USERNAME CLEARED!</color>");
-			return;
-		case "connect_azure":
-			PlayerData.Instance.SetGlobalString("connect_to", "");
-			ShowNotif("<color=#00ff00>CONNECT TO AZURE</color>");
-			return;
-		case "custom_connect":
-		case "connect_custom":
-			PlayerData.Instance.SetGlobalString("connect_to", "custom");
-			ShowNotif("<color=#00ff00>CONNECT TO CUSTOM</color>");
 			return;
 		case "set_level":
 		{
@@ -657,6 +564,7 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			return;
 		}
 		case "force_blank":
+		case "force_empty":
 		{
 			if (SceneManager.GetActiveScene().name != "Game")
 			{
@@ -684,27 +592,13 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			break;
 		}
 		case "books":
-			GiveDevBook("The Frozen Creed");
-			GiveDevBook("The Seige of Shindo Castle");
-			GiveDevBook("The Unyielding Wing");
-			GiveDevBook("The Sandskull Creed");
-			GiveDevBook("Prophecy of the Sands");
-			GiveDevBook("Shadows Beneath");
-			GiveDevBook("Roots of Wrath");
-			GiveDevBook("The Beast Beneath the Bark");
-			GiveDevBook("Flight of the Aether Dragon");
-			GiveDevBook("Salt of the Sea");
-			GiveDevBook("From the Deep, I Rise");
-			GiveDevBook("Purists in the Rising Tide");
-			GiveDevBook("The Path of the Leech");
-			GiveDevBook("The Sisters' Secrets");
-			GiveDevBook("A Cold Snap");
-			GiveDevBook("The Fox's Hunt");
-			GiveDevBook("The Autumn King's Pledge");
-			GiveDevBook("A Thorn in Their Side");
-			GiveDevBook("The Silent Strike");
-			GiveDevBook("The Poisonous Path");
-			GiveDevBook("Vanished Without a Trace");
+			GiveDevBook("Scientist's Journal - Cult Investigation");
+			GiveDevBook("Scriptures of the Eternal Storm");
+			GiveDevBook("The Book of Red Rebirth");
+			GiveDevBook("Songs of Shindeon's Storm");
+			GiveDevBook("The Day Yandeon Fell");
+			GiveDevBook("The First Ascension");
+			GiveDevBook("Cracks in the Crimson Light");
 			return;
 		case "dev_zone":
 			if (SceneManager.GetActiveScene().name != "Game")
@@ -781,10 +675,10 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			int level = ((!(UnityEngine.Random.value < 0.5f)) ? UnityEngine.Random.Range(1, 50) : UnityEngine.Random.Range(50, 350));
 			SetLevel(level);
 			GameController.Instance.player_parent_creatures = new List<string>();
-			GameController.Instance.player_parent_creatures.Add(CreatureMorpher.Instance.GetRandomCreature());
-			GameController.Instance.player_parent_creatures.Add(CreatureMorpher.Instance.GetRandomCreature());
+			GameController.Instance.player_parent_creatures.Add(CreatureMorpherUtils.Instance.GetRandomCreature());
+			GameController.Instance.player_parent_creatures.Add(CreatureMorpherUtils.Instance.GetRandomCreature());
 			GameController.Instance.SaveParentCreaturesToDisk();
-			GameController.Instance.player.GetComponent<SharedCreature>().ReplaceCreatureModel(GameController.Instance.player_parent_creatures);
+			GameController.Instance.player.GetComponent<SharedCreature>().ReplaceCreatureModel(GameController.Instance.player_parent_creatures, LiteModel.context.creature_player);
 			GameplayGUIControl.Instance.DrawComboText();
 			ShowNotif("<color=#00ff00>RANDOMIZED CREATURE</color>");
 			return;
@@ -818,6 +712,14 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			}
 			break;
 		}
+		case "rate":
+		case "review":
+			RateAppControl.Instance.ShowInAppReview();
+			ShowNotif("<color=#00ff00>RATE SCREEN LAUNCHED</color>");
+			return;
+		case "party":
+			GivePartyHat("Banana Bruise");
+			break;
 		case "level_up":
 			BreedControl.Instance.GainExtraLevels(6);
 			ShowNotif("<color=#00ff00>ENJOY YOUR LEVELS</color>");
@@ -846,79 +748,83 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 	{
 		if (modify_gfx_obj != "")
 		{
-			if (GamepadInput.Instance.GetKeyDown(Key.Home))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Home))
 			{
 				ModifyItemValue("model3d_camDist", 0.1f, 2.5f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.End))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.End))
 			{
 				ModifyItemValue("model3d_camDist", -0.1f, 2.5f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.PageDown))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.PageDown))
 			{
 				ModifyItemValue("model3d_fov", -2.5f, 60f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.PageUp))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.PageUp))
 			{
 				ModifyItemValue("model3d_fov", 2.5f, 60f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.NumpadMinus))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.KeypadMinus))
 			{
 				ModifyItemValue("model3d_camHeight", 0.1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.NumpadPlus))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.KeypadPlus))
 			{
 				ModifyItemValue("model3d_camHeight", -0.1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.LeftArrow))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.LeftArrow))
 			{
 				ModifyItemValue("model3d_xRot", -5f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.RightArrow))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.RightArrow))
 			{
 				ModifyItemValue("model3d_xRot", 5f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.UpArrow))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.UpArrow))
 			{
 				ModifyItemValue("model3d_yRot", -5f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.DownArrow))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.DownArrow))
 			{
 				ModifyItemValue("model3d_yRot", 5f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.Numpad6))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.Keypad6))
 			{
 				ModifyItemValue("model3d_recenterX", -1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.Numpad4))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.Keypad4))
 			{
 				ModifyItemValue("model3d_recenterX", 1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.Numpad2))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.Keypad2))
 			{
 				ModifyItemValue("model3d_recenterY", 1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.Numpad8))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.Keypad8))
 			{
 				ModifyItemValue("model3d_recenterY", -1f, 0f);
 			}
-			else if (GamepadInput.Instance.GetKeyDown(Key.NumpadMultiply))
+			else if (GamepadInput.Instance.GetKeyDown(KeyCode.KeypadMultiply))
 			{
 				ModifyItemValue("model3d_objRot", 1f, 0f);
 			}
 		}
-		if (GamepadInput.Instance.GetKeyDown(Key.Backquote) && Application.isEditor)
+		if (GamepadInput.Instance != null && GamepadInput.Instance.GetKeyDown(KeyCode.BackQuote) && Application.isEditor)
 		{
 			PressConsoleButton();
 		}
-		if (GamepadInput.Instance.GetKeyDown(Key.UpArrow) && modify_gfx_obj == "" && console_open && prev_command_index + 1 < previous_commands.Count)
+		if (!console_open)
+		{
+			return;
+		}
+		if (GamepadInput.Instance.GetKeyDown(KeyCode.UpArrow) && modify_gfx_obj == "" && prev_command_index + 1 < previous_commands.Count)
 		{
 			prev_command_index++;
 			input.gameObject.SetActive(false);
 			input.SetTextWithoutNotify(previous_commands[prev_command_index]);
 			input.gameObject.SetActive(true);
 		}
-		if (GamepadInput.Instance.GetKeyDown(Key.DownArrow) && modify_gfx_obj == "" && console_open && prev_command_index - 1 >= -1)
+		if (GamepadInput.Instance.GetKeyDown(KeyCode.DownArrow) && modify_gfx_obj == "" && prev_command_index - 1 >= -1)
 		{
 			prev_command_index--;
 			if (prev_command_index == -1)
@@ -933,10 +839,24 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 				input.gameObject.SetActive(true);
 			}
 		}
-		if (GamepadInput.Instance.GetKeyDown(Key.Enter) && console_open)
+		if (GamepadInput.Instance.GetKeyDown(KeyCode.Return))
 		{
 			OnPressSubmit();
 		}
+	}
+
+	public void Init()
+	{
+		god_mode_enabled = false;
+		Application.logMessageReceived += HandleLog;
+	}
+
+	private void GivePartyHat(string paint)
+	{
+		ExtraInventoryData extraInventoryData = new ExtraInventoryData();
+		extraInventoryData.SetString("paint", paint);
+		InventoryItem item = new InventoryItem("Party Hat", extraInventoryData);
+		inventory_ctr.Instance.GiveItem(item, 1, "");
 	}
 
 	public void GiveDevBook(string book_name)
@@ -1066,7 +986,6 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 		GameplayGUIControl.Instance.RedrawAllStatNibs();
 		GameController.Instance.player.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
 		GameController.Instance.player.GetComponent<Combatant>().RefillHP();
-		GameServerSender.Instance.SendUpdateCreatureStats("LOCAL", "");
 		GameController.Instance.skillPointsSpendable = 0;
 		GameController.Instance.SaveSkillPointsSpendableToDisk();
 		GameplayGUIControl.Instance.RedrawSkillPointsSpendableText();
@@ -1123,7 +1042,7 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 			PerkControl.Instance.genomes = num3;
 			PerkControl.Instance.SaveGenomes();
 		}
-		PerkControl.Instance.RedrawEquippedPerkSlots();
+		GameplayGUIControl.Instance.RedrawEquippedPerkSlots();
 	}
 
 	public void PressConsoleButton()
@@ -1139,69 +1058,16 @@ public class ConsoleControl : MonoBehaviour, OrderedStart
 		error_notif_obj.SetActive(false);
 		prev_command_index = -1;
 		input.SetTextWithoutNotify("");
-		input.ActivateInputField();
-	}
-
-	private void SaveCustomItemMesh(Mesh mesh, ExtraInventoryData extra_data)
-	{
-		extra_data.SetLong("n_mesh_verts", mesh.vertices.Length);
-		for (int i = 0; i < mesh.vertices.Length; i++)
+		if (Application.isEditor)
 		{
-			Vector3 vector = mesh.vertices[i];
-			extra_data.SetLong("mesh_vX" + i, (int)(vector.x * 100f));
-			extra_data.SetLong("mesh_vY" + i, (int)(vector.y * 100f));
-			extra_data.SetLong("mesh_vZ" + i, (int)(vector.z * 100f));
-		}
-		extra_data.SetLong("n_mesh_tris", mesh.triangles.Length);
-		for (int j = 0; j < mesh.triangles.Length; j++)
-		{
-			extra_data.SetLong("mesh_tri" + j, mesh.triangles[j]);
-		}
-		extra_data.SetLong("n_mesh_normals", mesh.normals.Length);
-		for (int k = 0; k < mesh.normals.Length; k++)
-		{
-			Vector3 vector2 = mesh.normals[k];
-			extra_data.SetLong("mesh_nX" + k, (int)(vector2.x * 100f));
-			extra_data.SetLong("mesh_nY" + k, (int)(vector2.y * 100f));
-			extra_data.SetLong("mesh_nZ" + k, (int)(vector2.z * 100f));
-		}
-		extra_data.SetLong("n_mesh_uvs", mesh.uv.Length);
-		for (int l = 0; l < mesh.uv.Length; l++)
-		{
-			Vector2 vector3 = mesh.uv[l];
-			extra_data.SetLong("mesh_uX" + l, (int)(vector3.x * 100f));
-			extra_data.SetLong("mesh_uY" + l, (int)(vector3.y * 100f));
-		}
-	}
-
-	private void SaveCustomGraphic(Texture2D canvas, ExtraInventoryData extra_data, string counter, string prefix)
-	{
-		byte[] array = canvas.EncodeToPNG();
-		extra_data.SetLong(counter, array.Length);
-		int num = 0;
-		byte[] array2 = new byte[4];
-		int num2 = 0;
-		for (int i = 0; i < array.Length; i++)
-		{
-			array2[num2] = array[i];
-			num2++;
-			if (num2 == 4)
-			{
-				extra_data.SetLong(prefix + num, System.BitConverter.ToInt32(array2, 0));
-				array2 = new byte[4];
-				num2 = 0;
-				num++;
-			}
-		}
-		if (array.Length != 0 && num2 != 0)
-		{
-			extra_data.SetLong(prefix + num, System.BitConverter.ToInt32(array2, 0));
+			input.ActivateInputField();
 		}
 	}
 
 	private void ShowNotif(string str)
 	{
 		error_notif_obj.SetActive(true);
-		error_notif_obj.transform.Find("Text").gameObject.GetComponent<Text>().text = str;
+		error_notif_obj.transform.Find("Text").gameObject.GetComponent<TextMeshProUGUI>().text = str;
 	}
+
 }

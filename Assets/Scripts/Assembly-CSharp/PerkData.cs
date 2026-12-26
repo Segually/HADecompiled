@@ -36,45 +36,6 @@ public class PerkData
 
 	public Dictionary<string, SinglePerkEffect> all_effects = new Dictionary<string, SinglePerkEffect>();
 
-	public void PackForWeb(Packet outgoing)
-	{
-		outgoing.PutString(original_key);
-		outgoing.PutShort(on_initial_cast.Count);
-		foreach (InitialCastCommand command in on_initial_cast) command.PackForWeb(outgoing);
-		outgoing.PutShort(all_effects.Count);
-		foreach (KeyValuePair<string, SinglePerkEffect> effect in all_effects)
-		{
-			outgoing.PutString(effect.Key);
-			outgoing.PutShort(effect.Value.data.Count);
-			foreach (KeyValuePair<string, string> entry in effect.Value.data)
-			{
-				outgoing.PutString(entry.Key);
-				outgoing.PutString(entry.Value);
-			}
-		}
-	}
-
-	public void UnpackFromWeb(Packet incoming)
-	{
-		original_key = incoming.GetString();
-		int count = incoming.GetShort();
-		for (int i = 0; i < count; i++)
-		{
-			InitialCastCommand command = new InitialCastCommand();
-			command.UnpackFromWeb(incoming);
-			on_initial_cast.Add(command);
-		}
-		count = incoming.GetShort();
-		for (int i = 0; i < count; i++)
-		{
-			string name = incoming.GetString();
-			Dictionary<string, string> data = new Dictionary<string, string>();
-			int n = incoming.GetShort();
-			for (int j = 0; j < n; j++) data.Add(incoming.GetString(), incoming.GetString());
-			all_effects.Add(name, new SinglePerkEffect(data));
-		}
-	}
-
 	public void AddEffect(string effect_name, Dictionary<string, string> data)
 	{
 		SinglePerkEffect value = new SinglePerkEffect(data);
@@ -196,9 +157,8 @@ public class PerkData
 		float num8 = float.Parse(text10, Startup.parse_culture);
 		float num9 = float.Parse(text11, Startup.parse_culture);
 		float num10 = float.Parse(s, Startup.parse_culture);
-		int numInfinitelyLevelablePerks = PerkControl.Instance.GetNumInfinitelyLevelablePerks();
 		float num11 = (float)player_level;
-		float num12 = num11 / 6f / (float)numInfinitelyLevelablePerks;
+		float num12 = PerkControl.Instance.GetAveragePerkLevel(player_level);
 		float num13;
 		if ((float)perk_level <= num12)
 		{
@@ -306,8 +266,8 @@ public class PerkData
 			{
 				return new List<string>
 				{
-					CreatureMorpher.Instance.GetRandomCreature(),
-					CreatureMorpher.Instance.GetRandomCreature()
+					CreatureMorpherUtils.Instance.GetRandomCreature(),
+					CreatureMorpherUtils.Instance.GetRandomCreature()
 				};
 			}
 			return new List<string>(text.Split('+'));
@@ -324,17 +284,16 @@ public class PerkData
 		Dictionary<string, string> data = all_effects[effect_name].data;
 		if (!data.ContainsKey("Summoned Creature Walk Speed"))
 		{
-			return CreatureStruct.DEFAULT_WALK_SPEED;
+			return CreatureStruct_.DEFAULT_CREATURE_WALK_SPEED;
 		}
 		string text = data["Summoned Creature Walk Speed"];
 		if (text == "[PLAYER_SPEED]")
 		{
-			float result = CreatureStruct.DEFAULT_WALK_SPEED;
-			if (GameController.Instance.player != null)
-			{
-				result = GameController.Instance.player.GetComponent<SharedCreature>().walk_speed;
-			}
-			return result;
+			return MovementInteractionControl.player_walk_speed_BASE;
+		}
+		if (text == "[BIG_MOMMA_SPEED]")
+		{
+			return MovementInteractionControl.creature_walk_speed_BIG_MOMMA;
 		}
 		return float.Parse(text, Startup.parse_culture);
 	}

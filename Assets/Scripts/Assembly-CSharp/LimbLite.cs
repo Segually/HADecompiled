@@ -1,18 +1,17 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class LimbLite
 {
-	public Limb original;
+	private const int kMaxPoolSize = 4096;
+
+	private static readonly Stack<LimbLite> _pool = new Stack<LimbLite>(1024);
+
+	public LimbData original;
 
 	public LimbLite parent_limb_;
 
-	public Vector3 snap_global;
-
-	public Vector3 snap_global_dummy;
-
 	public LimbAnimation curr_animation;
-
-	public CreatureSubModel my_sub_model;
 
 	public Vector3 transform_position;
 
@@ -28,114 +27,235 @@ public class LimbLite
 
 	public Vector3 dummy_visual_transform_localPosition;
 
-	public void SetSnapLocal(Vector3 input, Matrix4x4 mn)
+	private bool _poseInitializedFromAnimation;
+
+	private const float kMinQuatSqrMag = 1E-12f;
+
+	public static LimbLite Rent()
 	{
-		if (parent_limb_ != null)
+		if (_pool.Count < 1)
 		{
-			input = mn.MultiplyPoint3x4(input);
+			return new LimbLite();
 		}
-		snap_global = input;
+		return _pool.Pop();
 	}
 
-	public void SetSnapLocalDummy(Vector3 input, Matrix4x4 mn)
+	public static void Return(LimbLite l)
 	{
-		if (parent_limb_ != null)
+		if (l != null)
 		{
-			if (!original.symmetrical)
+			l.ResetForPool();
+			if (_pool.Count < 4096)
 			{
-				Matrix4x4 matrix4x = Matrix4x4.TRS(parent_limb_.dummy_transform_position, parent_limb_.dummy_transform_rotation, Vector3.one);
-				Matrix4x4 matrix4x2 = Matrix4x4.TRS(parent_limb_.dummy_visual_transform_localPosition, Quaternion.identity, parent_limb_.visual_transform_localScale);
-				mn = matrix4x * matrix4x2;
+				_pool.Push(l);
 			}
-			input = mn.MultiplyPoint3x4(new Vector3(0f - input.x, input.y, input.z));
 		}
-		snap_global_dummy = input;
+	}
+
+	private void ResetForPool()
+	{
+		original = null;
+		parent_limb_ = null;
+		curr_animation = null;
+		transform_position = Vector3.zero;
+		transform_rotation = Quaternion.identity;
+		visual_transform_localPosition = Vector3.zero;
+		visual_transform_localScale = Vector3.one;
+		dummy_transform_position = Vector3.zero;
+		dummy_transform_rotation = Quaternion.identity;
+		dummy_visual_transform_localPosition = Vector3.zero;
+		_poseInitializedFromAnimation = false;
+	}
+
+	private static Vector3 SafeVector3(Vector3 v)
+	{
+		if (v.z >= float.MinValue && v.z <= float.MaxValue && v.y >= float.MinValue && v.y <= float.MaxValue && v.x <= float.MaxValue && v.x >= float.MinValue)
+		{
+			return v;
+		}
+		return Vector3.zero;
+	}
+
+	private static Quaternion SafeQuaternion(Quaternion q)
+	{
+		float num = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+		if (num < 1E-12f || num > float.MaxValue)
+		{
+			return Quaternion.identity;
+		}
+		if (Mathf.Abs(1f - num) > 1E-06f)
+		{
+			float num2 = 1f / Mathf.Sqrt(num);
+			return new Quaternion(q.x * num2, q.y * num2, q.z * num2, q.w * num2);
+		}
+		return q;
 	}
 
 	public void StopAnimation()
 	{
 		curr_animation = null;
+		_poseInitializedFromAnimation = false;
 	}
 
 	public void CreateAndPlayAnimation(int animation_id, float started_anm_time, float spaghettiFactor_, float forced_speed)
 	{
-		if (!original.cached_animations.ContainsKey(animation_id))
+		if (original == null)
 		{
-			LimbAnimation value = new LimbAnimation(animation_id, original, forced_speed);
+			return;
+		}
+		LimbAnimation limbAnimation = curr_animation;
+		LimbAnimation value;
+		if (original.cached_animations == null)
+		{
+			value = new LimbAnimation(animation_id, original, forced_speed);
+		}
+		else if (!original.cached_animations.TryGetValue(animation_id, out value))
+		{
+			value = new LimbAnimation(animation_id, original, forced_speed);
 			original.cached_animations.Add(animation_id, value);
 		}
-		if (curr_animation == null)
+		curr_animation = value;
+		if (limbAnimation == null && !_poseInitializedFromAnimation)
 		{
-			EvalAnimationCurves(1, started_anm_time, spaghettiFactor_);
+			ApplyPose(Time.time - started_anm_time, 0f, spaghettiFactor_, true);
+			_poseInitializedFromAnimation = true;
 		}
-		curr_animation = original.cached_animations[animation_id];
 	}
 
-	public void EvalAnimationCurves(int choppiness, float started_anm_time, float spaghettiFactor_)
+	public void EvalAnimationCurves(float elapsedSeconds, float dtSinceLastEval, float spaghettiFactor_, bool forceInstant)
 	{
-		float num = ((curr_animation != null && !original.rigid_limb) ? ((float)choppiness * spaghettiFactor_) : float.MaxValue);
-		Matrix4x4 mn = default(Matrix4x4);
-		Quaternion quaternion = Quaternion.identity;
-		if (parent_limb_ != null)
+		ApplyPose(elapsedSeconds, dtSinceLastEval, spaghettiFactor_, forceInstant);
+	}
+
+	private void ApplyPose(float elapsedSeconds, float dtSinceLastEval, float spaghettiFactor_, bool instant)
+	{
+		if (original == null)
 		{
-			Matrix4x4 matrix4x = Matrix4x4.TRS(parent_limb_.transform_position, parent_limb_.transform_rotation, Vector3.one);
-			Matrix4x4 matrix4x2 = Matrix4x4.TRS(parent_limb_.visual_transform_localPosition, Quaternion.identity, parent_limb_.visual_transform_localScale);
-			mn = matrix4x * matrix4x2;
+			return;
 		}
+		bool flag = dtSinceLastEval > 0.25f || instant;
+		bool flag2 = false;
+		if (curr_animation == null || original.rigid_limb)
+		{
+			flag2 = true;
+			spaghettiFactor_ = float.PositiveInfinity;
+		}
+		LimbLite limbLite = parent_limb_;
+		bool has_dummy = original.has_dummy;
+		Vector3 vector = Vector3.zero;
+		Quaternion quaternion = Quaternion.identity;
+		Vector3 vector2;
 		Quaternion quaternion2;
 		if (curr_animation == null)
 		{
-			SetSnapLocal(original.GetFrameSnapPosition(0, 0), mn);
-			if (original.has_dummy)
+			vector2 = original.GetFrameSnapPosition(0, 0);
+			if (limbLite == null)
 			{
-				SetSnapLocalDummy(original.GetFrameSnapPosition(0, 0), mn);
+				visual_transform_localPosition = vector2;
+			}
+			else if (has_dummy)
+			{
+				vector = original.GetFrameSnapPosition(0, 0);
 			}
 			quaternion2 = original.GetFrameRotation(0, 0);
-			if (original.has_dummy)
+			if (has_dummy)
 			{
 				quaternion = quaternion2;
 			}
 		}
 		else
 		{
-			Vector3 vector = curr_animation.EvaluatePositionAnimationCurve(false, started_anm_time);
-			if (parent_limb_ == null)
+			vector2 = curr_animation.EvaluatePosition(false, elapsedSeconds);
+			if (limbLite == null)
 			{
-				visual_transform_localPosition = vector;
+				visual_transform_localPosition = vector2;
 			}
-			else
+			else if (has_dummy)
 			{
-				SetSnapLocal(vector, mn);
-				if (original.has_dummy)
-				{
-					SetSnapLocalDummy(curr_animation.EvaluatePositionAnimationCurve(true, started_anm_time), mn);
-				}
+				vector = curr_animation.EvaluatePosition(true, elapsedSeconds);
 			}
-			quaternion2 = curr_animation.EvaluateRotationAnimationCurve(false, started_anm_time);
-			if (original.has_dummy)
+			quaternion2 = curr_animation.EvaluateRotation(false, elapsedSeconds);
+			if (has_dummy)
 			{
-				quaternion = curr_animation.EvaluateRotationAnimationCurve(true, started_anm_time);
+				quaternion = curr_animation.EvaluateRotation(true, elapsedSeconds);
 			}
 		}
-		if (snap_global != Vector3.zero)
+		visual_transform_localPosition = SafeVector3(visual_transform_localPosition);
+		Vector3 vector3 = dummy_transform_position;
+		Vector3 vector4;
+		if (limbLite == null)
 		{
-			transform_position = Vector3.Lerp(transform_position, snap_global, num * Time.deltaTime);
-			dummy_transform_position = Vector3.Lerp(dummy_transform_position, snap_global_dummy, num * Time.deltaTime);
+			vector4 = transform_position;
 		}
-		if (!original.inherit)
+		else
 		{
-			transform_rotation = Quaternion.Lerp(transform_rotation, quaternion2, num * Time.deltaTime);
-			if (original.has_dummy)
+			vector4 = ParentTransformPoint(parent_limb_, vector2);
+			if (has_dummy)
 			{
-				dummy_transform_rotation = Quaternion.Lerp(dummy_transform_rotation, new Quaternion(0f - quaternion.x, quaternion.y, quaternion.z, 0f - quaternion.w), num * Time.deltaTime);
+				Vector3 localPoint = new Vector3(0f - vector.x, vector.y, vector.z);
+				vector3 = (original.symmetrical ? ParentTransformPoint(parent_limb_, localPoint) : ParentDummyTransformPoint(parent_limb_, localPoint));
 			}
-			return;
 		}
-		transform_rotation = Quaternion.Lerp(transform_rotation, parent_limb_.transform_rotation * quaternion2, num * Time.deltaTime);
-		if (original.has_dummy)
+		Quaternion quaternion3 = dummy_transform_rotation;
+		if (!(original.inherit && limbLite != null))
 		{
-			Quaternion quaternion3 = (original.symmetrical ? parent_limb_.transform_rotation : parent_limb_.dummy_transform_rotation);
-			dummy_transform_rotation = Quaternion.Lerp(dummy_transform_rotation, quaternion3 * new Quaternion(0f - quaternion.x, quaternion.y, quaternion.z, 0f - quaternion.w), num * Time.deltaTime);
+			if (has_dummy)
+			{
+				quaternion3 = new Quaternion(0f - quaternion.x, quaternion.y, quaternion.z, 0f - quaternion.w);
+			}
 		}
+		else
+		{
+			quaternion2 = parent_limb_.transform_rotation * quaternion2;
+			if (has_dummy)
+			{
+				Quaternion quaternion4 = (original.symmetrical ? parent_limb_.transform_rotation : parent_limb_.dummy_transform_rotation);
+				quaternion3 = quaternion4 * new Quaternion(0f - quaternion.x, quaternion.y, quaternion.z, 0f - quaternion.w);
+			}
+		}
+		if (flag2 || flag)
+		{
+			if (limbLite != null)
+			{
+				transform_position = vector4;
+			}
+			transform_rotation = quaternion2;
+			if (has_dummy)
+			{
+				dummy_transform_position = vector3;
+				dummy_transform_rotation = quaternion3;
+			}
+		}
+		else
+		{
+			float t = 1f - Mathf.Exp(Mathf.Max(dtSinceLastEval, 0f) * (0f - spaghettiFactor_));
+			if (limbLite != null)
+			{
+				transform_position = Vector3.Lerp(transform_position, vector4, t);
+			}
+			transform_rotation = Quaternion.Slerp(transform_rotation, quaternion2, t);
+			if (has_dummy)
+			{
+				dummy_transform_position = Vector3.Lerp(dummy_transform_position, vector3, t);
+				dummy_transform_rotation = Quaternion.Slerp(dummy_transform_rotation, quaternion3, t);
+			}
+		}
+		transform_position = SafeVector3(transform_position);
+		transform_rotation = SafeQuaternion(transform_rotation);
+		if (has_dummy)
+		{
+			dummy_transform_position = SafeVector3(dummy_transform_position);
+			dummy_transform_rotation = SafeQuaternion(dummy_transform_rotation);
+		}
+	}
+
+	private static Vector3 ParentTransformPoint(LimbLite parent, Vector3 localPoint)
+	{
+		return parent.transform_position + parent.transform_rotation * new Vector3(localPoint.x * parent.visual_transform_localScale.x + parent.visual_transform_localPosition.x, localPoint.y * parent.visual_transform_localScale.y + parent.visual_transform_localPosition.y, localPoint.z * parent.visual_transform_localScale.z + parent.visual_transform_localPosition.z);
+	}
+
+	private static Vector3 ParentDummyTransformPoint(LimbLite parent, Vector3 localPoint)
+	{
+		return parent.dummy_transform_position + parent.dummy_transform_rotation * new Vector3(localPoint.x * parent.visual_transform_localScale.x + parent.dummy_visual_transform_localPosition.x, localPoint.y * parent.visual_transform_localScale.y + parent.dummy_visual_transform_localPosition.y, localPoint.z * parent.visual_transform_localScale.z + parent.dummy_visual_transform_localPosition.z);
 	}
 }

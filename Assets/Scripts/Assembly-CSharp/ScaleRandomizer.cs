@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class ScaleRandomizer : MonoBehaviour
 {
-	public float min_scale;
+	public float min_scale = 1f;
 
-	public float max_scale;
+	public float max_scale = 1f;
 
 	private void Start()
 	{

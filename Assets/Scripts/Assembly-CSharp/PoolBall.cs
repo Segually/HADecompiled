@@ -36,8 +36,8 @@ public class PoolBall : MonoBehaviour
 		{
 			yield break;
 		}
-		ResourceControl.Instance.AssignCreatureDecorativeTexture("Eyes/" + eye_sprite, eye1.GetComponent<MeshRenderer>(), true);
-		ResourceControl.Instance.AssignCreatureDecorativeTexture("Eyes/" + eye_sprite, eye2.GetComponent<MeshRenderer>(), true);
+		ResourceControl.Instance.AssignCreatureDecorativeEyeTexture(eye_sprite, eye1.GetComponent<MeshRenderer>(), true);
+		ResourceControl.Instance.AssignCreatureDecorativeEyeTexture(eye_sprite, eye2.GetComponent<MeshRenderer>(), true);
 		while (true)
 		{
 			yield return new WaitForSeconds(Random.Range(1f, 5f));

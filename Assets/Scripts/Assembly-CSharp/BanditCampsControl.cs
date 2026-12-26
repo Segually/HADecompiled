@@ -119,10 +119,6 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		{
 			return loaded_bandit_camp_instances[instance_name];
 		}
-		if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-		{
-			return null;
-		}
 		string filename = "bandit-camp-instance(" + instance_name + ")";
 		BanditCampInstance banditCampInstance = null;
 		if (PlayerData.Instance.GetSlotShort("exists", filename) == 1)
@@ -160,7 +156,7 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 
 	public void ModifyIfBanditPaint(ref string final_paint, string item_name, string bandit_camp_instance_name)
 	{
-		if (!Instance.bandit_camp_paints.ContainsKey(final_paint) || !(bandit_camp_instance_name != ""))
+		if ((!Instance.bandit_camp_paints.ContainsKey(final_paint) && final_paint != "RAND_PAINT_1" && final_paint != "RAND_PAINT_2") || !(bandit_camp_instance_name != ""))
 		{
 			return;
 		}
@@ -169,7 +165,15 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		{
 			string key = DevBuildControl.BiomeIdToBiomeString(banditCampInstanceByName.biome_id);
 			string text = "";
-			if (Instance.bandit_camp_paints[final_paint].ContainsKey(key))
+			if (final_paint == "RAND_PAINT_1")
+			{
+				text = banditCampInstanceByName.GetData("RAND_PAINT_1");
+			}
+			else if (final_paint == "RAND_PAINT_2")
+			{
+				text = banditCampInstanceByName.GetData("RAND_PAINT_2");
+			}
+			else if (Instance.bandit_camp_paints[final_paint].ContainsKey(key))
 			{
 				text = Instance.bandit_camp_paints[final_paint][key];
 			}
@@ -235,9 +239,8 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		return dictionary;
 	}
 
-	public string GetMobFromFaction(string suffix, int biome_id)
+	public string GetMobFromFaction(string suffix, int biome_id, string faction)
 	{
-		string key = "BANDIT_FACTION";
 		string key2 = "";
 		if (suffix.Contains("Weak"))
 		{
@@ -251,11 +254,11 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		{
 			key2 = "boss";
 		}
-		if (!faction_mobs_files.ContainsKey(key))
+		if (!faction_mobs_files.ContainsKey(faction))
 		{
-			faction_mobs_files.Add(key, LoadBanditMobList(key));
+			faction_mobs_files.Add(faction, LoadBanditMobList(faction));
 		}
-		return faction_mobs_files[key].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)][key2];
+		return faction_mobs_files[faction].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)][key2];
 	}
 
 	private FactionMobsFile LoadBanditMobList(string faction)
@@ -263,7 +266,7 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		bool file_exists = false;
 		Dictionary<string, Dictionary<string, string>> dictionary = new Dictionary<string, Dictionary<string, string>>();
 		file_exists = false;
-		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("FactionData/" + faction + "/" + faction + "_mobs_", ref file_exists);
+		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("SharedFactionData/" + faction + "/" + faction + "_mobs_", ref file_exists);
 		if (file_exists)
 		{
 			string text = null;
@@ -295,19 +298,28 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		};
 	}
 
-	public string GetRandomLoreFromFaction(int biome_id)
+	public string GetRandomLoreFromFaction(int biome_id, string faction)
 	{
-		string key = "BANDIT_FACTION";
-		if (!faction_lore_files.ContainsKey(key))
+		if (!faction_lore_files.ContainsKey(faction))
 		{
-			faction_lore_files.Add(key, LoadBanditLoreList(key));
+			faction_lore_files.Add(faction, LoadBanditLoreList(faction));
 		}
-		List<string> list = faction_lore_files[key].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)];
-		if (list.Count != 0)
+		List<string> list = faction_lore_files[faction].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)];
+		List<string> list2 = faction_lore_files[faction].entries["any"];
+		List<string> list3 = new List<string>();
+		foreach (string item in list)
 		{
-			return list[Random.Range(0, list.Count)];
+			list3.Add(item);
 		}
-		return "";
+		foreach (string item2 in list2)
+		{
+			list3.Add(item2);
+		}
+		if (list3.Count == 0)
+		{
+			return "";
+		}
+		return list3[Random.Range(0, list3.Count)];
 	}
 
 	private FactionLoreFile LoadBanditLoreList(string faction)
@@ -315,7 +327,7 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		bool file_exists = false;
 		Dictionary<string, List<string>> dictionary = new Dictionary<string, List<string>>();
 		file_exists = false;
-		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("FactionData/" + faction + "/" + faction + "_lore", ref file_exists);
+		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("SharedFactionData/" + faction + "/" + faction + "_lore", ref file_exists);
 		if (file_exists)
 		{
 			string text = null;
@@ -341,14 +353,13 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		};
 	}
 
-	public string GetRandomBossNameFromFaction(int biome_id)
+	public string GetRandomBossNameFromFaction(int biome_id, string faction)
 	{
-		string key = "BANDIT_FACTION";
-		if (!faction_boss_possible_names.ContainsKey(key))
+		if (!faction_boss_possible_names.ContainsKey(faction))
 		{
-			faction_boss_possible_names.Add(key, LoadBanditBossNameList(key));
+			faction_boss_possible_names.Add(faction, LoadBanditBossNameList(faction));
 		}
-		List<string> list = faction_boss_possible_names[key].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)];
+		List<string> list = faction_boss_possible_names[faction].entries[DevBuildControl.BiomeIdToBiomeString(biome_id)];
 		return list[Random.Range(0, list.Count)];
 	}
 
@@ -357,7 +368,7 @@ public class BanditCampsControl : MonoBehaviour, OrderedStart
 		bool file_exists = false;
 		Dictionary<string, List<string>> dictionary = new Dictionary<string, List<string>>();
 		file_exists = false;
-		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("FactionData/" + faction + "/" + faction + "_boss_names", ref file_exists);
+		List<string> textFileLines = ResourceControl.Instance.GetTextFileLines("SharedFactionData/" + faction + "/" + faction + "_boss_names", ref file_exists);
 		if (file_exists)
 		{
 			string text = null;

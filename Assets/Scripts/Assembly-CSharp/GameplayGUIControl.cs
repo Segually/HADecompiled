@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
+using TMPro;
 
 public class GameplayGUIControl : MonoBehaviour, OrderedStart
 {
 	public enum GUI_layout_t
 	{
-		standard_gameplay = 0,
-		dev_interface = 1
+		classic = 0,
+		classic_play_styles_button_visible = 1,
+		third_person = 2,
+		dev_interface = 3
 	}
 
 	private enum notif_index
@@ -21,7 +25,7 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 
 	public GUI_layout_t curr_GUI;
 
-	public Text[] GUI_texts_to_translate;
+	public TextMeshProUGUI[] GUI_texts_to_translate;
 
 	public GameObject top_left_buttons;
 
@@ -35,35 +39,25 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 
 	public GameObject teleport_button;
 
-	public GameObject chat_button;
-
 	public GameObject end_sit_button;
-
-	private Vector3 market_button_start_position;
-
-	private Vector3 inventory_button_start_position;
-
-	private Vector3 friends_button_start_position;
 
 	public GameObject market_button;
 
 	public GameObject inventory_button;
 
-	public GameObject friends_button;
-
 	public GameObject quests_button;
 
 	public GameObject distance_display;
 
-	public Text txt_GUI_player_combo;
+	public TextMeshProUGUI txt_GUI_player_combo;
 
-	public Text coordinateDisplay;
+	public TextMeshProUGUI coordinateDisplay;
 
-	public Text coordinateDisplay2;
+	public TextMeshProUGUI coordinateDisplay2;
 
-	public Text text_playerLevel;
+	public TextMeshProUGUI text_playerLevel;
 
-	public Text auto_saving_text;
+	public TextMeshProUGUI auto_saving_text;
 
 	public MeshRenderer teleporter_icon;
 
@@ -73,7 +67,7 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 
 	public Image expBarYellow;
 
-	public Text text_skillPoints;
+	public TextMeshProUGUI text_skillPoints;
 
 	public Image notif_1_obj;
 
@@ -87,9 +81,9 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 
 	public ItemSprite notif_2_item;
 
-	public Text notif_1_text;
+	public TextMeshProUGUI notif_1_text;
 
-	public Text notif_2_text;
+	public TextMeshProUGUI notif_2_text;
 
 	public GameObject notif_1_BG;
 
@@ -116,11 +110,32 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 	void OrderedStart.Start_0()
 	{
 		Instance = this;
+		if (PlayerData.Instance.GetGlobalShort("dev_mode") == 1)
+		{
+			curr_GUI = GUI_layout_t.dev_interface;
+		}
+		else
+		{
+			int @int = PlayerPrefs.GetInt("camera_type");
+			if (@int == 0)
+			{
+				curr_GUI = GUI_layout_t.classic_play_styles_button_visible;
+			}
+			else if (@int == 1)
+			{
+				curr_GUI = GUI_layout_t.third_person;
+			}
+		}
 		instantiated_stat_nibs = new List<GameObject>[GameController.n_stats];
 		for (int i = 0; i < GameController.n_stats; i++)
 		{
 			instantiated_stat_nibs[i] = new List<GameObject>();
 		}
+		mana_mask_start_pos = mana_mask.transform.localPosition;
+		mana_overlay_start_pos = mana_foreground.transform.localPosition;
+		notif_1_start_pos = ((RectTransform)notif_1_obj.transform).anchoredPosition;
+		notif_2_start_pos = ((RectTransform)notif_2_obj.transform).anchoredPosition;
+		has_shown_example_joystick_this_session = false;
 	}
 
 	void OrderedStart.Start_1()
@@ -130,18 +145,15 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 			top_left_buttons.transform.localPosition += Vector3.right * 13f;
 			bottom_left_buttons.transform.localPosition += Vector3.right * 13f;
 		}
-		market_button_start_position = market_button.transform.localPosition;
-		inventory_button_start_position = inventory_button.transform.localPosition;
-		friends_button_start_position = friends_button.transform.localPosition;
 		notif_1_life = 0f;
 		notif_2_life = 0f;
-		Text[] gUI_texts_to_translate = GUI_texts_to_translate;
-		foreach (Text text in gUI_texts_to_translate)
+		TextMeshProUGUI[] gUI_texts_to_translate = GUI_texts_to_translate;
+		foreach (TextMeshProUGUI text in gUI_texts_to_translate)
 		{
 			text.text = TranslationControl.Instance.TranslateGeneral(text.text, "GUI");
 		}
-		notif_1_start_pos = ((RectTransform)notif_1_obj.transform).anchoredPosition;
-		notif_2_start_pos = ((RectTransform)notif_2_obj.transform).anchoredPosition;
+		RefreshCreativeModeButton();
+		StartCoroutine(PeriodicallyTrim());
 	}
 
 	public void ShowGameplayGui()
@@ -149,36 +161,62 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 		top_left_buttons.SetActive(true);
 		top_right_buttons.SetActive(true);
 		bottom_left_buttons.SetActive(true);
-		chat_button.SetActive(GameServerConnector.Instance.FullyInGame());
-		if (curr_GUI == GUI_layout_t.dev_interface)
+		switch (curr_GUI)
 		{
+		case GUI_layout_t.classic:
+		case GUI_layout_t.classic_play_styles_button_visible:
+			market_button.SetActive(true);
+			inventory_button.SetActive(true);
+			play_styles_button.SetActive(curr_GUI == GUI_layout_t.classic_play_styles_button_visible);
+			auto_saving_text.transform.localPosition = new Vector3(53f, (curr_GUI == GUI_layout_t.classic) ? (-162f) : (-233f), 0f);
+			teleport_button.SetActive(true);
+			quests_button.SetActive(true);
+			distance_display.SetActive(true);
+			on_screen_joystick_bg.SetActive(false);
+			perkbuttons.SetActive(true);
+			levelbar.SetActive(true);
+			WindowPrefabsControl.Instance.DestroyScreen("dev - top left");
+			WindowPrefabsControl.Instance.DestroyScreen("dev - bottom center");
+			break;
+		case GUI_layout_t.third_person:
+			market_button.SetActive(true);
+			inventory_button.SetActive(true);
+			play_styles_button.SetActive(true);
+			auto_saving_text.transform.localPosition = new Vector3(53f, -233f, 0f);
+			teleport_button.SetActive(true);
+			quests_button.SetActive(true);
+			distance_display.SetActive(true);
+			on_screen_joystick_bg.SetActive(true);
+			perkbuttons.SetActive(true);
+			levelbar.SetActive(true);
+			WindowPrefabsControl.Instance.DestroyScreen("dev - top left");
+			WindowPrefabsControl.Instance.DestroyScreen("dev - bottom center");
+			if (!has_shown_example_joystick_this_session)
+			{
+				ShowJoystickExampleGraphic();
+				has_shown_example_joystick_this_session = true;
+			}
+			else
+			{
+				on_screen_joystick_bg.GetComponent<Animation>().Stop();
+				on_screen_joystick_bg.GetComponent<Image>().color = new Color(0f, 0f, 0f, 1f / 255f);
+			}
+			break;
+		case GUI_layout_t.dev_interface:
 			market_button.SetActive(false);
 			inventory_button.SetActive(false);
-			friends_button.SetActive(false);
+			play_styles_button.SetActive(false);
+			auto_saving_text.transform.localPosition = new Vector3(53f, -162f, 0f);
 			teleport_button.SetActive(true);
 			quests_button.SetActive(false);
 			distance_display.SetActive(true);
+			on_screen_joystick_bg.SetActive(false);
 			perkbuttons.SetActive(false);
 			levelbar.SetActive(false);
 			WindowPrefabsControl.Instance.CreateScreen("dev - top left", WindowPrefabsControl.build_into_t.GAME_CTR);
 			WindowPrefabsControl.Instance.CreateScreen("dev - bottom center", WindowPrefabsControl.build_into_t.GAME_CTR);
 			DevBuildControl.Instance.RedrawBanditButtons();
-		}
-		else if (curr_GUI == GUI_layout_t.standard_gameplay)
-		{
-			market_button.SetActive(true);
-			inventory_button.SetActive(true);
-			friends_button.SetActive(true);
-			market_button.transform.localPosition = market_button_start_position;
-			inventory_button.transform.localPosition = inventory_button_start_position;
-			friends_button.transform.localPosition = friends_button_start_position;
-			teleport_button.SetActive(true);
-			quests_button.SetActive(true);
-			distance_display.SetActive(true);
-			perkbuttons.SetActive(true);
-			levelbar.SetActive(true);
-			WindowPrefabsControl.Instance.DestroyScreen("dev - top left");
-			WindowPrefabsControl.Instance.DestroyScreen("dev - bottom center");
+			break;
 		}
 		((RectTransform)notif_1_obj.transform).anchoredPosition = notif_1_start_pos;
 		((RectTransform)notif_2_obj.transform).anchoredPosition = notif_2_start_pos;
@@ -194,6 +232,7 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 				WindowPrefabsControl.Instance.GetScreen("QUEST KILL COUNT").SetActive(true);
 			}
 		}
+		RefreshCreativeModeButton();
 	}
 
 	public void HideGameplayGui()
@@ -295,7 +334,7 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 			text = "?";
 			break;
 		}
-		Text component = GameController.Instance.stat_meters[meter_index].transform.Find("skill_title").gameObject.GetComponent<Text>();
+		TextMeshProUGUI component = GameController.Instance.stat_meters[meter_index].transform.Find("skill_title").gameObject.GetComponent<TextMeshProUGUI>();
 		if (set_to == 0)
 		{
 			component.text = "<color=#ffffff>" + text + "</color>";
@@ -315,30 +354,14 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 	{
 		CustomTeleporterControl.Instance.disable_teleport_button = true;
 		teleport_button.GetComponent<CanvasGroup>().alpha = 0.2f;
-		teleporter_icon.material = mat_teleport_icon_inactive;
+		MaterialSetUtil.SetMaterial(teleporter_icon, mat_teleport_icon_inactive);
 	}
 
 	public void EnableTeleporterButton()
 	{
 		CustomTeleporterControl.Instance.disable_teleport_button = false;
 		teleport_button.GetComponent<CanvasGroup>().alpha = 1f;
-		teleporter_icon.material = mat_teleport_icon_active;
-	}
-
-	public void UpdateDistanceDisplay()
-	{
-		if (ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") == "true")
-		{
-			coordinateDisplay.text = "???";
-			coordinateDisplay2.text = "???";
-			return;
-		}
-		if (GameController.Instance.player != null)
-		{
-			float num = GameController.Instance.DepthAt(GameController.Instance.player.transform.position);
-			coordinateDisplay.text = num.ToString("F0") + "<size=21> M</size>";
-		}
-		coordinateDisplay2.text = ChunkControl.Instance.player_chunk_X + ", " + ChunkControl.Instance.player_chunk_Z;
+		MaterialSetUtil.SetMaterial(teleporter_icon, mat_teleport_icon_active);
 	}
 
 	public void DrawComboText()
@@ -586,5 +609,291 @@ public class GameplayGUIControl : MonoBehaviour, OrderedStart
 				notif_2_obj.gameObject.SetActive(false);
 			}
 		}
+	}
+
+
+	public Canvas canvas;
+
+
+	public GameObject scaled_parent;
+
+
+	public GameObject play_styles_button;
+
+
+	public GameObject on_screen_joystick_bg;
+
+
+	public bool has_shown_example_joystick_this_session;
+
+
+	public GameObject on_screen_joystick_example_graphic;
+
+
+	public GameObject on_screen_joystick_inner;
+
+
+	public GameObject slotA_main;
+
+
+	public GameObject slotB_main;
+
+
+	public TextMeshProUGUI mana_text;
+
+
+	public Image mana_foreground;
+
+
+	public Image mana_mask;
+
+
+	private Vector2 mana_mask_start_pos;
+
+
+	private Vector2 mana_overlay_start_pos;
+
+
+	public GameObject mana_meter;
+
+
+	private bool example_joystick_visible;
+
+
+	public List<GameObject> destroy_on_hide_GUI = new List<GameObject>();
+
+
+	public bool show_play_styles_button => true;
+
+
+	public void UpdateManaVisual()
+	{
+		float mana_available = PerkControl.Instance.mana_available;
+		mana_text.text = (int)mana_available + "%";
+		float num = mana_available / PerkControl.Instance.MaxManaWithModifiers();
+		mana_mask.rectTransform.sizeDelta = new Vector2(100f, num * 100f);
+		float num2 = 1f - num;
+		mana_mask.transform.localPosition = mana_mask_start_pos + Vector2.down * num2 * 50f;
+		mana_foreground.transform.localPosition = mana_overlay_start_pos + num2 * Vector2.up * 50f;
+	}
+
+
+	public void UpdateMainSlotsColor()
+	{
+		float mana_available = PerkControl.Instance.mana_available;
+		string perk_slot_A = PerkControl.Instance.perk_slot_A;
+		string perk_slot_B = PerkControl.Instance.perk_slot_B;
+		Color unavailable_for_casting = PerkControl.Instance.unavailable_for_casting;
+		Color available_for_casting = PerkControl.Instance.available_for_casting;
+		PerkData perkDataForInfoDisplay = PerkControl.Instance.GetPerkDataForInfoDisplay(perk_slot_A);
+		int perkLevel = PerkControl.Instance.GetPerkLevel(perk_slot_A);
+		PerkData perkDataForInfoDisplay2 = PerkControl.Instance.GetPerkDataForInfoDisplay(perk_slot_B);
+		int perkLevel2 = PerkControl.Instance.GetPerkLevel(perk_slot_B);
+		slotA_main.GetComponent<Image>().color = (((float)perkDataForInfoDisplay.GetManaCost(perkLevel) <= mana_available) ? available_for_casting : unavailable_for_casting);
+		slotB_main.GetComponent<Image>().color = (((float)perkDataForInfoDisplay2.GetManaCost(perkLevel2) <= mana_available) ? available_for_casting : unavailable_for_casting);
+	}
+
+
+	public void RedrawEquippedPerkSlots()
+	{
+		string perk_slot_A = PerkControl.Instance.perk_slot_A;
+		int perkLevel = PerkControl.Instance.GetPerkLevel(perk_slot_A);
+		if (perkLevel > 0 && perk_slot_A != "")
+		{
+			slotA_main.SetActive(true);
+			ResourceControl.Instance.AssignPerkSprite(perk_slot_A, slotA_main.GetComponent<Image>());
+			GameObject gameObject = slotA_main.transform.Find("Image").gameObject;
+			if (perkLevel > 1)
+			{
+				gameObject.SetActive(true);
+				slotA_main.transform.Find("Image").Find("Text").gameObject.GetComponent<TextMeshProUGUI>().text = perkLevel.ToString() ?? "";
+			}
+			else
+			{
+				gameObject.SetActive(false);
+			}
+		}
+		else
+		{
+			slotA_main.SetActive(false);
+		}
+		string perk_slot_B = PerkControl.Instance.perk_slot_B;
+		int perkLevel2 = PerkControl.Instance.GetPerkLevel(perk_slot_B);
+		if (perkLevel2 > 0 && perk_slot_B != "")
+		{
+			slotB_main.SetActive(true);
+			ResourceControl.Instance.AssignPerkSprite(perk_slot_B, slotB_main.GetComponent<Image>());
+			GameObject gameObject2 = slotB_main.transform.Find("Image").gameObject;
+			if (perkLevel2 > 1)
+			{
+				gameObject2.SetActive(true);
+				slotB_main.transform.Find("Image").Find("Text").gameObject.GetComponent<TextMeshProUGUI>().text = perkLevel2.ToString() ?? "";
+			}
+			else
+			{
+				gameObject2.SetActive(false);
+			}
+			mana_meter.transform.localPosition = new Vector3(-170f, 136f, 0f);
+		}
+		else
+		{
+			slotB_main.SetActive(false);
+			mana_meter.transform.localPosition = new Vector3(-85f, 127f, 0f);
+		}
+		UpdateMainSlotsColor();
+	}
+
+
+	public void ShowJoystickExampleGraphic()
+	{
+		example_joystick_visible = true;
+		on_screen_joystick_example_graphic.SetActive(true);
+		on_screen_joystick_inner.SetActive(false);
+		on_screen_joystick_bg.GetComponent<Animation>().Stop();
+		on_screen_joystick_bg.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.15f);
+	}
+
+
+	public void HideJoystickExampleGraphic()
+	{
+		if (example_joystick_visible)
+		{
+			example_joystick_visible = false;
+			on_screen_joystick_example_graphic.SetActive(false);
+			on_screen_joystick_bg.GetComponent<Animation>().Play();
+		}
+	}
+
+
+	public bool PlayerHasCreativeModePurchase()
+	{
+		if (PlayerData.Instance == null)
+		{
+			return false;
+		}
+		if (InAppPurchaseUtils.Instance == null)
+		{
+			return PlayerData.Instance.GetGlobalShort("creative_mode") == 1;
+		}
+		return InAppPurchaseUtils.Instance.IsPurchased("creative_mode", "");
+	}
+
+
+	public void DisableCreativeModeButton()
+	{
+		if (CreativeModeControl.Instance != null && CreativeModeControl.Instance.creative_button_obj_gui != null)
+		{
+			CreativeModeControl.Instance.creative_button_obj_gui.SetActive(false);
+		}
+	}
+
+
+	public void EnableCreativeModeButton()
+	{
+		if (CreativeModeControl.Instance != null && CreativeModeControl.Instance.creative_button_obj_gui != null)
+		{
+			CreativeModeControl.Instance.creative_button_obj_gui.SetActive(true);
+		}
+	}
+
+
+	public void RefreshCreativeModeButton()
+	{
+		if (!PlayerHasCreativeModePurchase())
+		{
+			DisableCreativeModeButton();
+			return;
+		}
+		EnableCreativeModeButton();
+		if (CreativeModeControl.Instance != null)
+		{
+			CreativeModeControl.Instance.RefreshCreativeModeButtonVisual();
+		}
+	}
+
+
+	public void UpdateCoordinateDisplay(int chunk_x, int chunk_z)
+	{
+		if (ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") == "true")
+		{
+			coordinateDisplay2.text = "???";
+		}
+		else
+		{
+			coordinateDisplay2.text = chunk_x + ", " + chunk_z;
+		}
+	}
+
+
+	public void UpdateDepthDisplay()
+	{
+		if (ZoneDataControl.Instance.curr_zonedata.house_item.GetString("quest_miniworld") == "true")
+		{
+			coordinateDisplay.text = "???";
+		}
+		else if (GameController.Instance.player != null)
+		{
+			coordinateDisplay.text = GameController.Instance.DepthAt(GameController.Instance.player.transform.position).ToString("F0") + "<size=21> M</size>";
+		}
+	}
+
+
+	public void GiveAllOverheads()
+	{
+		foreach (KeyValuePair<string, GameObject> active_combatant in MobControl.Instance.active_combatants)
+		{
+			GameObject value = active_combatant.Value;
+			if (value.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature && value != GameController.Instance.player && value.GetComponent<SharedCreature>().levelDisplay == null)
+			{
+				value.GetComponent<SharedCreature>().RedrawLevelDisplay();
+			}
+		}
+		foreach (KeyValuePair<string, GameObject> active_interactible in ChunkControl.Instance.active_interactibles)
+		{
+			Interactable component = active_interactible.Value.GetComponent<Interactable>();
+			if (component == null)
+			{
+				continue;
+			}
+			if (component.replace_for != null)
+			{
+				component = component.replace_for.GetComponent<Interactable>();
+			}
+			if (component.icon_spr != null || component.icon2_spr != null)
+			{
+				component.RedrawOverheadIcon();
+			}
+		}
+		MovementInteractionControl.Instance.SetThirdPersonOverheadsAllowed(true);
+	}
+
+
+	private IEnumerator PeriodicallyTrim()
+	{
+		while (true)
+		{
+			yield return new WaitForSeconds(2f);
+			for (int i = destroy_on_hide_GUI.Count - 1; i >= 0; i--)
+			{
+				if (destroy_on_hide_GUI[i] == null)
+				{
+					destroy_on_hide_GUI.RemoveAt(i);
+				}
+			}
+		}
+	}
+
+
+	public void DestroyAllOverheads()
+	{
+		foreach (GameObject item in destroy_on_hide_GUI)
+		{
+			if (item != null)
+			{
+				Object.Destroy(item);
+			}
+		}
+		destroy_on_hide_GUI.Clear();
+		MovementInteractionControl.Instance.SetThirdPersonOverheadsAllowed(false);
 	}
 }

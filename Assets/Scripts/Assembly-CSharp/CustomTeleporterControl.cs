@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -61,12 +62,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 
 	public GameObject tele_search_button;
 
-	public OnlineTeleporter teleporter_L;
-
-	public OnlineTeleporter teleporter_mid;
-
-	public OnlineTeleporter teleporter_R;
-
 	public Color[] possible_colors;
 
 	public bool save_window_open;
@@ -103,8 +98,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 
 	public GameObject prefab_teleport;
 
-	private List<Texture2D> temp_teleporter_textures = new List<Texture2D>();
-
 	public int curr_hardcoded_teleporters_page;
 
 	public teleport_location[] hardcoded_teleports;
@@ -120,7 +113,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 	public void Start_1()
 	{
 		teleporter_screenshot_render_texture = new RenderTexture(150, 150, 16);
-		teleporter_screenshot_texture2D = new Texture2D(150, 150, TextureFormat.RGB24, false);
+		teleporter_screenshot_texture2D = SpriteCreateUtil.CreateTexture2D(150, 150, TextureFormat.RGB24, "teleporters_render_tex");
 	}
 
 	private void OnDestroy()
@@ -159,14 +152,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 
 	public void OnRightMiniwindowTabPressed()
 	{
-		if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-		{
-			inventory_ctr.Instance.crafting_Tab.SetActive(true);
-			inventory_ctr.Instance.LayOutCraftingTab(inventory_ctr.background_strip_layout.normal);
-			PopupControl.Instance.ShowConnecting("Loading teleporters");
-			GameServerSender.Instance.RequestPageOfTeleportersByPageNumber(0, false);
-		}
-		else if (GetNumberOfActiveTeleporters() == 0)
+if (GetNumberOfActiveTeleporters() == 0)
 		{
 			inventory_ctr.Instance.HideCraftingTab();
 			WindowPrefabsControl.Instance.CreateScreen("Teleport-nonebuilt", WindowPrefabsControl.build_into_t.mini_window);
@@ -190,7 +176,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 
 	public void VisuallyTeleportMainPlayer(string tele_str)
 	{
-		WindowControl.Instance.CloseMiniwindow(false);
+		WindowControl.Instance.CloseMiniwindow(false, false);
 		if (!(GameController.Instance.player == null))
 		{
 			if (GameController.Instance.player.GetComponent<SharedCreature>().snapped_to_chair_obj)
@@ -199,10 +185,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 			}
 			VisuallyTeleportSomeone(GameController.Instance.player);
 			AudioControl.Instance.PlayTeleportSfx();
-			if (GameServerConnector.Instance.FullyInGame())
-			{
-				GameServerSender.Instance.SendStartTeleport(tele_str);
-			}
 			GameplayGUIControl.Instance.HideGameplayGui();
 			GameController.Instance.PAUSE_GAME();
 		}
@@ -214,14 +196,14 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		{
 			return;
 		}
-		tele_obj.transform.Find("green-glow").GetComponent<MeshRenderer>().material.color = possible_colors[colorID];
+		MaterialSetUtil.SetMaterialColor(tele_obj.transform.Find("green-glow").GetComponent<MeshRenderer>(), possible_colors[colorID], "teleporter");
 		if (tele_obj.transform.Find("upward-stream") != null)
 		{
-			tele_obj.transform.Find("upward-stream").GetComponent<ParticleSystemRenderer>().material.color = (possible_colors[colorID] - Color.white) * 0.2f + Color.white;
+			MaterialSetUtil.SetMaterialColor(tele_obj.transform.Find("upward-stream").GetComponent<ParticleSystemRenderer>(), (possible_colors[colorID] - Color.white) * 0.2f + Color.white, "teleporter");
 		}
 		if (tele_obj.transform.Find("swirls") != null)
 		{
-			tele_obj.transform.Find("swirls").GetComponent<ParticleSystemRenderer>().material.color = (possible_colors[colorID] - Color.white) * 0.2f + Color.white;
+			MaterialSetUtil.SetMaterialColor(tele_obj.transform.Find("swirls").GetComponent<ParticleSystemRenderer>(), (possible_colors[colorID] - Color.white) * 0.2f + Color.white, "teleporter");
 		}
 	}
 
@@ -293,7 +275,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		if (System.IO.File.Exists(System.IO.Path.Combine(path, "tele_graphic_" + tele_id)))
 		{
 			byte[] data = System.IO.File.ReadAllBytes(System.IO.Path.Combine(path, "tele_graphic_" + tele_id));
-			texture2D = new Texture2D(150, 150);
+			texture2D = SpriteCreateUtil.CreateTexture2D(150, 150, "teleporters_loaded_tex");
 			texture2D.LoadImage(data);
 		}
 		return texture2D;
@@ -301,17 +283,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 
 	public string GetNewTeleporterName()
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			if (GameServerConnector.Instance.MidConnect())
-			{
-				return "Error";
-			}
-		}
-		else if (!GameServerConnector.Instance.is_host)
-		{
-			return PlayerData.Instance.GetGlobalString("username_punctuated") + "'s Teleporter";
-		}
 		return "Teleporter" + Instance.GetNewTeleporterId();
 	}
 
@@ -322,40 +293,14 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		extraDataCopy.SetShort("set_up", 1);
 		extraDataCopy.SetString("teleporter_name", "");
 		ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem("Teleporter", extraDataCopy), true);
-		if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-		{
-			string player_zone = ChunkControl.Instance.player_zone;
-			InputField component = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-title").GetComponent<InputField>();
-			InputField component2 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-desc").GetComponent<InputField>();
-			GameServerSender.Instance.SendFinishedEditingTeleporter(component.text, component2.text, player_zone, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ);
-			TakeScreenshot(GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ, true);
-		}
-		else if (!GameServerConnector.Instance.MidConnect())
-		{
-			InputField component3 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-title").GetComponent<InputField>();
-			InputField component4 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-desc").GetComponent<InputField>();
+			TMP_InputField component3 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-title").GetComponent<TMP_InputField>();
+			TMP_InputField component4 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-desc").GetComponent<TMP_InputField>();
 			int customTeleId = GetCustomTeleId(ChunkControl.Instance.player_zone, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ);
 			PlayerData.Instance.SetSlotString("teleporter_" + customTeleId + "_name", component3.text, PlayerData.filename_t.teleporters);
 			PlayerData.Instance.SetSlotString("teleporter_" + customTeleId + "_desc", component4.text, PlayerData.filename_t.teleporters);
-		}
 		WindowPrefabsControl.Instance.DestroyScreen("Teleport-save");
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
 			WindowControl.Instance.ShowMiniwindowHeaders();
 			WindowControl.Instance.VisuallySelectRightMiniwindowTab();
-		}
-		else
-		{
-			bool is_host = GameServerConnector.Instance.is_host;
-			WindowControl.Instance.ShowMiniwindowHeaders();
-			WindowControl.Instance.VisuallySelectRightMiniwindowTab();
-			if (!is_host)
-			{
-				GameServerSender.Instance.RequestPageOfTeleportersByTeleStr(ChunkControl.Instance.player_zone, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ);
-				PopupControl.Instance.ShowConnecting("Saving teleporter");
-				return;
-			}
-		}
 		OnRightMiniwindowTabPressed();
 		GotoCorrespondingTelePage(GetCustomTeleId(ChunkControl.Instance.player_zone, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ));
 	}
@@ -396,8 +341,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		{
 			PopupControl.Instance.ShowMessage("You cannot teleport while underground!");
 		}
-		else if (!GameServerConnector.Instance.FullyInGame() || !GameServerReceiver.Instance.waiting_on_initial_zone_data)
-		{
+		else 		{
 			OpenTeleportWindow(-1);
 		}
 	}
@@ -431,7 +375,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		Vector3 position = Camera.main.transform.parent.position;
 		Quaternion rotation = Camera.main.transform.parent.rotation;
 		GameController.Instance.player.SetActive(false);
-		GameController.Instance.targeted_circle_graphic.SetActive(false);
+		MovementInteractionControl.Instance.targeted_circle_graphic.SetActive(false);
 		Camera.main.transform.parent.position = take_screenshot_pos + new Vector3(2f, 4f, -2f);
 		Camera.main.transform.parent.LookAt(take_screenshot_pos);
 		RenderTexture renderTexture = teleporter_screenshot_render_texture;
@@ -457,7 +401,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 			}
 			array[i] = Color.Lerp(array[i], pixels2[i], pixels2[i].a);
 		}
-		Texture2D texture2D2 = new Texture2D(150, 150, TextureFormat.ARGB32, false);
+		Texture2D texture2D2 = SpriteCreateUtil.CreateTexture2D(150, 150, TextureFormat.ARGB32, "teleporters_screenshot_tex");
 		texture2D2.filterMode = FilterMode.Point;
 		texture2D2.SetPixels(array);
 		texture2D2.Apply();
@@ -466,7 +410,7 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		Camera.main.transform.parent.position = position;
 		Camera.main.transform.parent.rotation = rotation;
 		GameController.Instance.player.SetActive(true);
-		GameController.Instance.targeted_circle_graphic.SetActive(true);
+		MovementInteractionControl.Instance.targeted_circle_graphic.SetActive(true);
 		byte[] array2 = texture2D2.EncodeToPNG();
 		string player_zone = ChunkControl.Instance.player_zone;
 		Vector3 chunkCoords = ChunkControl.Instance.GetChunkCoords(take_screenshot_pos);
@@ -475,28 +419,16 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		int num2 = (int)chunkCoords.z;
 		int num3 = (int)inner.x;
 		int num4 = (int)inner.z;
-		string key = player_zone + "," + num + "," + num2 + "," + num3 + "," + num4;
-		if (!GameServerConnector.Instance.ShouldSaveLocally())
-		{
-			if (relay_screenshot)
-			{
-				GameServerSender.Instance.SendTeleporterScreenshot(player_zone, num, num2, num3, num4, array2);
-			}
-		}
-		else
+		if (GameController.ShouldSaveLocally())
 		{
 			int customTeleId = GetCustomTeleId(player_zone, num, num2, num3, num4);
 			System.IO.File.WriteAllBytes(System.IO.Path.Combine(Startup.persistentDataPath + System.IO.Path.DirectorySeparatorChar + PlayerData.Instance.GetCurrentSlotFolder(), "tele_graphic_" + customTeleId), array2);
 		}
 		relay_screenshot = false;
-		Sprite sprite = Sprite.Create(texture2D2, new Rect(0f, 0f, texture2D2.width, texture2D2.height), new Vector2(0.5f, 0.5f));
+		Sprite sprite = SpriteCreateUtil.CreateSpriteFromGeneratedTexture(texture2D2, "teleporters_screenshot_spr");
 		if (save_window_open)
 		{
 			WindowPrefabsControl.Instance.GetImage("Teleport-save", "teleport-graphic").sprite = sprite;
-		}
-		if (GameServerReceiver.Instance.cached_teleporter_textures.ContainsKey(key))
-		{
-			GameServerReceiver.Instance.cached_teleporter_textures[key] = sprite;
 		}
 		screenshot_timer = 0;
 	}
@@ -569,14 +501,13 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 	{
 		in_search_screen = true;
 		PopupControl.Instance.ShowConnecting("Searching");
-		GameServerSender.Instance.SendNewTeleSearch(WindowPrefabsControl.Instance.GetTextLegacy("Teleport-search", "username-text").text);
 		tele_search_button.SetActive(false);
 		UnityEngine.Object.Destroy(WindowPrefabsControl.Instance.GetObject("Teleport-search", "destroy0"));
 		UnityEngine.Object.Destroy(WindowPrefabsControl.Instance.GetObject("Teleport-search", "destroy1"));
 		UnityEngine.Object.Destroy(WindowPrefabsControl.Instance.GetObject("Teleport-search", "destroy2"));
 		UnityEngine.Object.Destroy(WindowPrefabsControl.Instance.GetObject("Teleport-search", "destroy3"));
 		UnityEngine.Object.Destroy(WindowPrefabsControl.Instance.GetObject("Teleport-search", "destroy4"));
-		WindowPrefabsControl.Instance.GetTextLegacy("Teleport-search", "rename").text = "Search Results";
+		WindowPrefabsControl.Instance.GetText("Teleport-search", "rename").text = "Search Results";
 	}
 
 	public void ShowTeleporterSetup(GameObject obj, string title, string desc, int colID, bool mod_tele)
@@ -585,8 +516,8 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.teleport);
 		WindowControl.Instance.HideMiniwindowHeaders();
 		WindowPrefabsControl.Instance.CreateScreen("Teleport-save", WindowPrefabsControl.build_into_t.mini_window);
-		InputField component = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-title").GetComponent<InputField>();
-		InputField component2 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-desc").GetComponent<InputField>();
+		TMP_InputField component = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-title").GetComponent<TMP_InputField>();
+		TMP_InputField component2 = WindowPrefabsControl.Instance.GetObject("Teleport-save", "teleport-save-desc").GetComponent<TMP_InputField>();
 		component.SetTextWithoutNotify(title);
 		component2.SetTextWithoutNotify(desc);
 		GameObject @object = WindowPrefabsControl.Instance.GetObject("Teleport-save", "edit-tele-col-" + colID);
@@ -711,14 +642,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 				ShowTeleporterSetup(obj, GameController.Instance.interacting_element_item.GetString("teleporter_name"), "Add description", GameController.Instance.interacting_element_item.GetShort("col_id"), false);
 				return;
 			}
-			if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-			{
-				WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.teleport);
-				WindowControl.Instance.VisuallySelectRightMiniwindowTab();
-				PopupControl.Instance.ShowConnecting("Loading teleporter");
-				GameServerSender.Instance.RequestPageOfTeleportersByTeleStr(zone, chunkX, chunkZ, innerX, innerZ);
-				return;
-			}
 			int customTeleId = GetCustomTeleId(zone, chunkX, chunkZ, innerX, innerZ);
 			if (customTeleId != -1)
 			{
@@ -758,35 +681,10 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 	public void DrawHardcodedTeleporterSlot(int slot_id, int index)
 	{
 		bool flag = IsHardcodedTeleporterDiscovered(index);
-		string title_str = "";
-		string desc = "";
-		switch (TranslationControl.Instance.use_language)
-		{
-		case TranslationControl.languages.English:
-			title_str = hardcoded_teleports[index].name;
-			desc = hardcoded_teleports[index].description;
-			break;
-		case TranslationControl.languages.Russian:
-			title_str = hardcoded_teleports[index].name_RUS;
-			desc = hardcoded_teleports[index].description_RUS;
-			break;
-		case TranslationControl.languages.Portuguese:
-			title_str = hardcoded_teleports[index].name_POR;
-			desc = hardcoded_teleports[index].description_POR;
-			break;
-		case TranslationControl.languages.Indonesian:
-			title_str = hardcoded_teleports[index].name_IND;
-			desc = hardcoded_teleports[index].description_IND;
-			break;
-		case TranslationControl.languages.Spanish:
-			title_str = hardcoded_teleports[index].name_SPN;
-			desc = hardcoded_teleports[index].description_SPN;
-			break;
-		case TranslationControl.languages.Thai:
-			title_str = hardcoded_teleports[index].name_TAI;
-			desc = hardcoded_teleports[index].description_TAI;
-			break;
-		}
+		string title_str;
+		string desc;
+		title_str = TranslationControl.Instance.TranslateGeneral(hardcoded_teleports[index].name, "Teleporters");
+		desc = TranslationControl.Instance.TranslateGeneral(hardcoded_teleports[index].description, "Teleporters");
 		inventory_ctr.Instance.instantiated_crafting_slots[slot_id].LayOutCraftingSlot(title_str, desc, 1f, true, flag, false, false, false, CraftingSlot.req_placement.disable, CraftingSlot.text_area_layout.full, CraftingSlot.slots_positioning.full_size, false);
 		Image graphic = inventory_ctr.Instance.instantiated_crafting_slots[slot_id].graphic;
 		if (flag)
@@ -818,12 +716,13 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 				title_str = PlayerData.Instance.GetSlotString(text + "_name", PlayerData.filename_t.teleporters);
 				desc = PlayerData.Instance.GetSlotString(text + "_desc", PlayerData.filename_t.teleporters);
 				Texture2D customTeleTexture = GetCustomTeleTexture(i);
-				sprite = Sprite.Create(customTeleTexture, new Rect(0f, 0f, customTeleTexture.width, customTeleTexture.height), new Vector2(0.5f, 0.5f));
-				temp_teleporter_textures.Add(customTeleTexture);
-				if (temp_teleporter_textures.Count >= 4)
+				sprite = SpriteCreateUtil.CreateSpriteFromGeneratedTexture(customTeleTexture, "teleporters_loaded_spr");
+				temp_teleporter_sprites.Add(sprite);
+				if (temp_teleporter_sprites.Count >= 4)
 				{
-					UnityEngine.Object.Destroy(temp_teleporter_textures[0]);
-					temp_teleporter_textures.RemoveAt(0);
+					UnityEngine.Object.Destroy(temp_teleporter_sprites[0].texture);
+					UnityEngine.Object.Destroy(temp_teleporter_sprites[0]);
+					temp_teleporter_sprites.RemoveAt(0);
 				}
 				break;
 			}
@@ -840,18 +739,6 @@ public class CustomTeleporterControl : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void DrawOnlineTeleporterSlot(int slot_id, OnlineTeleporter teleporter)
-	{
-		inventory_ctr.Instance.instantiated_crafting_slots[slot_id].LayOutCraftingSlot(teleporter.title, teleporter.description, 1f, true, true, false, false, false, CraftingSlot.req_placement.disable, CraftingSlot.text_area_layout.full, CraftingSlot.slots_positioning.full_size, true);
-		Image graphic = inventory_ctr.Instance.instantiated_crafting_slots[slot_id].graphic;
-		if (!GameServerReceiver.Instance.cached_teleporter_textures.ContainsKey(teleporter.tele_str))
-		{
-			graphic.sprite = DevBuildControl.Instance.spr_teleport_unknown;
-			GameServerSender.Instance.RequestTeleporterScreenshot(teleporter);
-		}
-		else
-		{
-			graphic.sprite = GameServerReceiver.Instance.cached_teleporter_textures[teleporter.tele_str];
-		}
-	}
+
+	private List<Sprite> temp_teleporter_sprites = new List<Sprite>();
 }

@@ -40,9 +40,6 @@ public class OnNotifClick
 				AchievesControl.Instance.OpenAchievesWindow(0);
 			}
 			break;
-		case type.friends_list_general:
-			FriendServerInterface.Instance.PressedFriendsButton();
-			break;
 		case type.teleporters:
 			if (data.ContainsKey("skip_to_hard_code_page"))
 			{
@@ -55,19 +52,6 @@ public class OnNotifClick
 			break;
 		case type.quests:
 			GameController.Instance.PressViewAchievements();
-			break;
-		case type.certain_friend:
-			if (data.ContainsKey("friend_username_lower"))
-			{
-				FriendServerInterface.Instance.DirectOpenFriend(data["friend_username_lower"]);
-			}
-			else
-			{
-				FriendServerInterface.Instance.PressedFriendsButton();
-			}
-			break;
-		case type.new_gift:
-			FriendServerInterface.Instance.PressGiftNotif();
 			break;
 		}
 	}

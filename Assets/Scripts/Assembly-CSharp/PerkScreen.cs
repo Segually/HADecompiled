@@ -122,7 +122,7 @@ public class PerkScreen : MonoBehaviour
 
 	public Animation equip_button_B;
 
-	public Text unlock_button_text;
+	public TextMeshProUGUI unlock_button_text;
 
 	private List<PerkScreenHex> perk_type_hexes = new List<PerkScreenHex>();
 
@@ -132,13 +132,13 @@ public class PerkScreen : MonoBehaviour
 
 	public Sprite spr_infobox_unknown_perk;
 
-	public Text infobox_title;
+	public TextMeshProUGUI infobox_title;
 
 	public Image infobox_img;
 
-	public Text infobox_desc;
+	public TextMeshProUGUI infobox_desc;
 
-	public Text infobox_level;
+	public TextMeshProUGUI infobox_level;
 
 	public GameObject infobox_three_question_marks;
 
@@ -355,7 +355,7 @@ public class PerkScreen : MonoBehaviour
 			PerkControl.Instance.perk_slot_B = text;
 			PerkControl.Instance.SaveEquippedPerksToDisk();
 		}
-		PerkControl.Instance.RedrawEquippedPerkSlots();
+		GameplayGUIControl.Instance.RedrawEquippedPerkSlots();
 		unlocked_at_least_one_perk = true;
 		RedrawEquipSlots();
 		level_up_display.SetActive(true);
@@ -746,7 +746,7 @@ public class PerkScreen : MonoBehaviour
 		{
 			scrollwheel_releaseButtonTimeRemain -= 1f;
 		}
-		if (!GamepadInput.Instance.GetMouseButton())
+		if (!GamepadInput.Instance.GetLMB())
 		{
 			scrollwheel_parent.transform.localPosition += new Vector3(scrollwheel_velocity_x, scrollwheel_velocity_y, 0f);
 			scrollwheel_velocity_x *= 0.94f;
@@ -758,7 +758,7 @@ public class PerkScreen : MonoBehaviour
 	private void Update()
 	{
 		Vector3 mousePosition = GamepadInput.Instance.GetMousePosition();
-		if (GamepadInput.Instance.GetMouseButtonDown())
+		if (GamepadInput.Instance.GetLMBDown())
 		{
 			scrollwheel_prevMouse = mousePosition;
 			drag_start = mousePosition;
@@ -767,10 +767,10 @@ public class PerkScreen : MonoBehaviour
 		{
 			if (unlock_animation_hex == null && PerkScreenDev.Instance.window_input == PerkScreenDev.dev_window_type_t.none)
 			{
-				if (GamepadInput.Instance.GetMouseButton())
+				if (GamepadInput.Instance.GetLMB())
 				{
-					float num = (mousePosition.x - scrollwheel_prevMouse.x) / FriendServerInterface.Instance.canvas.scaleFactor;
-					float num2 = (mousePosition.y - scrollwheel_prevMouse.y) / FriendServerInterface.Instance.canvas.scaleFactor;
+					float num = (mousePosition.x - scrollwheel_prevMouse.x) / GameplayGUIControl.Instance.canvas.scaleFactor;
+					float num2 = (mousePosition.y - scrollwheel_prevMouse.y) / GameplayGUIControl.Instance.canvas.scaleFactor;
 					scrollwheel_parent.transform.localPosition += new Vector3(num, num2, 0f);
 					ClampScreen();
 					scrollwheel_velocity_x = num;

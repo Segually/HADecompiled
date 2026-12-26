@@ -2,8 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using TMPro;
 
 public class KaraokeControl : MonoBehaviour
 {
@@ -55,15 +55,15 @@ public class KaraokeControl : MonoBehaviour
 
 	private int impossible_song_id;
 
-	public Text lose_text;
+	public TextMeshProUGUI lose_text;
 
-	public Text CPU_name_text;
+	public TextMeshProUGUI CPU_name_text;
 
 	public Sprite spr_tweeto_head;
 
-	public Text txt_your_score;
+	public TextMeshProUGUI txt_your_score;
 
-	public Text txt_gameguy_score;
+	public TextMeshProUGUI txt_gameguy_score;
 
 	public GameObject you_win;
 
@@ -235,13 +235,13 @@ public class KaraokeControl : MonoBehaviour
 			yield return null;
 		}
 		music_source.Stop();
-		WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-top", "dev_song_text").text = songs[curr_song_id].name;
+		WindowPrefabsControl.Instance.GetText("Karaoke-top", "dev_song_text").text = songs[curr_song_id].name;
 	}
 
 	private void ClearSongData()
 	{
 		dev_song_progress = 0;
-		WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-bottom", "dev-timer2").text = "" + dev_song_progress;
+		WindowPrefabsControl.Instance.GetText("Karaoke-bottom", "dev-timer2").text = "" + dev_song_progress;
 		song_data.Clear();
 		foreach (KaraokeNote item in instantiated_notes_)
 		{
@@ -390,7 +390,7 @@ public class KaraokeControl : MonoBehaviour
 			}
 		}
 		show_round_end_on_song_complete = true;
-		WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-top-left", "song_title").text = songs[curr_song_id].name;
+		WindowPrefabsControl.Instance.GetText("Karaoke-top-left", "song_title").text = songs[curr_song_id].name;
 		animate_gif_t = animate_gif();
 		StartCoroutine(animate_gif_t);
 	}
@@ -408,7 +408,7 @@ public class KaraokeControl : MonoBehaviour
 	public void PressPlayAgain()
 	{
 		show_ad_on_close = false;
-		AdvertControl.Instance.TryShowInterstitialAd(AdvertControl.ad_context.FORCED);
+		AdvertControl.Instance.TryAd(AdvertControl.ad_context.FORCED);
 	}
 
 	public void StartRound()
@@ -548,66 +548,66 @@ public class KaraokeControl : MonoBehaviour
 		}
 		if (dev_mode)
 		{
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit1))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha1))
 			{
 				dev_add_note(0);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit2))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha2))
 			{
 				dev_add_note(1);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit3))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha3))
 			{
 				dev_add_note(2);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit4))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha4))
 			{
 				dev_add_note(3);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit5))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha5))
 			{
 				dev_add_note(4);
 			}
 		}
 		else
 		{
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit1))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha1))
 			{
 				PressBottomButton(0);
 			}
-			else if (GamepadInput.Instance.GetKeyUp(Key.Digit1))
+			else if (GamepadInput.Instance.GetKeyUp(KeyCode.Alpha1))
 			{
 				ReleaseBottomButton(0);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit2))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha2))
 			{
 				PressBottomButton(1);
 			}
-			else if (GamepadInput.Instance.GetKeyUp(Key.Digit2))
+			else if (GamepadInput.Instance.GetKeyUp(KeyCode.Alpha2))
 			{
 				ReleaseBottomButton(1);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit3))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha3))
 			{
 				PressBottomButton(2);
 			}
-			else if (GamepadInput.Instance.GetKeyUp(Key.Digit3))
+			else if (GamepadInput.Instance.GetKeyUp(KeyCode.Alpha3))
 			{
 				ReleaseBottomButton(2);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit4))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha4))
 			{
 				PressBottomButton(3);
 			}
-			else if (GamepadInput.Instance.GetKeyUp(Key.Digit4))
+			else if (GamepadInput.Instance.GetKeyUp(KeyCode.Alpha4))
 			{
 				ReleaseBottomButton(3);
 			}
-			if (GamepadInput.Instance.GetKeyDown(Key.Digit5))
+			if (GamepadInput.Instance.GetKeyDown(KeyCode.Alpha5))
 			{
 				PressBottomButton(4);
 			}
-			else if (GamepadInput.Instance.GetKeyUp(Key.Digit5))
+			else if (GamepadInput.Instance.GetKeyUp(KeyCode.Alpha5))
 			{
 				ReleaseBottomButton(4);
 			}
@@ -617,7 +617,7 @@ public class KaraokeControl : MonoBehaviour
 	public void press_change_dev_song_progress(int change)
 	{
 		dev_song_progress = Mathf.Max(dev_song_progress + change, 0);
-		WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-bottom", "dev-timer2").text = "" + dev_song_progress;
+		WindowPrefabsControl.Instance.GetText("Karaoke-bottom", "dev-timer2").text = "" + dev_song_progress;
 		music_source.Stop();
 	}
 
@@ -632,7 +632,7 @@ public class KaraokeControl : MonoBehaviour
 			txt_your_score.text = "";
 			txt_gameguy_score.text = "";
 			round_end_screen.GetComponent<Animation>().Play();
-			WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-top-left", "song_title").text = "";
+			WindowPrefabsControl.Instance.GetText("Karaoke-top-left", "song_title").text = "";
 			gif_img.enabled = false;
 			StopCoroutine(animate_gif_t);
 			animate_gif_t = null;
@@ -642,7 +642,7 @@ public class KaraokeControl : MonoBehaviour
 		if (dev_mode)
 		{
 			bool isPlaying = music_source.isPlaying;
-			WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-bottom", "dev-timer").text = "" + (isPlaying ? ((int)(music_source.time * 100f)) : dev_song_progress);
+			WindowPrefabsControl.Instance.GetText("Karaoke-bottom", "dev-timer").text = "" + (isPlaying ? ((int)(music_source.time * 100f)) : dev_song_progress);
 		}
 	}
 
@@ -677,7 +677,7 @@ public class KaraokeControl : MonoBehaviour
 
 	public void PressDevLoad()
 	{
-		string text = WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-top", "load_input_text").text;
+		string text = WindowPrefabsControl.Instance.GetText("Karaoke-top", "load_input_text").text;
 		if (!Startup.StringNullOrWhitespace(text))
 		{
 			LoadCurrSongData(text);
@@ -688,7 +688,7 @@ public class KaraokeControl : MonoBehaviour
 
 	public void PressDevSave()
 	{
-		string text = WindowPrefabsControl.Instance.GetTextLegacy("Karaoke-top", "save_input_text").text;
+		string text = WindowPrefabsControl.Instance.GetText("Karaoke-top", "save_input_text").text;
 		if (Startup.StringNullOrWhitespace(text))
 		{
 			return;

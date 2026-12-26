@@ -313,15 +313,7 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 	{
 		GameController.Instance.breeder_floor_plane.SetActive(true);
 		GameController.Instance.breeder_floor_plane.transform.position = new Vector3(GameController.Instance.prev_player_pos.x, 0f, GameController.Instance.prev_player_pos.z);
-		Texture2D texture2D = new Texture2D(2, 2);
-		Color[] array = new Color[4];
-		for (int i = 0; i < 4; i++)
-		{
-			array[i] = new Color(0.09f, 0.09f, 0.09f, 1f);
-		}
-		texture2D.SetPixels(0, 0, 2, 2, array);
-		texture2D.Apply();
-		GameController.Instance.breeder_floor_plane.GetComponent<Renderer>().material.mainTexture = texture2D;
+		ColorizePlane(new Color(0.09f, 0.09f, 0.09f, 1f));
 	}
 
 	private Vector3 GetCurrDoorwayPosition(ZoneData zone_data)
@@ -381,10 +373,6 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 
 	public void ChangeZone(ZoneData new_zone_data, change_zone_type type, Vector3 custom_position, Action on_zone_change_complete, bool send, bool on_map_change, bool clear_mobs = true)
 	{
-		if (GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
-		{
-			GameServerConnector.Instance.slow_load_chunks_begin = DateTime.UtcNow;
-		}
 		if (curr_interior != null)
 		{
 			UnityEngine.Object.Destroy(curr_interior);
@@ -413,10 +401,6 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 			if (GameController.Instance.player != null)
 			{
 				CustomTeleporterControl.Instance.EndTeleportAnimation(GameController.Instance.player);
-				if (GameServerConnector.Instance.FullyInGame())
-				{
-					GameServerSender.Instance.SendEndTeleport(vector);
-				}
 				GameController.Instance.player.GetComponent<Rigidbody>().isKinematic = false;
 				GameController.Instance.player.layer = 0;
 				GameController.Instance.player.transform.position = vector;
@@ -428,19 +412,15 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 			{
 				MobControl.Instance.ClearAllCreatures(true, true, true);
 			}
-			ChunkControl.Instance.UpdateTerrain(true);
-			GameplayGUIControl.Instance.UpdateDistanceDisplay();
+			CameraAnglesControl.Instance.OnTeleport();
 			ChunkControl.Instance.SavePlayerLocation();
-			if (send && GameServerConnector.Instance.FullyInGame())
-			{
-				GameServerSender.Instance.SendChangeZone(new_zone_data.zone_name, vector, on_map_change);
-			}
 			if (new_zone_data.zone_name == "overworld")
 			{
 				GameController.Instance.SetLightAngleToOverworld();
 				GameplayGUIControl.Instance.EnableTeleporterButton();
 				AudioControl.Instance.SetMusicPitch(1f);
-				ChunkControl.Instance.view_zoom = 1f;
+				ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.zoomed_out;
+				MovementInteractionControl.Instance.UpdatePlayerSpeed();
 			}
 			else if (InventoryUtils.IsHouseObject(curr_zonedata.house_item.item_name))
 			{
@@ -449,11 +429,13 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 				AudioControl.Instance.SetMusicPitch(1f);
 				if (curr_zonedata.house_item.item_name == "Warehouse")
 				{
-					ChunkControl.Instance.view_zoom = 0.73f;
+					ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.partially_zoomed_in;
+					MovementInteractionControl.Instance.UpdatePlayerSpeed();
 				}
 				else
 				{
-					ChunkControl.Instance.view_zoom = 0.67f;
+					ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.very_zoomed_in;
+					MovementInteractionControl.Instance.UpdatePlayerSpeed();
 				}
 			}
 			else if (InventoryUtils.IsCaveObject(curr_zonedata.house_item.item_name))
@@ -464,7 +446,8 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 					GameplayGUIControl.Instance.DisableTeleporterButton();
 				}
 				AudioControl.Instance.SetMusicPitch(0.6f);
-				ChunkControl.Instance.view_zoom = 1f;
+				ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.zoomed_out;
+				MovementInteractionControl.Instance.UpdatePlayerSpeed();
 				ChunkControl.cave_define correspondingCave = ChunkControl.Instance.GetCorrespondingCave(curr_zonedata.house_item.item_name);
 				RenderSettings.ambientLight = correspondingCave.color;
 				GameController.Instance.directional_light.color = correspondingCave.color;
@@ -481,14 +464,16 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 				}
 				GameplayGUIControl.Instance.EnableTeleporterButton();
 				AudioControl.Instance.SetMusicPitch(1f);
-				ChunkControl.Instance.view_zoom = 1f;
+				ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.zoomed_out;
+				MovementInteractionControl.Instance.UpdatePlayerSpeed();
 			}
 			else if (InventoryUtils.IsHellDimension(curr_zonedata.house_item.item_name))
 			{
 				GameController.Instance.SetLightAngleToIndoors();
 				GameplayGUIControl.Instance.EnableTeleporterButton();
 				AudioControl.Instance.SetMusicPitch(0.6f);
-				ChunkControl.Instance.view_zoom = 1f;
+				ChunkControl.Instance.curr_zoom_type = ChunkControl.zoom_type.zoomed_out;
+				MovementInteractionControl.Instance.UpdatePlayerSpeed();
 				RenderSettings.ambientLight = hell_col;
 				GameController.Instance.directional_light.color = hell_col;
 			}
@@ -500,7 +485,7 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 			{
 				GameController.Instance.no_fall_thru_floor.transform.localScale = Vector3.one * 6f;
 			}
-			GameController.Instance.GiveAllOverheads();
+			GameplayGUIControl.Instance.GiveAllOverheads();
 			GameController.Instance.EvalDaynight();
 			on_zone_change_complete?.Invoke();
 		};
@@ -615,5 +600,41 @@ public class ZoneDataControl : MonoBehaviour, OrderedStart
 			}
 			break;
 		}
+	}
+
+
+	private Texture2D generated_plane_tex;
+
+
+	private void OnDestroy()
+	{
+		if (GameController.Instance != null && GameController.Instance.breeder_floor_plane != null)
+		{
+			MaterialSetUtil.SetMaterialMainTexture(GameController.Instance.breeder_floor_plane.GetComponent<Renderer>(), null, "breeder_floor_plane");
+		}
+		if (generated_plane_tex != null)
+		{
+			UnityEngine.Object.Destroy(generated_plane_tex);
+		}
+	}
+
+
+	public void ColorizePlane(Color col)
+	{
+		Renderer component = GameController.Instance.breeder_floor_plane.GetComponent<Renderer>();
+		MaterialSetUtil.SetMaterialMainTexture(component, null, "breeder_floor_plane");
+		if (generated_plane_tex != null)
+		{
+			UnityEngine.Object.Destroy(generated_plane_tex);
+		}
+		generated_plane_tex = SpriteCreateUtil.CreateTexture2D(2, 2, "breeder_floor_plane");
+		Color[] array = new Color[4];
+		for (int i = 0; i < 4; i++)
+		{
+			array[i] = col;
+		}
+		generated_plane_tex.SetPixels(0, 0, 2, 2, array);
+		generated_plane_tex.Apply();
+		MaterialSetUtil.SetMaterialMainTexture(component, generated_plane_tex, "breeder_floor_plane");
 	}
 }

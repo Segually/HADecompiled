@@ -78,12 +78,6 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public Sprite[] hit_sprite_frames;
 
-	public Texture2D target_circle_blue;
-
-	public Texture2D target_circle_red;
-
-	public Texture2D target_circle_yellow;
-
 	public Sprite sprite_splatHit;
 
 	public Color[] nibColors;
@@ -98,13 +92,7 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public GameObject scenic_elevator;
 
-	public GameObject targeted_circle_graphic;
-
-	public GameObject mainCamera;
-
 	public GameObject player;
-
-	public bool targetShowing;
 
 	public int currentEXP;
 
@@ -114,7 +102,7 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public List<string> player_parent_creatures;
 
-	private bool pause = true;
+	public bool pause = true;
 
 	public int[] player_stats;
 
@@ -123,8 +111,6 @@ public class GameController : MonoBehaviour, OrderedStart
 	public bool lock_levelup_text;
 
 	public float visualEXP;
-
-	public float cam_offset;
 
 	public bool animate_exp_bar;
 
@@ -156,22 +142,6 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public bool perk_get_animation_playing;
 
-	private int levelups_since_ad;
-
-	private int rapid_click_count;
-
-	private bool shown_rapid_click_display;
-
-	public bool casting_projectile_at_enemy;
-
-	public bool casting_projectile_at_ally;
-
-	public bool picking_cast_custom_location;
-
-	public bool is_picking_companion_target;
-
-	public bool is_picking_companion_walk_location;
-
 	public int interacting_element_chunkX;
 
 	public int interacting_element_chunkZ;
@@ -184,37 +154,15 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public int interacting_element_rot;
 
-	public static float lowest_player_y = -3f;
-
-	public List<GameObject> possible_destroy = new List<GameObject>();
-
 	private int sound_creature_hit_iterator;
 
 	private int sound_player_hit_iterator;
-
-	public bool click_being_held;
-
-	public bool processed_click_start;
-
-	public bool processed_click_release = true;
-
-	public bool resume_input_on_next_click;
-
-	public Vector3 previous_step_clicked_at;
 
 	public GameObject no_fall_thru_floor;
 
 	private Vector3 prev_no_fall_thru_floor_pos;
 
 	public Vector3 prev_player_pos;
-
-	private float eagle_view_mod = 1f;
-
-	private float prev_eagle_view_mod = 1f;
-
-	public float creature_scale_view_mod = 1f;
-
-	public Vector3 cam_angle = new Vector3(5f, 15f, -5f);
 
 	public GameObject nearest_giant;
 
@@ -237,7 +185,6 @@ public class GameController : MonoBehaviour, OrderedStart
 	{
 		PopupControl.Instance.GetComponent<Canvas>().worldCamera = ShopControl.Instance.GetComponent<Camera>();
 		PopupControl.Instance.black_background.GetComponent<Canvas>().worldCamera = ShopControl.Instance.GetComponent<Camera>();
-		cam_offset = Mathf.Lerp(0.59f, 0.44f, Mathf.InverseLerp(1.33f, 2f, (float)Screen.width / (float)Screen.height));
 	}
 
 	public void MakeAlliesSwarm(GameObject to_attack, bool companions, bool wolf_pack, bool companions_overwrite_target)
@@ -283,27 +230,8 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	public bool is_paused()
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			if (GameServerConnector.Instance.MidConnect())
-			{
-				return true;
-			}
 			return pause;
-		}
 		return false;
-	}
-
-	public void SnapCam(float dist = 0.65f)
-	{
-		Vector3 vector = ((!(ChunkControl.Instance.follow_obj != null)) ? prev_player_pos : ChunkControl.Instance.follow_obj.transform.position);
-		mainCamera.transform.position = vector + get_cam_offset() * dist;
-		mainCamera.transform.LookAt(vector);
-	}
-
-	private float calculate_cam_offset(float ratio)
-	{
-		return Mathf.Lerp(0.59f, 0.44f, Mathf.InverseLerp(1.33f, 2f, ratio));
 	}
 
 	public void SetLightAngleToOverworld()
@@ -377,7 +305,7 @@ public class GameController : MonoBehaviour, OrderedStart
 	public void SetBackground_Breeder()
 	{
 		background_type = background_type_t.breeder;
-		Camera.main.backgroundColor = new Color(1f, 1f, 1f, 1f);
+		SetCameraBackgroundColor(new Color(1f, 1f, 1f, 1f));
 	}
 
 	public void SetBackground_NPC()
@@ -404,8 +332,8 @@ public class GameController : MonoBehaviour, OrderedStart
 		{
 			if (!(torch_glow == null))
 			{
-				Color color2 = torch_glow.GetComponent<MeshRenderer>().material.color;
-				torch_glow.GetComponent<MeshRenderer>().material.color = new Color(color2.r, color2.g, color2.b, color.a);
+				Color color2 = MaterialSetUtil.GetMaterialColor(torch_glow.GetComponent<MeshRenderer>());
+				MaterialSetUtil.SetMaterialColor(torch_glow.GetComponent<MeshRenderer>(), new Color(color2.r, color2.g, color2.b, color.a), "torch");
 				list.Add(torch_glow);
 			}
 		}
@@ -424,10 +352,10 @@ public class GameController : MonoBehaviour, OrderedStart
 		if (InventoryUtils.IsCaveObject(ZoneDataControl.Instance.curr_zonedata.house_item.item_name) || InventoryUtils.IsHellDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name))
 		{
 			RedrawTorches(0.72f);
-			Camera.main.backgroundColor = new Color(0.11f, 0.11f, 0.11f, 1f);
+			SetCameraBackgroundColor(new Color(0.11f, 0.11f, 0.11f, 1f));
 			return;
 		}
-		if (ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement")
+		if (ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement" || ZoneDataControl.Instance.curr_zonedata.house_item.item_name == "Pocket World Basement (Auto Teleport)")
 		{
 			RedrawTorches(0.72f);
 			Color color = day_night_colors.Evaluate(0.5f);
@@ -461,38 +389,38 @@ public class GameController : MonoBehaviour, OrderedStart
 		directional_light.color = color2;
 		if (InventoryUtils.IsHeavenDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name) || InventoryUtils.IsPureDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name))
 		{
-			Camera.main.backgroundColor = day_night_SKY.Evaluate(num);
+			SetCameraBackgroundColor(day_night_SKY.Evaluate(num));
 		}
 		else if (ChunkControl.Instance.player_zone != "overworld")
 		{
 			if (num2 >= 1 && num2 <= 5)
 			{
-				Camera.main.backgroundColor = Color.Lerp(new Color(0.11f, 0.11f, 0.11f, 1f), Color.black, ((float)num2 - 1f) * 0.25f);
+				SetCameraBackgroundColor(Color.Lerp(new Color(0.11f, 0.11f, 0.11f, 1f), Color.black, ((float)num2 - 1f) * 0.25f));
 			}
 			else if (num2 >= 6 && num2 <= 8)
 			{
-				Camera.main.backgroundColor = Color.black;
+				SetCameraBackgroundColor(Color.black);
 			}
 			else if (num2 >= 9)
 			{
-				Camera.main.backgroundColor = Color.red;
+				SetCameraBackgroundColor(Color.red);
 			}
 			else
 			{
-				Camera.main.backgroundColor = new Color(0.11f, 0.11f, 0.11f, 1f);
+				SetCameraBackgroundColor(new Color(0.11f, 0.11f, 0.11f, 1f));
 			}
 		}
 		else if (background_type == background_type_t.explore_background || background_type == background_type_t.NPC_background)
 		{
-			Camera.main.backgroundColor = day_night_SKY.Evaluate(num);
+			SetCameraBackgroundColor(day_night_SKY.Evaluate(num));
 		}
 	}
 
 	public void ResetVariables()
 	{
 		level_up_animation_playing = false;
+		MovementInteractionControl.Instance.OnGameplayReset();
 		lock_levelup_text = false;
-		targetShowing = false;
 	}
 
 	public void PressOptionRevive()
@@ -508,7 +436,7 @@ public class GameController : MonoBehaviour, OrderedStart
 		}
 		AudioControl.Instance.PlayGenericClick();
 		GameplayGUIControl.Instance.HideGameplayGui();
-		Instance.DestroyAllOverheads();
+		GameplayGUIControl.Instance.DestroyAllOverheads();
 		string text = TranslationControl.Instance.TranslateGeneral("OOPS!", "Market");
 		string text2 = TranslationControl.Instance.TranslateGeneral("You do not have enough Gems.", "Market");
 		string text3 = TranslationControl.Instance.TranslateGeneral("Get more gems?", "Market");
@@ -554,7 +482,7 @@ public class GameController : MonoBehaviour, OrderedStart
 		ResetGame(false);
 		BreedControl.Instance.gameObject.SetActive(true);
 		BreedControl.Instance.SkipBreedScreen(false, player_zone, start_position, null, true);
-		SnapCam(0f);
+		CameraAnglesControl.Instance.SnapCam(0f);
 		pause = false;
 		GameplayGUIControl.Instance.ShowGameplayGui();
 		if (QuestControl.Instance.quest_perk_reapply_key != "")
@@ -602,7 +530,7 @@ public class GameController : MonoBehaviour, OrderedStart
 		inventory_ctr.Instance.ClearInventory(true);
 		BreedControl instance = BreedControl.Instance;
 		instance.SkipBreedScreen(false, "overworld", instance.campos_result.position, null, true);
-		SnapCam(0f);
+		CameraAnglesControl.Instance.SnapCam(0f);
 		pause = false;
 		GameplayGUIControl.Instance.ShowGameplayGui();
 		PlayerData.Instance.SetSlotShort("PLAYER_ALIVE", 1, PlayerData.filename_t.general);
@@ -622,11 +550,6 @@ public class GameController : MonoBehaviour, OrderedStart
 
 	private void RestartComplete()
 	{
-		if (GameServerConnector.Instance.FullyInGame())
-		{
-			GameServerConnector.Instance.dont_goto_menu_on_connect = true;
-			GameServerConnector.Instance.Disconnect();
-		}
 		SceneManager.LoadScene("Game");
 	}
 
@@ -636,7 +559,6 @@ public class GameController : MonoBehaviour, OrderedStart
 		WindowPrefabsControl.Instance.DestroyScreen("You Died - bottom left");
 		AudioControl.Instance.PlayGenericClick();
 		level_up_animation_playing = false;
-		levelups_since_ad = 0;
 		CompanionController.Instance.ClearTrailNodes();
 		if (end_curr_quest)
 		{
@@ -644,10 +566,10 @@ public class GameController : MonoBehaviour, OrderedStart
 			QuestControl.Instance.RevertQuestIfNecessary();
 			AudioControl.Instance.EndBattleMusic();
 		}
-		DestroyAllOverheads();
+		GameplayGUIControl.Instance.DestroyAllOverheads();
 		ChunkControl.Instance.DestroyAllTerrain();
 		MobControl.Instance.ClearAllCreatures(false, true, true);
-		Instance.GiveAllOverheads();
+		GameplayGUIControl.Instance.GiveAllOverheads();
 	}
 
 	public void EnableElevator(bool true_or_false)
@@ -656,22 +578,22 @@ public class GameController : MonoBehaviour, OrderedStart
 		ShopControl.Instance.breeder_base.SetActive(true_or_false);
 	}
 
-	public void showOverheadNotif(string str, Vector3 position, bool sound, bool delete_on_many)
+	public void showOverheadNotif(string str, Vector3 torso_position, float creature_scale, bool sound, bool delete_on_many)
 	{
 		if (sound)
 		{
 			sfx.PlayOneShot(sfx_exp_get, AudioControl.Instance.general_sfx_volume * 0.7f);
 		}
 		GameObject gameObject = Object.Instantiate(type_expParticle);
-		gameObject.transform.SetParent(MobControl.Instance.gameObject.transform);
+		gameObject.transform.SetParent(WindowControl.Instance.overheads_folder.transform);
 		gameObject.transform.SetAsFirstSibling();
 		gameObject.transform.localRotation = Quaternion.identity;
-		gameObject.transform.localScale = Vector3.one * 0.61f;
+		gameObject.transform.localScale = Vector3.one;
 		gameObject.transform.localPosition = Vector2.zero;
-		gameObject.GetComponent<ExpGainParticle>().Init(position, Camera.main, str);
-		possible_destroy.Add(gameObject);
+		gameObject.GetComponent<ExpGainParticle>().Init(torso_position, creature_scale, str);
+		GameplayGUIControl.Instance.destroy_on_hide_GUI.Add(gameObject);
 		gameObject.GetComponent<Animation>().Stop();
-		gameObject.GetComponent<Animation>().PlayQueued("expText");
+		gameObject.GetComponent<Animation>().PlayQueued("expText2");
 		if (delete_on_many)
 		{
 			if (curr_pickup_overhead != null)
@@ -682,27 +604,9 @@ public class GameController : MonoBehaviour, OrderedStart
 		}
 	}
 
-	public void CreatePlayer(GameObject creatureObj, Vector3 startPosition, bool on_breeder)
-	{
-		MobControl.Instance.SpawnMainPlayer(creatureObj, startPosition + Vector3.up * SharedCreature.H, "LOCAL");
-		if (on_breeder)
-		{
-			creatureObj.transform.localPosition = Vector3.up * creatureObj.GetComponent<LiteModel>().original.height;
-		}
-		GameplayGUIControl.Instance.DrawComboText();
-		track_distance = TRACK_DISTANCE();
-		StartCoroutine(track_distance);
-	}
-
 	public static string first_upper(string input)
 	{
 		return (input[0].ToString() ?? "").ToUpper() + input.Substring(1, input.Length - 1);
-	}
-
-	public void giant_shake_screen()
-	{
-		mainCamera.GetComponent<Animation>().Stop();
-		mainCamera.GetComponent<Animation>().Play();
 	}
 
 	public void PlayerDied()
@@ -718,7 +622,7 @@ public class GameController : MonoBehaviour, OrderedStart
 			component.OnDurationEffectRemoved(duration_effect);
 		}
 		player = null;
-		HideTargetCircle();
+		MovementInteractionControl.Instance.HideTargetCircle();
 		if (ConstructionControl.Instance.done_button_context != ConstructionControl.button_state.none)
 		{
 			ConstructionControl.Instance.DonePlacing(true, true);
@@ -730,12 +634,12 @@ public class GameController : MonoBehaviour, OrderedStart
 	public void ShowDeathScreen(string animation_name)
 	{
 		WindowPrefabsControl.Instance.CreateScreen("You Died", WindowPrefabsControl.build_into_t.GAME_CTR);
-		UnityEngine.UI.Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_revive_title");
-		UnityEngine.UI.Text textLegacy2 = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_revive_desc");
-		UnityEngine.UI.Text textLegacy3 = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_respawn_title");
-		UnityEngine.UI.Text textLegacy4 = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_respawn_desc");
-		UnityEngine.UI.Text textLegacy5 = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_restart_title");
-		UnityEngine.UI.Text textLegacy6 = WindowPrefabsControl.Instance.GetTextLegacy("You Died", "text_restart_desc");
+		TMPro.TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("You Died", "text_revive_title");
+		TMPro.TextMeshProUGUI textLegacy2 = WindowPrefabsControl.Instance.GetText("You Died", "text_revive_desc");
+		TMPro.TextMeshProUGUI textLegacy3 = WindowPrefabsControl.Instance.GetText("You Died", "text_respawn_title");
+		TMPro.TextMeshProUGUI textLegacy4 = WindowPrefabsControl.Instance.GetText("You Died", "text_respawn_desc");
+		TMPro.TextMeshProUGUI textLegacy5 = WindowPrefabsControl.Instance.GetText("You Died", "text_restart_title");
+		TMPro.TextMeshProUGUI textLegacy6 = WindowPrefabsControl.Instance.GetText("You Died", "text_restart_desc");
 		textLegacy.text = TranslationControl.Instance.TranslateGeneral("REVIVE", "Market");
 		textLegacy2.text = TranslationControl.Instance.TranslateGeneral("You keep everything!", "Market");
 		textLegacy3.text = TranslationControl.Instance.TranslateGeneral("RESPAWN", "Market");
@@ -761,15 +665,6 @@ public class GameController : MonoBehaviour, OrderedStart
 			return Vector3.Distance(position, BreedControl.Instance.campos_result.position);
 		}
 		return 0f;
-	}
-
-	private IEnumerator TRACK_DISTANCE()
-	{
-		while (true)
-		{
-			yield return new WaitForSeconds(0.25f);
-			GameplayGUIControl.Instance.UpdateDistanceDisplay();
-		}
 	}
 
 	public void sound_crackshell()
@@ -828,7 +723,6 @@ public class GameController : MonoBehaviour, OrderedStart
 			GameplayGUIControl.Instance.CreateStatNib(index);
 			GameplayGUIControl.Instance.RedrawStatName(index, num);
 			Instance.player.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
-			GameServerSender.Instance.SendUpdateCreatureStats("LOCAL", random_fn_validator);
 			if (num != 0 && num % 6 == 0)
 			{
 				perk_get_animation_playing = true;
@@ -876,17 +770,12 @@ public class GameController : MonoBehaviour, OrderedStart
 	public void PressViewAchievements()
 	{
 		PopupControl.Instance.SetButtonWasPressed();
-		QuestControl.Instance.OpenQuestWindow();
-	}
-
-	public void AttemptAdOnLevelup()
-	{
-		levelups_since_ad++;
-		if (levelups_since_ad > 3)
+		if (GameServicesControl.Instance != null)
 		{
-			levelups_since_ad = 0;
-			AdvertControl.Instance.TryShowInterstitialAd(AdvertControl.ad_context.after_few_levelups);
+			GameServicesControl.Instance.TryMigratePendingPlatformAchievementsAtStartup();
+			GameServicesControl.Instance.TrySyncPendingPlatformAchievements();
 		}
+		QuestControl.Instance.OpenQuestWindow();
 	}
 
 	public void level_up_screen_close()
@@ -959,15 +848,10 @@ public class GameController : MonoBehaviour, OrderedStart
 		interacting_element_rot = rot;
 	}
 
-	public void ForgetInteractingElement()
-	{
-	}
-
 	public void PressEndSitInChair()
 	{
 		PopupControl.Instance.SetButtonWasPressed();
 		GameplayGUIControl.Instance.end_sit_button.SetActive(false);
-		GameServerSender.Instance.SendFinishedSittingInChair();
 		player.GetComponent<SharedCreature>().EndSittingInChair();
 	}
 
@@ -1012,7 +896,7 @@ public class GameController : MonoBehaviour, OrderedStart
 			if (component.corresponding_item != null)
 			{
 				flag = DevBuildControl.Instance.IsLockedByDev(component.corresponding_item);
-				flag2 = inventory_ctr.Instance.is_locked_by_player(component.corresponding_item);
+				flag2 = inventory_ctr.Instance.IsLockedByPlayer(component.corresponding_item);
 			}
 			if (component.is_house_exit)
 			{
@@ -1029,7 +913,7 @@ public class GameController : MonoBehaviour, OrderedStart
 						string @string = component.corresponding_item.GetString("quest_key_req");
 						if (Startup.StringNullOrWhitespace(@string))
 						{
-							if (component.item_name == "Underground Room" || component.item_name == "Upstairs Room")
+							if (component.item_name == "Underground Room" || component.item_name == "Underground Room (Auto Teleport)" || component.item_name == "Upstairs Room")
 							{
 								GameplayGUIControl.Instance.ShowNotif("Room locked.", DevBuildControl.Instance.lockedhome_notif, new OnNotifClick(OnNotifClick.type.none));
 							}
@@ -1081,12 +965,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						string string4 = component.corresponding_item.GetString("trophy_from");
 						string string5 = component.corresponding_item.GetString("trophy_for");
 						string string6 = component.corresponding_item.GetString("trophy_date");
-						string string7 = component.corresponding_item.GetString("trophy_VALIDATOR");
-						if (string7 != FriendServerInterface.Instance.GetTrophyValidatorString(string2, string3, component.corresponding_item.GetString("paint"), string4, string5, string6))
-						{
-							GameplayGUIControl.Instance.ShowNotif("Hacked Trophy", new OnNotifClick(OnNotifClick.type.none));
-							return;
-						}
 						if (!WindowControl.Instance.CanOpenGenericWindow())
 						{
 							return;
@@ -1228,10 +1106,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_rot = component.temp_rot;
 						DialogueControl.Instance.SetFocusNpc(interaction_target, "Painting", "", DialogueControl.focus_type_t.painting);
 						DialogueControl.Instance.EnterDialogue(dictionary8, 0, "");
-						if (GameServerConnector.Instance.FullyInGame())
-						{
-							GameServerReceiver.Instance.ShowReportObjectButton("Report Painting", GameServerReceiver.Instance.EncodeObjectIntoReportData(player_zone, num3, num4, num, num2, component.corresponding_item));
-						}
 						break;
 					}
 					case "Chair":
@@ -1249,7 +1123,6 @@ public class GameController : MonoBehaviour, OrderedStart
 							}
 							player.GetComponent<SharedCreature>().TrySitInChairObj(component.active_obj_str);
 							GameplayGUIControl.Instance.end_sit_button.SetActive(true);
-							GameServerSender.Instance.SendSitInChair(component.active_obj_str);
 						}
 						break;
 					case "Navpost":
@@ -1289,10 +1162,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						}
 						PopupControl.Instance.ShowMessage(string10 + "\n<size=17><color=#aaaaaa>\"" + string11 + "\"</color></size>", PopupControl.context.sign_etc);
 						PlaySignSound();
-						if (GameServerConnector.Instance.FullyInGame())
-						{
-							GameServerReceiver.Instance.ShowReportObjectButton("Report Sign", GameServerReceiver.Instance.EncodeObjectIntoReportData(player_zone, num3, num4, num, num2, component.corresponding_item));
-						}
 						break;
 					}
 					case "Sign":
@@ -1303,10 +1172,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						{
 							PopupControl.Instance.ShowMessage("<size=17><color=#bbbbbb>The sign says:</color></size>\n" + string12, PopupControl.context.sign_etc);
 							PlaySignSound();
-							if (GameServerConnector.Instance.FullyInGame())
-							{
-								GameServerReceiver.Instance.ShowReportObjectButton("Report Sign", GameServerReceiver.Instance.EncodeObjectIntoReportData(player_zone, num3, num4, num, num2, component.corresponding_item));
-							}
 						}
 						else
 						{
@@ -1316,7 +1181,7 @@ public class GameController : MonoBehaviour, OrderedStart
 							interacting_element_innerZ = num2;
 							interacting_element_item = component.corresponding_item;
 							interacting_element_rot = component.temp_rot;
-							PopupControl.Instance.ShowMessage("<color=#a5a5a5>[Click to add text]</color>", PopupControl.context.message);
+							edit_sign();
 						}
 						break;
 					}
@@ -1344,6 +1209,42 @@ public class GameController : MonoBehaviour, OrderedStart
 					case "Stamp Maker":
 						inventory_ctr.Instance.OpenInventoryAndCrafting(inventory_ctr.Instance.GetCraftList("Crafting - Stamp Maker"), component.corresponding_item);
 						break;
+					case "Ballistics Bench":
+						inventory_ctr.Instance.OpenInventoryAndCrafting(inventory_ctr.Instance.GetCraftList("Crafting - Ballistics Bench"), component.corresponding_item);
+						break;
+					case "Wooden Gate":
+					{
+						interacting_element_chunkX = num3;
+						interacting_element_chunkZ = num4;
+						interacting_element_innerX = num;
+						interacting_element_innerZ = num2;
+						interacting_element_item = component.corresponding_item;
+						interacting_element_rot = component.temp_rot;
+						string is_open = component.corresponding_item.GetString("is_open");
+						string gate_state = "";
+						if (!string.IsNullOrEmpty(is_open))
+						{
+							if (is_open != "forward" && is_open != "backward")
+							{
+								break;
+							}
+							AudioControl.Instance.PlayPitch(inventory_ctr.Instance.sfx_close_container_chest, Random.Range(0.85f, 1f), 1f);
+						}
+						else
+						{
+							if (flag2)
+							{
+								LockControl.Instance.OpenLockScreen("Enter password to unlock", LockControl.lock_context.unlock_gate);
+								break;
+							}
+							gate_state = GetGateNextState(component.transform.position, component.temp_rot);
+							AudioControl.Instance.PlayPitch(inventory_ctr.Instance.sfx_open_container_chest, Random.Range(1f, 1.2f), 1f);
+						}
+						ExtraInventoryData gate_data = component.corresponding_item.GetExtraDataCopy();
+						gate_data.SetString("is_open", gate_state);
+						ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem("Wooden Gate", gate_data), true);
+						break;
+					}
 					case "Paint Mixer":
 						inventory_ctr.Instance.OpenInventoryAndCrafting(inventory_ctr.Instance.GetCraftList("Crafting - Paint Mixer"), component.corresponding_item);
 						break;
@@ -1370,67 +1271,19 @@ public class GameController : MonoBehaviour, OrderedStart
 						break;
 					case "Companion":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't talk with NPC\nSomeone else is talking with them right now!", PopupControl.context.message);
-							break;
-						}
 						OnInteractWithCompanion(player_zone, num3, num4, num, num2);
-						GameServerSender.Instance.SendClaimObject(text);
-						if (GameServerConnector.Instance.FullyInGame())
-						{
-							GameServerReceiver.Instance.ShowReportObjectButton("Report Companion", GameServerReceiver.Instance.EncodeObjectIntoReportData(player_zone, num3, num4, num, num2, component.corresponding_item));
-						}
 						break;
 					case "DEBUG-npc":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't talk with NPC\nSomeone else is talking with them right now!", PopupControl.context.message);
-							break;
-						}
 						OnInteractWithNPC(player_zone, num3, num4, num, num2);
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Custom Statue":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't use Statue\nSomeone else is using that right now!", PopupControl.context.message);
-							break;
-						}
 						OnInteractWithStatue(player_zone, num3, num4, num, num2);
-						GameServerSender.Instance.SendClaimObject(text);
-						if (GameServerConnector.Instance.FullyInGame())
-						{
-							GameServerReceiver.Instance.ShowReportObjectButton("Report Statue", GameServerReceiver.Instance.EncodeObjectIntoReportData(player_zone, num3, num4, num, num2, component.corresponding_item));
-						}
 						break;
 					case "Karaoke":
 						KaraokeControl.is_tweeto_version = false;
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							string text6 = "";
-							foreach (KeyValuePair<string, OnlinePlayer> nearby_player in GameServerInterface.Instance.nearby_players)
-							{
-								if (nearby_player.Value.currently_using == text)
-								{
-									text6 = nearby_player.Value.username_lower;
-									break;
-								}
-							}
-							if (text6 != "")
-							{
-								PopupControl.Instance.ShowConnecting("Entering minigame");
-								GameServerSender.Instance.TryChallengeMinigameOwner(text6, 1);
-							}
-							else
-							{
-								PopupControl.Instance.ShowMessage("Can't use Karaoke\nSomeone else is using that!", PopupControl.context.message);
-							}
-							break;
-						}
 						interacting_element_chunkX = num3;
 						interacting_element_chunkZ = num4;
 						interacting_element_innerX = num;
@@ -1438,32 +1291,9 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						OpenKaraoke();
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Pool Table":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							string text7 = "";
-							foreach (KeyValuePair<string, OnlinePlayer> nearby_player2 in GameServerInterface.Instance.nearby_players)
-							{
-								if (nearby_player2.Value.currently_using == text)
-								{
-									text7 = nearby_player2.Value.username_lower;
-									break;
-								}
-							}
-							if (text7 != "")
-							{
-								PopupControl.Instance.ShowConnecting("Entering minigame");
-								GameServerSender.Instance.TryChallengeMinigameOwner(text7, 0);
-							}
-							else
-							{
-								PopupControl.Instance.ShowMessage("Can't use Pool Table\nSomeone else is using that!", PopupControl.context.message);
-							}
-							break;
-						}
 						interacting_element_chunkX = num3;
 						interacting_element_chunkZ = num4;
 						interacting_element_innerX = num;
@@ -1471,32 +1301,9 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						OpenPoolTable("", PoolGameControl.GetRandomBallLayout());
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Trading Table":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							string text8 = "";
-							foreach (KeyValuePair<string, OnlinePlayer> nearby_player3 in GameServerInterface.Instance.nearby_players)
-							{
-								if (nearby_player3.Value.currently_using == text)
-								{
-									text8 = nearby_player3.Value.username_lower;
-									break;
-								}
-							}
-							if (text8 != "")
-							{
-								PopupControl.Instance.ShowConnecting("Entering Trading Table");
-								GameServerSender.Instance.TryChallengeMinigameOwner(text8, 2);
-							}
-							else
-							{
-								PopupControl.Instance.ShowMessage("Can't use Trading Table\nSomeone else is using that!", PopupControl.context.message);
-							}
-							break;
-						}
 						if (flag)
 						{
 							GameplayGUIControl.Instance.ShowNotif(component.item_name + " locked.", DevBuildControl.Instance.lockedhome_notif, new OnNotifClick(OnNotifClick.type.none));
@@ -1509,7 +1316,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						inventory_ctr.Instance.SucceedOpenTradingTable();
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Admin Land Claim":
 					case "Old Land Claim":
@@ -1521,11 +1327,6 @@ public class GameController : MonoBehaviour, OrderedStart
 							break;
 						}
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't use Land Claim\nSomeone else is using that!", PopupControl.context.message);
-							break;
-						}
 						interacting_element_chunkX = num3;
 						interacting_element_chunkZ = num4;
 						interacting_element_innerX = num;
@@ -1533,18 +1334,12 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						LandClaimControl.Instance.OpenLandClaimScreen(component.item_name, player_zone, num3, num4, num, num2);
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Vending Machine":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
 						if (flag)
 						{
 							GameplayGUIControl.Instance.ShowNotif("Vending Machine locked.", DevBuildControl.Instance.lockedhome_notif, new OnNotifClick(OnNotifClick.type.none));
-							break;
-						}
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't use Vending Machine\nSomeone else is using that!", PopupControl.context.message);
 							break;
 						}
 						WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.vending_machine);
@@ -1557,7 +1352,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						VendingMachineControl.Instance.OnOpen();
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Music Box":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
@@ -1575,12 +1369,6 @@ public class GameController : MonoBehaviour, OrderedStart
 							interacting_element_item = component.corresponding_item;
 							interacting_element_rot = component.temp_rot;
 							LockControl.Instance.OpenLockScreen("Enter password to unlock", LockControl.lock_context.unlock_musicbox);
-							GameServerSender.Instance.SendClaimObject(text);
-							break;
-						}
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't use Music Box\nSomeone else is using that!", PopupControl.context.message);
 							break;
 						}
 						interacting_element_chunkX = num3;
@@ -1590,7 +1378,6 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						MusicBoxControl.Instance.OpenMusicBox(component.corresponding_item, position);
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					case "Gold Chest":
 					case "Basket":
@@ -1610,11 +1397,6 @@ public class GameController : MonoBehaviour, OrderedStart
 					case "Weapon Display":
 					case "Double Crate":
 						text = player_zone + "," + num3 + "," + num4 + "," + num + "," + num2;
-						if (GameServerInterface.Instance.AnyoneUsing(text))
-						{
-							PopupControl.Instance.ShowMessage("Can't open\nSomeone else is using that!", PopupControl.context.message);
-							break;
-						}
 						if (item_name == "Basket" || item_name == "Loot Basket" || item_name == "Boss Chest" || item_name == "Chest" || item_name == "Egg Fuser" || item_name == "Weapon Display" || item_name == "Large Weapon Display" || item_name == "Armor Display" || (item_name == "Crate" && component.corresponding_item.GetString("tag") == "dev_obj") || (item_name == "Double Crate" && component.corresponding_item.GetString("tag") == "dev_obj") || item_name == "Trading Table")
 						{
 							if (flag)
@@ -1646,7 +1428,6 @@ public class GameController : MonoBehaviour, OrderedStart
 								interacting_element_item = component.corresponding_item;
 								interacting_element_rot = component.temp_rot;
 								LockControl.Instance.OpenLockScreen("Enter password to unlock", LockControl.lock_context.unlock_container);
-								GameServerSender.Instance.SendClaimObject(text);
 								break;
 							}
 						}
@@ -1657,15 +1438,13 @@ public class GameController : MonoBehaviour, OrderedStart
 						interacting_element_item = component.corresponding_item;
 						interacting_element_rot = component.temp_rot;
 						inventory_ctr.Instance.TryOpenWorldContainer(component.corresponding_item, component.temp_rot, num, num2, num3, num4);
-						GameServerSender.Instance.SendClaimObject(text);
 						break;
 					}
 				}
 			}
 		}
 		IL_end:
-		HideTargetCircle();
-		resume_input_on_next_click = true;
+		MovementInteractionControl.Instance.OnInteractionBegan();
 	}
 
 	private void OnInteractWithStatue(string zone, int chunkX, int chunkZ, int innerX, int innerZ)
@@ -1839,30 +1618,86 @@ public class GameController : MonoBehaviour, OrderedStart
 		}
 		WindowControl.Instance.DoOpenGenericWindow();
 		FullNPC fullNPC = DialogueControl.Instance.GetFullNPC(component.corresponding_item);
-		string curr_NPC_display_name = "???";
-		if (fullNPC != null)
+		string bandit_camp_instance = component.corresponding_item.GetString("bandit_camp_instance");
+		string curr_NPC_display_name = "";
+		if (fullNPC != null && fullNPC.translated_display_name != "")
 		{
-			curr_NPC_display_name = ((!(fullNPC.translated_display_name == "")) ? fullNPC.translated_display_name : component.corresponding_item.GetString("npc_display_name"));
+			curr_NPC_display_name = fullNPC.translated_display_name;
+		}
+		if (curr_NPC_display_name == "")
+		{
+			string display_name = component.corresponding_item.GetString("npc_display_name");
+			curr_NPC_display_name = (string.IsNullOrEmpty(display_name) ? "???" : display_name);
 		}
 		string @string = component.corresponding_item.GetString("voice");
 		Dictionary<int, Dictionary<string, object>> dictionary = null;
-		if (component.corresponding_item.GetString("npc_is_free_follower") == "true" && GameServerConnector.Instance.FullyInGame() && !GameServerConnector.Instance.is_host)
+		if (bandit_camp_instance != "")
 		{
-			dictionary = new Dictionary<int, Dictionary<string, object>>();
-			string text = GameServerConnector.Instance.server_name.Replace("(private)", "");
-			Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-			dictionary2.Add("type", "NPC_speak");
-			dictionary2.Add("text", "I will only speak to " + text + "...");
-			dictionary2.Add("highlight", text);
-			dictionary2.Add("go_to", 1);
-			dictionary.Add(0, dictionary2);
-			Dictionary<string, object> dictionary3 = new Dictionary<string, object>();
-			dictionary3.Add("type", "NPC_speak");
-			dictionary3.Add("text", "......");
-			dictionary3.Add("go_to", -1);
-			dictionary.Add(1, dictionary3);
+			BanditCampInstance banditCamp = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_instance);
+			if (banditCamp.template == "Farm")
+			{
+				dictionary = new Dictionary<int, Dictionary<string, object>>();
+				Dictionary<string, object> node0 = new Dictionary<string, object>();
+				node0.Add("type", "NPC_speak");
+				node0.Add("text", "Welcome to " + banditCamp.GetData("FARM_TITLE") + "!");
+				node0.Add("highlight", banditCamp.GetData("FARM_TITLE"));
+				node0.Add("go_to", 1);
+				dictionary.Add(0, node0);
+				Dictionary<string, object> node1 = new Dictionary<string, object>();
+				node1.Add("type", "NPC_speak");
+				node1.Add("text", banditCamp.GetData("FARMER_DIALOGUE2"));
+				node1.Add("go_to", 2);
+				dictionary.Add(1, node1);
+				Dictionary<string, object> node2 = new Dictionary<string, object>();
+				node2.Add("type", "MY_options");
+				node2.Add("optionA", "BUY ITEMS");
+				node2.Add("optionA_goto", -88);
+				node2.Add("optionB", "SELL ITEMS");
+				node2.Add("optionB_goto", -99);
+				dictionary.Add(2, node2);
+			}
+			else if (banditCamp.template == "BanditPrison")
+			{
+				dictionary = new Dictionary<int, Dictionary<string, object>>();
+				Dictionary<string, object> node0 = new Dictionary<string, object>();
+				node0.Add("type", "NPC_speak");
+				node0.Add("text", "Have you come to save me??");
+				node0.Add("go_to", 1);
+				dictionary.Add(0, node0);
+				Dictionary<string, object> node1 = new Dictionary<string, object>();
+				node1.Add("type", "MY_options");
+				node1.Add("optionA", "Yes! Let's escape!");
+				node1.Add("optionA_goto", 2);
+				node1.Add("optionB", "NO! HOW DARE YOU SPEAK!");
+				node1.Add("optionB_goto", 999);
+				dictionary.Add(1, node1);
+				Dictionary<string, object> node2 = new Dictionary<string, object>();
+				node2.Add("type", "test_less_than_2_companions");
+				node2.Add("goto_success", 3);
+				node2.Add("goto_failure", 888);
+				dictionary.Add(2, node2);
+				Dictionary<string, object> node3 = new Dictionary<string, object>();
+				node3.Add("type", "NPC_speak");
+				node3.Add("text", "MY HERO!");
+				node3.Add("go_to", -55);
+				dictionary.Add(3, node3);
+				Dictionary<string, object> node888 = new Dictionary<string, object>();
+				node888.Add("type", "NPC_speak");
+				node888.Add("text", "Uh.. I don't think you have room for me!");
+				node888.Add("go_to", 889);
+				dictionary.Add(888, node888);
+				Dictionary<string, object> node889 = new Dictionary<string, object>();
+				node889.Add("type", "exit_popup_message");
+				node889.Add("message", "You can only have 2 followers at a time!");
+				dictionary.Add(889, node889);
+				Dictionary<string, object> node999 = new Dictionary<string, object>();
+				node999.Add("type", "NPC_speak");
+				node999.Add("text", "I'm so sorry, sir...");
+				node999.Add("go_to", -1);
+				dictionary.Add(999, node999);
+			}
 		}
-		if (dictionary == null && fullNPC != null)
+		else if (fullNPC != null)
 		{
 			dictionary = fullNPC.dialogue_data;
 		}
@@ -1937,7 +1772,7 @@ public class GameController : MonoBehaviour, OrderedStart
 		short hard_song_id = Instance.interacting_element_item.GetShort("hard_song_id");
 		short impossible_song_id = Instance.interacting_element_item.GetShort("impossible_song_id");
 		MinigameMenu.Instance.rewards = ChunkControl.Instance.GetItemListFromItem("rewards_list", Instance.interacting_element_item);
-		MinigameMenu.Instance.loot_respawn_text.GetComponent<UnityEngine.UI.Text>().text = "???";
+		MinigameMenu.Instance.loot_respawn_text.GetComponent<TMPro.TextMeshProUGUI>().text = "???";
 		KaraokeControl.Instance.OnOpen(easy_song_id, medium_song_id, hard_song_id, impossible_song_id);
 		MinigameMenu.Instance.menu_header.text = "CREATURE KARAOKE";
 		if (!KaraokeControl.is_tweeto_version)
@@ -1990,7 +1825,7 @@ public class GameController : MonoBehaviour, OrderedStart
 				ConstructionControl.Instance.PlayerReplaceInteracting(new_item, true);
 			}
 			MinigameMenu.Instance.rewards = ChunkControl.Instance.GetItemListFromItem("rewards_list", Instance.interacting_element_item);
-			MinigameMenu.Instance.loot_respawn_text.GetComponent<UnityEngine.UI.Text>().text = "???";
+			MinigameMenu.Instance.loot_respawn_text.GetComponent<TMPro.TextMeshProUGUI>().text = "???";
 			MinigameMenu.Instance.menu_header.text = "MONSTER POOL";
 			MinigameMenu.Instance.menu_header.color = MinigameMenu.Instance.monster_pool_title;
 			MinigameMenu.Instance.menu_bg.color = MinigameMenu.Instance.monster_pool_BG;
@@ -2006,223 +1841,17 @@ public class GameController : MonoBehaviour, OrderedStart
 		WindowPrefabsControl.Instance.DestroyScreen("MINIGAMES MENU");
 	}
 
-	public void HideTargetCircle()
-	{
-		if (targetShowing)
-		{
-			targeted_circle_graphic.GetComponent<Animation>().PlayQueued("targetDisappear");
-			targetShowing = false;
-		}
-	}
-
-	public void OnClickFloor(bool allow_combat)
-	{
-		if (player == null)
-		{
-			return;
-		}
-		GameObject main_target = player.GetComponent<CreatureBrain>().main_target;
-		player.GetComponent<CreatureBrain>().ClearAllTargets();
-		bool flag = true;
-		if (allow_combat)
-		{
-			GameObject closestCombatant = MobControl.Instance.GetClosestCombatant(previous_step_clicked_at, true, true, false, false);
-			if (closestCombatant != null)
-			{
-				player.GetComponent<CreatureBrainLocalPlayer>().SelectTarget(closestCombatant);
-				Material material;
-				Texture2D mainTexture;
-				if (closestCombatant.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.mineral)
-				{
-					material = targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material;
-					mainTexture = target_circle_yellow;
-				}
-				else if (closestCombatant.GetComponent<Combatant>().mob_type != Combatant.TYPE_T.creature)
-				{
-					material = targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material;
-					mainTexture = target_circle_red;
-				}
-				else
-				{
-					closestCombatant.GetComponent<Combatant>();
-					SharedCreature component = closestCombatant.GetComponent<SharedCreature>();
-					SharedCreature.brain_type_t brain_type = component.brain_type;
-					if (component.is_local_mob && brain_type == SharedCreature.brain_type_t.companion)
-					{
-						material = targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material;
-						mainTexture = target_circle_yellow;
-					}
-					else if (brain_type == SharedCreature.brain_type_t.guard)
-					{
-						bool num = component.IsTargettingPlayerOrMyCompanions(true, true);
-						material = targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material;
-						mainTexture = (num ? target_circle_red : target_circle_yellow);
-					}
-					else
-					{
-						material = targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material;
-						mainTexture = ((brain_type == SharedCreature.brain_type_t.ghost) ? target_circle_yellow : target_circle_red);
-					}
-				}
-				material.mainTexture = mainTexture;
-				float num2 = Mathf.Max(Combatant.min_target_scale, closestCombatant.GetComponent<Combatant>().scale);
-				targeted_circle_graphic.transform.Find("graphic").transform.localScale = Vector3.one * num2;
-				if (closestCombatant == main_target)
-				{
-					rapid_click_count++;
-					if (rapid_click_count == 6 && !shown_rapid_click_display)
-					{
-						pause = true;
-						PopupControl.Instance.ShowMessage("Note:\n\nYou only need to click an enemy\n<color=#00ff00>once</color> to target it.\n\nYour creature will attack it\nrepeatedly on it's own.", PopupControl.context.message_unpause_on_okay);
-						shown_rapid_click_display = true;
-					}
-					flag = false;
-				}
-				else
-				{
-					flag = true;
-					rapid_click_count = 0;
-				}
-				resume_input_on_next_click = true;
-			}
-		}
-		if (player.GetComponent<CreatureBrain>().main_target == null)
-		{
-			GameObject closestInteractable = GetClosestInteractable(previous_step_clicked_at);
-			if (closestInteractable == null)
-			{
-				targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().enabled = true;
-				targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material.mainTexture = target_circle_blue;
-				targeted_circle_graphic.transform.Find("graphic").transform.localScale = Vector3.one * player.GetComponent<Combatant>().scale;
-				targeted_circle_graphic.GetComponent<Animation>().Stop();
-				targeted_circle_graphic.transform.localScale = Vector3.one * 0.168f;
-				targeted_circle_graphic.transform.position = new Vector3(previous_step_clicked_at.x, 0f, previous_step_clicked_at.z);
-				player.GetComponent<CreatureBrainLocalPlayer>().SelectMovePosition(previous_step_clicked_at);
-				targetShowing = true;
-				return;
-			}
-			if (player.GetComponent<CreatureBrainLocalPlayer>().interaction_target == closestInteractable)
-			{
-				resume_input_on_next_click = true;
-				return;
-			}
-			Interactable component2 = closestInteractable.GetComponent<Interactable>();
-			if (component2 == null)
-			{
-				player.GetComponent<CreatureBrainLocalPlayer>().PursueCollectible(closestInteractable);
-				ShowYellowCircle(closestInteractable.transform.position, 1.1f);
-				targeted_circle_graphic.transform.Find("graphic").transform.localScale = Vector3.one * closestInteractable.GetComponent<Collectible>().circle_size;
-			}
-			else
-			{
-				player.GetComponent<CreatureBrainLocalPlayer>().PursueInteractable(closestInteractable);
-				ShowYellowCircle(closestInteractable.transform.position, component2.circle_size);
-			}
-			resume_input_on_next_click = true;
-		}
-		if (flag)
-		{
-			BlobbleTargetCircle();
-			if (player.GetComponent<SharedCreature>().snapped_to_chair_obj)
-			{
-				HideTargetCircle();
-			}
-		}
-	}
-
-	public void BlobbleTargetCircle()
-	{
-		targeted_circle_graphic.GetComponent<Animation>().Stop();
-		targeted_circle_graphic.GetComponent<Animation>().PlayQueued("targetGraphic");
-		targetShowing = true;
-	}
-
-	public void ShowYellowCircle(Vector3 V, float scale)
-	{
-		targeted_circle_graphic.transform.Find("graphic").GetComponent<Renderer>().material.mainTexture = target_circle_yellow;
-		targeted_circle_graphic.transform.position = new Vector3(V.x, 0f, V.z);
-		targeted_circle_graphic.transform.Find("graphic").transform.localScale = Vector3.one * scale;
-	}
-
-	public GameObject GetClosestInteractable(Vector3 pos, float extra_reach = 0f)
-	{
-		GameObject result = null;
-		float num = float.MaxValue;
-		foreach (KeyValuePair<string, GameObject> active_interactible in ChunkControl.Instance.active_interactibles)
-		{
-			GameObject value = active_interactible.Value;
-			if (value == null)
-			{
-				Debug.Log("ERROR: NULL INTERACTABLE");
-				continue;
-			}
-			Vector3 position = value.transform.position;
-			float num2 = ((!(value.GetComponent<Interactable>() != null)) ? value.GetComponent<Collectible>().circle_size : value.GetComponent<Interactable>().circle_size);
-			float num3 = Vector3.Distance(position, pos) - extra_reach;
-			if (num3 <= 0f)
-			{
-				num3 = 0f;
-			}
-			if (num3 < num && num3 < num2 * 0.7f)
-			{
-				Interactable component = value.GetComponent<Interactable>();
-				result = value;
-				num = num3;
-				if (component != null && component.redirect_to != null)
-				{
-					result = component.redirect_to;
-				}
-			}
-		}
-		return result;
-	}
-
-	private void Update()
-	{
-		if (GamepadInput.Instance.GetMouseButton())
-		{
-			click_being_held = true;
-			processed_click_release = false;
-			Ray ray = Camera.main.ScreenPointToRay(GamepadInput.Instance.GetMousePosition());
-			float enter = 0f;
-			if (plane.Raycast(ray, out enter))
-			{
-				previous_step_clicked_at = ray.GetPoint(enter) + Vector3.up * SharedCreature.H;
-			}
-		}
-		else
-		{
-			click_being_held = false;
-			processed_click_start = false;
-		}
-	}
-
 	public void ClickBackToMenu()
 	{
-		if (GameServerConnector.Instance.game_server_connection != null && (GameServerConnector.Instance.game_server_connection.GetStatus() == Connection.connection_status.connecting || GameServerConnector.Instance.game_server_connection.GetStatus() == Connection.connection_status.connected))
-		{
-			GameServerConnector.Instance.Disconnect();
-		}
-		else
-		{
-			GoToMenu(false);
-		}
+		GoToMenu(false);
 	}
 
 	public void GoToMenu(bool was_connected_to_server)
 	{
 		AudioControl.Instance.TryResumeGameMusic(true);
 		MenuController.on_press_back_to_menu = true;
-		if (!was_connected_to_server || GameServerConnector.Instance.is_host)
+		if (!was_connected_to_server)
 		{
-			if (was_connected_to_server)
-			{
-				foreach (KeyValuePair<string, List<int>> item in GameServerReceiver.Instance.unique_ids_given_away)
-				{
-					ConstructionControl.Instance.RecycleUniqueIds(item.Value);
-				}
-				GameServerReceiver.Instance.unique_ids_given_away.Clear();
-			}
 			ChunkControl.Instance.SaveAllLandClaimChunkTimersWithoutDestroying();
 		}
 		pause = true;
@@ -2260,67 +1889,6 @@ public class GameController : MonoBehaviour, OrderedStart
 			}
 		}
 		return null;
-	}
-
-	public void DestroyAllOverheads()
-	{
-		foreach (GameObject item in possible_destroy)
-		{
-			if (item != null)
-			{
-				Object.Destroy(item);
-			}
-		}
-		possible_destroy.Clear();
-		foreach (KeyValuePair<string, OnlinePlayer> nearby_player in GameServerInterface.Instance.nearby_players)
-		{
-			if (nearby_player.Value.obj != null)
-			{
-				nearby_player.Value.obj.GetComponent<SharedCreature>().MP_display = null;
-			}
-		}
-	}
-
-	public void GiveAllOverheads()
-	{
-		foreach (KeyValuePair<string, GameObject> active_combatant in MobControl.Instance.active_combatants)
-		{
-			GameObject value = active_combatant.Value;
-			if (value.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature && !GameServerInterface.Instance.nearby_players.ContainsKey(active_combatant.Key) && value != player && value.GetComponent<SharedCreature>().levelDisplay == null)
-			{
-				value.GetComponent<SharedCreature>().RedrawLevelDisplay();
-			}
-		}
-		foreach (KeyValuePair<string, GameObject> active_interactible in ChunkControl.Instance.active_interactibles)
-		{
-			Interactable component = active_interactible.Value.GetComponent<Interactable>();
-			if (!(component != null))
-			{
-				continue;
-			}
-			if (component.replace_for == null)
-			{
-				if (component.icon_spr != null || component.icon2_spr != null)
-				{
-					component.RedrawOverheadIcon();
-				}
-				continue;
-			}
-			Interactable component2 = component.replace_for.GetComponent<Interactable>();
-			if (component2.icon_spr != null || component2.icon2_spr != null)
-			{
-				component2.RedrawOverheadIcon();
-			}
-		}
-		foreach (KeyValuePair<string, OnlinePlayer> nearby_player in GameServerInterface.Instance.nearby_players)
-		{
-			OnlinePlayer value2 = nearby_player.Value;
-			if (value2.obj != null)
-			{
-				int level = value2.obj.GetComponent<SharedCreature>().level;
-				value2.obj.GetComponent<SharedCreature>().CreateMultiplayerDisplay(value2.username_punctuated, level);
-			}
-		}
 	}
 
 	public void PAUSE_GAME()
@@ -2367,73 +1935,6 @@ public class GameController : MonoBehaviour, OrderedStart
 	{
 		GameplayGUIControl.Instance.text_playerLevel.text = "Level " + playerLevel;
 		lock_levelup_text = false;
-	}
-
-	private void ManuallySelectTarget(bool on_cast_projectile_at_enemies, bool on_cast_projectile_at_allies, bool on_pick_companion_target)
-	{
-		GameObject gameObject = null;
-		if (on_cast_projectile_at_enemies || on_pick_companion_target)
-		{
-			gameObject = MobControl.Instance.GetClosestCombatant(previous_step_clicked_at, false, false, true, false);
-		}
-		else if (on_cast_projectile_at_allies)
-		{
-			gameObject = MobControl.Instance.GetClosestCombatant(previous_step_clicked_at, false, true, false, true);
-		}
-		if (player != null)
-		{
-			if (gameObject == null)
-			{
-				return;
-			}
-			if (on_cast_projectile_at_enemies || on_cast_projectile_at_allies)
-			{
-				PerkControl.Instance.PlayerCastPerkAtTarget(PerkControl.Instance.about_to_cast_data, PerkControl.Instance.about_to_cast_lvl, gameObject, Vector3.zero);
-				PerkControl.Instance.SpendMana(PerkControl.Instance.about_to_cast_data.GetManaCost(PerkControl.Instance.about_to_cast_lvl));
-			}
-			else if (on_pick_companion_target)
-			{
-				ActiveCompanion currSelectedCompanion = CompanionController.Instance.GetCurrSelectedCompanion();
-				if (currSelectedCompanion != null)
-				{
-					currSelectedCompanion.obj.GetComponent<CreatureBrainCompanion>().ManuallySelectedTarget(gameObject);
-				}
-			}
-		}
-		ConstructionControl.Instance.DonePlacing(true, true);
-	}
-
-	public Vector3 get_cam_offset()
-	{
-		float num = ((eagle_view_mod != 1f) ? (eagle_view_mod * cam_offset) : (cam_offset * creature_scale_view_mod));
-		return cam_angle * num * ChunkControl.Instance.view_zoom;
-	}
-
-	public void ReCalcVisionMod()
-	{
-		float num = 1f;
-		if (player != null)
-		{
-			float num2 = -1f;
-			foreach (DurationEffect duration_effect in player.GetComponent<PerkReceiver>().duration_effects)
-			{
-				if (duration_effect.time_remaining > 0f)
-				{
-					float @float = duration_effect.GetFloat("Player Vision", "%");
-					if (@float > num2 && @float != -1f)
-					{
-						num2 = @float;
-					}
-				}
-			}
-			num = ((num2 != -1f) ? (num2 * 0.01f) : 1f);
-		}
-		eagle_view_mod = num;
-		if (prev_eagle_view_mod != eagle_view_mod && GraphicsControl.Instance.GraphicsLevel() == 4)
-		{
-			ChunkControl.Instance.UpdateTerrain(false);
-		}
-		prev_eagle_view_mod = eagle_view_mod;
 	}
 
 	public int LevelsToLose()
@@ -2544,38 +2045,6 @@ public class GameController : MonoBehaviour, OrderedStart
 		}
 	}
 
-	private bool ProcessClickLogic()
-	{
-		if (resume_input_on_next_click)
-		{
-			return false;
-		}
-		if (GameServerConnector.Instance.FullyInGame() && GameServerReceiver.Instance.waiting_on_initial_zone_data)
-		{
-			return false;
-		}
-		if (!PopupControl.Instance.popup_open)
-		{
-			if (WindowControl.Instance.curr_window != WindowControl.window_type_t.none)
-			{
-				return false;
-			}
-			if (WindowControl.Instance.curr_miniwindow != WindowControl.miniwindow_type_t.none)
-			{
-				return false;
-			}
-			if (Application.isEditor && (ConsoleControl.Instance.console_open || DevBuildControl.Instance.disable_movement))
-			{
-				return false;
-			}
-			if (!pause || is_picking_companion_target || casting_projectile_at_enemy || casting_projectile_at_ally || picking_cast_custom_location || is_picking_companion_walk_location)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
 	private void FixedUpdate()
 	{
 		directional_light.transform.rotation = Quaternion.Lerp(directional_light.transform.rotation, curr_light_angle, Time.fixedDeltaTime * 4f);
@@ -2588,144 +2057,7 @@ public class GameController : MonoBehaviour, OrderedStart
 				prev_no_fall_thru_floor_pos = no_fall_thru_floor.transform.position;
 			}
 		}
-		bool num = click_being_held;
-		bool flag = ProcessClickLogic();
-		if (!num)
-		{
-			if (flag && !processed_click_release && player != null && player.GetComponent<CreatureBrain>().main_target == null && player.GetComponent<CreatureBrainLocalPlayer>().interaction_target == null)
-			{
-				BlobbleTargetCircle();
-			}
-			processed_click_release = true;
-			if (resume_input_on_next_click)
-			{
-				resume_input_on_next_click = false;
-			}
-		}
-		else
-		{
-			if (flag && !processed_click_start)
-			{
-				if (casting_projectile_at_enemy)
-				{
-					ManuallySelectTarget(true, false, false);
-				}
-				else if (casting_projectile_at_ally)
-				{
-					ManuallySelectTarget(false, true, false);
-				}
-				else if (picking_cast_custom_location)
-				{
-					PerkControl.Instance.PlayerCastPerkAtTarget(PerkControl.Instance.about_to_cast_data, PerkControl.Instance.about_to_cast_lvl, null, previous_step_clicked_at);
-					PerkControl.Instance.SpendMana(PerkControl.Instance.about_to_cast_data.GetManaCost(PerkControl.Instance.about_to_cast_lvl));
-					ConstructionControl.Instance.DonePlacing(true, true);
-				}
-				else if (is_picking_companion_target)
-				{
-					ManuallySelectTarget(false, false, true);
-				}
-				else if (is_picking_companion_walk_location)
-				{
-					ActiveCompanion currSelectedCompanion = CompanionController.Instance.GetCurrSelectedCompanion();
-					if (currSelectedCompanion != null && currSelectedCompanion.obj != null)
-					{
-						currSelectedCompanion.obj.GetComponent<CreatureBrainCompanion>().ManuallySelectOverwriteWalkTo(previous_step_clicked_at);
-					}
-					ConstructionControl.Instance.DonePlacing(true, true);
-				}
-			}
-			processed_click_start = true;
-			if (ProcessClickLogic())
-			{
-				OnClickFloor(true);
-			}
-		}
-		if (ChunkControl.Instance.follow_obj != null)
-		{
-			Vector3 vector = Vector3.zero;
-			Quaternion b = Quaternion.identity;
-			if (DialogueControl.Instance.focus_type == DialogueControl.focus_type_t.none || MapEditorControl.Instance.editing_map)
-			{
-				Vector3 vector2 = new Vector3(ChunkControl.Instance.follow_obj.transform.position.x, (ChunkControl.Instance.follow_obj.transform.position.y < lowest_player_y) ? lowest_player_y : ChunkControl.Instance.follow_obj.transform.position.y, ChunkControl.Instance.follow_obj.transform.position.z);
-				vector = vector2 + get_cam_offset();
-				b = Quaternion.LookRotation((vector2 - vector).normalized);
-			}
-			else if (DialogueControl.Instance.focus_type == DialogueControl.focus_type_t.stationary_npc || DialogueControl.Instance.focus_type == DialogueControl.focus_type_t.moving_npc)
-			{
-				Vector3 vector3;
-				if (DialogueControl.Instance.curr_NPC_obj != null)
-				{
-					LiteModel component = DialogueControl.Instance.curr_NPC_obj.GetComponent<LiteModel>();
-					vector3 = ((!(component != null)) ? DialogueControl.Instance.curr_NPC_obj.transform.position : component.GetLimbWorldPosition(component.head_limb_index));
-				}
-				else
-				{
-					vector3 = Vector3.zero;
-					Debug.Log("ERROR: curr_NPC_obj == null");
-				}
-				float num2;
-				float num3;
-				switch (interacting_element_rot)
-				{
-				case 1:
-					num2 = -1.25f;
-					num3 = -1.25f;
-					break;
-				case 2:
-					num2 = 1.25f;
-					num3 = 1.25f;
-					break;
-				default:
-					num2 = 1.48f;
-					num3 = -0.962f;
-					break;
-				}
-				vector = new Vector3(vector3.x + num2, 0.7f, vector3.z + num3);
-				b = Quaternion.LookRotation((vector3 + Vector3.down * 0.12f - vector).normalized);
-			}
-			else if (DialogueControl.Instance.focus_type == DialogueControl.focus_type_t.painting)
-			{
-				Vector3 position = DialogueControl.Instance.curr_NPC_obj.transform.position;
-				vector = position + DialogueControl.Instance.curr_NPC_obj.transform.forward * 1.5f + DialogueControl.Instance.curr_NPC_obj.transform.right * 0.25f;
-				b = Quaternion.LookRotation((DialogueControl.Instance.curr_NPC_obj.transform.position - vector).normalized);
-			}
-			else if (DialogueControl.Instance.focus_type == DialogueControl.focus_type_t.trophy)
-			{
-				Vector3 vector4 = DialogueControl.Instance.curr_NPC_obj.transform.position + Vector3.down * 0.5f;
-				float num4;
-				float num5;
-				switch (interacting_element_rot)
-				{
-				case 0:
-				case 1:
-					num4 = 1.48f;
-					num5 = -0.962f;
-					break;
-				case 2:
-					num4 = -1.25f;
-					num5 = -1.25f;
-					break;
-				default:
-					num4 = 1.25f;
-					num5 = 1.25f;
-					break;
-				}
-				vector = new Vector3(vector4.x + num4, 0.7f, vector4.z + num5);
-				b = Quaternion.LookRotation((vector4 + Vector3.down * 0.12f - vector).normalized);
-			}
-			mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, vector, Time.deltaTime * 4f);
-			mainCamera.transform.rotation = Quaternion.Lerp(mainCamera.transform.rotation, b, Time.deltaTime * 4f);
-		}
-		if (player == null)
-		{
-			return;
-		}
-		GameObject main_target = player.GetComponent<CreatureBrain>().main_target;
-		if (main_target != null)
-		{
-			targeted_circle_graphic.transform.position = new Vector3(main_target.transform.position.x, 0f, main_target.transform.position.z);
-		}
-		if (!animate_exp_bar || casting_projectile_at_enemy || is_picking_companion_target || casting_projectile_at_ally || picking_cast_custom_location)
+		if (player == null || !animate_exp_bar || !MovementInteractionControl.Instance.OkayToShowLevelupAnimation())
 		{
 			return;
 		}
@@ -2750,7 +2082,6 @@ public class GameController : MonoBehaviour, OrderedStart
 				SavePlayerLevelToDisk();
 				player.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
 				player.GetComponent<Combatant>().GainSomeHPOnLevelup();
-				GameServerSender.Instance.SendUpdateCreatureStats("LOCAL", "");
 				player.GetComponent<SharedCreature>().ShowLevelupParticles(false, 0.6f);
 				skillPointsSpendable++;
 				SaveSkillPointsSpendableToDisk();
@@ -2831,21 +2162,111 @@ public class GameController : MonoBehaviour, OrderedStart
 		return 50;
 	}
 
-	public void AssignHealthbar(GameObject obj)
+
+	public GameObject type_hit_puff;
+
+
+	private void SetCameraBackgroundColor(Color col)
 	{
-		if (obj.GetComponent<Combatant>().healthbar == null)
+		Camera.main.backgroundColor = col;
+		if (GraphicsControl.Instance.fog_showing)
 		{
-			SharedCreature component = obj.GetComponent<SharedCreature>();
-			if (component != null && component.levelDisplay != null)
+			RenderSettings.fogColor = col;
+		}
+	}
+
+
+	public static bool ShouldSaveLocally()
+	{
+		if (DevBuildControl.Instance != null)
+		{
+			return DevBuildControl.Instance.debug_bandit_camp_data == null;
+		}
+		return true;
+	}
+
+
+	public void showOverheadNotifAbovePlayer(string str, bool sound, bool delete_on_many)
+	{
+		if (!(Instance.player == null))
+		{
+			Vector3 torso_position = Instance.player.GetComponent<SharedCreature>().TorsoPosition();
+			showOverheadNotif(str, torso_position, Instance.player.transform.localScale.x, sound, delete_on_many);
+		}
+	}
+
+
+	public void StartTrackingDepth()
+	{
+		track_distance = TRACK_DEPTH();
+		StartCoroutine(track_distance);
+	}
+
+
+	private IEnumerator TRACK_DEPTH()
+	{
+		while (true)
+		{
+			yield return new WaitForSeconds(0.25f);
+			GameplayGUIControl.Instance.UpdateDepthDisplay();
+		}
+	}
+
+
+	public string GetGateNextState(Vector3 gate_position, int gate_rot)
+	{
+		switch (gate_rot)
+		{
+		case 0:
+			if (player.transform.position.z < gate_position.z)
 			{
-				possible_destroy.Remove(component.levelDisplay);
-				Object.Destroy(component.levelDisplay);
+				return "forward";
 			}
-			obj.GetComponent<Combatant>().ReceiveHealthbar(Object.Instantiate(type_healthbar), Camera.main);
+			if (player.transform.position.z > gate_position.z)
+			{
+				return "backward";
+			}
+			break;
+		case 1:
+			if (player.transform.position.x < gate_position.x)
+			{
+				return "forward";
+			}
+			if (player.transform.position.x > gate_position.x)
+			{
+				return "backward";
+			}
+			break;
+		case 2:
+			if (player.transform.position.z > gate_position.z)
+			{
+				return "forward";
+			}
+			if (player.transform.position.z < gate_position.z)
+			{
+				return "backward";
+			}
+			break;
+		case 3:
+			if (player.transform.position.x > gate_position.x)
+			{
+				return "forward";
+			}
+			if (player.transform.position.x < gate_position.x)
+			{
+				return "backward";
+			}
+			break;
 		}
-		else
-		{
-			obj.GetComponent<Combatant>().RefreshHealthbarDisappearTimer(5f);
-		}
+		return "";
+	}
+
+
+	public void edit_sign()
+	{
+		WindowControl.Instance.OpenMiniwindow(WindowControl.miniwindow_type_t.edit_sign);
+		WindowControl.Instance.HideMiniwindowHeaders();
+		WindowPrefabsControl.Instance.CreateScreen("SIGN", WindowPrefabsControl.build_into_t.mini_window, WindowPrefabsControl.set_transform_t.over_top);
+		WindowPrefabsControl.Instance.GetObject("SIGN", "item_spr").GetComponent<ItemSprite>().RedrawBasic(Instance.interacting_element_item, 1);
 	}
 }

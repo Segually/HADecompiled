@@ -21,7 +21,7 @@ public class PoisonSpikes : MonoBehaviour
 				{
 					num = 1;
 				}
-				component.WasHit(num, component.gameObject, false, false, Combatant.hit_col.color_red, true);
+				component.WasHit(component.gameObject, num, false, false, Combatant.hit_col.color_red, true);
 				if (component.GetComponent<Rigidbody>() != null)
 				{
 					Rigidbody component2 = component.GetComponent<Rigidbody>();

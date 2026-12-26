@@ -68,6 +68,11 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 
 	public void SelectMovePosition(Vector3 position)
 	{
+		if (GetComponent<SharedCreature>().isQuickTagging)
+		{
+			GetComponent<SharedCreature>().isQuickTagging = false;
+			GetComponent<CreatureBrain>().ClearAllTargets();
+		}
 		GetComponent<SharedCreature>().SetMoveTo(position);
 		interaction_target = null;
 		curr_state = state.move;
@@ -119,7 +124,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 	{
 		if (curr_state == state.move)
 		{
-			GameController.Instance.HideTargetCircle();
+			MovementInteractionControl.Instance.HideTargetCircle();
 			return;
 		}
 		if (curr_state == state.collect_item)
@@ -145,7 +150,6 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 				}
 			}
 			GetComponent<SharedCreature>().isQuickTagging = false;
-			GameServerSender.Instance.SendQuickTag(0, "");
 			GetComponent<CreatureBrain>().ClearAllTargets();
 			curr_state = state.stand_still;
 			return;
@@ -157,7 +161,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 			if (brain_type == SharedCreature.brain_type_t.ghost)
 			{
 				GetComponent<CreatureBrain>().ClearAllTargets();
-				GameController.Instance.HideTargetCircle();
+				MovementInteractionControl.Instance.HideTargetCircle();
 				if (WindowControl.Instance.CanOpenGenericWindow())
 				{
 					WindowControl.Instance.DoOpenGenericWindow();
@@ -197,7 +201,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 						num++;
 					}
 					string curr_NPC_display_name = component.creature_name.ToUpper();
-					string curr_NPC_combo_text = "(" + component.myCreatureModel.original.creatures_that_made_me_TRANSLATED[0] + " + " + component.myCreatureModel.original.creatures_that_made_me_TRANSLATED[1] + ")";
+					string curr_NPC_combo_text = "(" + component.myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[0] + " + " + component.myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[1] + ")";
 					GameController.Instance.NoteInteractingElement(component2.origin_chunkX, component2.origin_chunkZ, component2.origin_innerX, component2.origin_innerZ, component2.original_element_item, component2.original_element_rot);
 					DialogueControl.Instance.SetFocusNpc(main_target, curr_NPC_display_name, curr_NPC_combo_text, DialogueControl.focus_type_t.moving_npc);
 					DialogueControl.Instance.EnterDialogue(dictionary, 0, "ghost");
@@ -209,7 +213,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 				if (!component.IsTargettingPlayerOrMyCompanions(true, true))
 				{
 					GetComponent<CreatureBrain>().ClearAllTargets();
-					GameController.Instance.HideTargetCircle();
+					MovementInteractionControl.Instance.HideTargetCircle();
 					if (WindowControl.Instance.CanOpenGenericWindow())
 					{
 						WindowControl.Instance.DoOpenGenericWindow();
@@ -269,7 +273,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 							dictionary3.Add(num2, dictionary6);
 						}
 						string curr_NPC_display_name2 = component.creature_name.ToUpper();
-						string curr_NPC_combo_text2 = "(" + component.myCreatureModel.original.creatures_that_made_me_TRANSLATED[0] + " + " + component.myCreatureModel.original.creatures_that_made_me_TRANSLATED[1] + ")";
+						string curr_NPC_combo_text2 = "(" + component.myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[0] + " + " + component.myCreatureModel.GetComponent<LiteModel>().original.creatures_that_made_me_TRANSLATED[1] + ")";
 						string voice = component3.original_element_item.GetString("voice");
 						GameController.Instance.NoteInteractingElement(component3.origin_chunkX, component3.origin_chunkZ, component3.origin_innerX, component3.origin_innerZ, component3.original_element_item, component3.original_element_rot);
 						DialogueControl.Instance.SetFocusNpc(main_target, curr_NPC_display_name2, curr_NPC_combo_text2, DialogueControl.focus_type_t.moving_npc);
@@ -285,7 +289,7 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 				{
 					CompanionController.Instance.PressCompanionButton(component4.companion_struct.hatch_index);
 					GetComponent<CreatureBrain>().ClearAllTargets();
-					GameController.Instance.HideTargetCircle();
+					MovementInteractionControl.Instance.HideTargetCircle();
 					return;
 				}
 			}
@@ -296,7 +300,8 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 		}
 	}
 
-	public void CustomFixedUpdate()
+
+	public void TickBrain()
 	{
 		if (curr_state != state.attacking_target || GetComponent<SharedCreature>().isQuickTagging)
 		{
@@ -306,22 +311,20 @@ public class CreatureBrainLocalPlayer : MonoBehaviour, CreatureBrainInterface
 		if (main_target != null && main_target.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature)
 		{
 			SharedCreature component = main_target.GetComponent<SharedCreature>();
-			switch (component.brain_type)
+			if (component.brain_type == SharedCreature.brain_type_t.ghost)
 			{
-			case SharedCreature.brain_type_t.ghost:
 				return;
-			case SharedCreature.brain_type_t.guard:
+			}
+			if (component.brain_type == SharedCreature.brain_type_t.guard)
+			{
 				if (!component.IsTargettingPlayerOrMyCompanions(true, true))
 				{
 					return;
 				}
-				break;
-			case SharedCreature.brain_type_t.companion:
-				if (component.is_local_mob && main_target.GetComponent<CreatureBrainCompanion>().companion_struct != null)
-				{
-					return;
-				}
-				break;
+			}
+			else if (component.brain_type == SharedCreature.brain_type_t.companion && component.is_local_mob && main_target.GetComponent<CreatureBrainCompanion>().companion_struct != null)
+			{
+				return;
 			}
 		}
 		if (GetComponent<CreatureBrain>().main_target != null)

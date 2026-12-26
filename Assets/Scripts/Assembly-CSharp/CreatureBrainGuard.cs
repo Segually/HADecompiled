@@ -96,25 +96,12 @@ public class CreatureBrainGuard : MonoBehaviour, CreatureBrainInterface
 		}
 	}
 
-	public void CustomFixedUpdate()
-	{
-		if (curr_state == state.attacking_target)
-		{
-			CreatureBrain component = GetComponent<CreatureBrain>();
-			if (component.main_target != null && !component.main_target.GetComponent<PerkReceiver>().CheckPerkBoolApplied("Mobs Targetting Me Will Pause"))
-			{
-				component.AttackWhenPossible();
-			}
-		}
-	}
-
 	public void OnFallOffWorld()
 	{
 		bool flag = InventoryUtils.IsHeavenDimension(ZoneDataControl.Instance.curr_zonedata.house_item.item_name);
 		SharedCreature component = GetComponent<SharedCreature>();
 		if (flag)
 		{
-			component.Deload(true);
 			Object.Destroy(base.gameObject);
 		}
 		else
@@ -129,6 +116,20 @@ public class CreatureBrainGuard : MonoBehaviour, CreatureBrainInterface
 		{
 			GetComponent<CreatureBrain>().AddToFrontOfTargetList(hit_by);
 			curr_state = state.attacking_target;
+		}
+	}
+
+
+	public void TickBrain()
+	{
+		if (curr_state != state.attacking_target)
+		{
+			return;
+		}
+		CreatureBrain component = GetComponent<CreatureBrain>();
+		if (component.main_target != null && !component.main_target.GetComponent<PerkReceiver>().CheckPerkBoolApplied("Mobs Targetting Me Will Pause"))
+		{
+			component.AttackWhenPossible();
 		}
 	}
 }

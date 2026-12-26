@@ -800,4 +800,81 @@ public class InventoryUtils
 		}
 		return list2;
 	}
+
+	public struct graphic_text_pair
+	{
+		public Sprite graphic;
+
+		public string text;
+	}
+
+
+	public static graphic_text_pair GetGraphicTextPair(GameObject obj)
+	{
+		graphic_text_pair result = default(graphic_text_pair);
+		Interactable component = obj.GetComponent<Interactable>();
+		string text;
+		if (component == null)
+		{
+			text = "Take";
+			result.graphic = MovementInteractionControl.Instance.interact_take;
+		}
+		else
+		{
+			InventoryItem corresponding_item = component.corresponding_item;
+			if (corresponding_item == null || corresponding_item.Equals(null))
+			{
+				if (component.is_house_exit)
+				{
+					text = "Exit";
+					result.graphic = MovementInteractionControl.Instance.interact_enter;
+				}
+				else
+				{
+					text = "Use";
+					result.graphic = MovementInteractionControl.Instance.interact_use;
+				}
+			}
+			else if (UsesBasketId(corresponding_item) && corresponding_item.item_name != "Custom Statue")
+			{
+				if (corresponding_item.item_name == "Armor Display")
+				{
+					text = "Use";
+					result.graphic = MovementInteractionControl.Instance.interact_use;
+				}
+				else
+				{
+					text = "Open";
+					result.graphic = MovementInteractionControl.Instance.interact_open_Basket;
+				}
+			}
+			else if (!UsesBasketId(corresponding_item) && UsesShackId(corresponding_item.item_name))
+			{
+				text = "Enter";
+				result.graphic = MovementInteractionControl.Instance.interact_enter;
+			}
+			else if (!UsesBasketId(corresponding_item) && IsChairObject(corresponding_item.item_name))
+			{
+				text = "Sit";
+				result.graphic = MovementInteractionControl.Instance.interact_sit;
+			}
+			else if (!UsesBasketId(corresponding_item) && (corresponding_item.item_name == "Companion" || corresponding_item.item_name == "DEBUG-npc"))
+			{
+				text = "Speak";
+				result.graphic = MovementInteractionControl.Instance.interact_speak;
+			}
+			else if (UsesBasketId(corresponding_item) || corresponding_item.item_name == "Sign" || corresponding_item.item_name == "Merchant Sign" || corresponding_item.item_name == "Navpost" || corresponding_item.item_name == "Painting")
+			{
+				text = "Examine";
+				result.graphic = MovementInteractionControl.Instance.interact_examine;
+			}
+			else
+			{
+				text = "Use";
+				result.graphic = MovementInteractionControl.Instance.interact_use;
+			}
+		}
+		result.text = TranslationControl.Instance.TranslateGeneral(text, "PlayStyles");
+		return result;
+	}
 }

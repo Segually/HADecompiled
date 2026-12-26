@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Collections;
 
 public class MobControl : MonoBehaviour, OrderedStart
 {
@@ -35,15 +36,19 @@ public class MobControl : MonoBehaviour, OrderedStart
 
 	public Dictionary<string, GameObject> active_combatants = new Dictionary<string, GameObject>();
 
-	public List<string> my_claimed_creatures = new List<string>();
-
 	public skin_coloring[] skin_colors;
 
 	public Dictionary<string, MobFile> loaded_mob_files = new Dictionary<string, MobFile>();
 
 	public GameObject prefab_drop_no_model;
 
-	public List<CreatureStruct> creatures_to_request_next_step = new List<CreatureStruct>();
+	private const float min_dist = 4f;
+
+	private const float max_dist = 10f;
+
+	private const float min_scale = 1f;
+
+	private const float max_scale = 0.5f;
 
 	public void Start_0()
 	{
@@ -76,31 +81,38 @@ public class MobControl : MonoBehaviour, OrderedStart
 		return int.Parse(level_str);
 	}
 
-	public string ItemToMobFileName(InventoryItem item)
+	public string ItemToMobFileName(string item_name, string bandit_camp_name)
 	{
-		if (item.item_name == "Boss Spawner - Shindeon")
+		if (item_name == "Boss Spawner - Shindeon")
 		{
 			return "Shindeon";
 		}
-		if (item.item_name == "Boss Spawner - Yandeon")
+		if (item_name == "Boss Spawner - Yandeon")
 		{
 			return "Yandeon";
 		}
-		string text = item.item_name.Replace("Mob - ", "");
+		string text = item_name.Replace("Mob - ", "");
 		if (text == "Bandit Elite")
 		{
 			return "Elite Bandit";
 		}
-		if (text.Contains("BANDIT_FACTION"))
+		if (!text.Contains("BANDIT_FACTION") && !text.Contains("STORM_FACTION"))
 		{
-			BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance"));
-			if (banditCampInstanceByName == null)
-			{
-				return "Ratroach";
-			}
-			return BanditCampsControl.Instance.GetMobFromFaction(text, banditCampInstanceByName.biome_id);
+			return text;
 		}
-		return text;
+		BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(bandit_camp_name);
+		if (banditCampInstanceByName != null)
+		{
+			if (text.Contains("BANDIT_FACTION"))
+			{
+				return BanditCampsControl.Instance.GetMobFromFaction(text, banditCampInstanceByName.biome_id, "BANDIT_FACTION");
+			}
+			if (text.Contains("STORM_FACTION"))
+			{
+				return BanditCampsControl.Instance.GetMobFromFaction(text, banditCampInstanceByName.biome_id, "STORM_FACTION");
+			}
+		}
+		return "Ratroach";
 	}
 
 	public MobFile GetMobFile(string mob_file_name)
@@ -117,7 +129,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 		return loaded_mob_files[mob_file_name];
 	}
 
-	public CreatureStruct GetCreatureStructFromMobFile(string mob_file_name, ChunkData chunk_data, int innerX, int innerZ, InventoryItem item, int rot)
+	public CreatureStruct_ GetCreatureStructFromMobFile(string mob_file_name, ChunkData chunk_data, int innerX, int innerZ, InventoryItem item, int rot)
 	{
 		MobFile mobFile = GetMobFile(mob_file_name);
 		List<string> list = new List<string>();
@@ -126,7 +138,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 			string text = mobFile.Entries["creature_A"];
 			if (text == "BOSS_ANIMAL_A")
 			{
-				list.Add(BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetRandomizedBossEntry("BOSS_ANIMAL_A"));
+				list.Add(BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetData("BOSS_ANIMAL_A"));
 			}
 			else if (text == "BIOME_MOB_A")
 			{
@@ -142,7 +154,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 			string text2 = mobFile.Entries["creature_B"];
 			if (text2 == "BOSS_ANIMAL_B")
 			{
-				list.Add(BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetRandomizedBossEntry("BOSS_ANIMAL_B"));
+				list.Add(BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetData("BOSS_ANIMAL_B"));
 			}
 			else if (text2 == "BIOME_MOB_B")
 			{
@@ -168,16 +180,16 @@ public class MobControl : MonoBehaviour, OrderedStart
 		{
 			critterLevel_ = 1;
 		}
-		float critterSize_ = CreatureStruct.DEFAULT_CRITTER_SIZE;
+		float critterSize_ = CreatureStruct_.DEFAULT_CRITTER_SIZE;
 		if (mobFile.Entries.ContainsKey("size"))
 		{
 			string text4 = mobFile.Entries["size"].Trim();
 			if (!string.IsNullOrWhiteSpace(text4))
 			{
-				critterSize_ = ((!(text4 == "DEFAULT_CRITTER_SIZE")) ? float.Parse(text4, Startup.parse_culture) : ((float)CreatureStruct.DEFAULT_CRITTER_SIZE));
+				critterSize_ = ((!(text4 == "DEFAULT_CRITTER_SIZE")) ? float.Parse(text4, Startup.parse_culture) : ((float)CreatureStruct_.DEFAULT_CRITTER_SIZE));
 			}
 		}
-		SharedCreature.brain_type_t brain_type = CreatureStruct.DEFAULT_BRAIN_TYPE;
+		SharedCreature.brain_type_t brain_type = CreatureStruct_.DEFAULT_BRAIN_TYPE;
 		if (mobFile.Entries.ContainsKey("state"))
 		{
 			string text5 = mobFile.Entries["state"].Trim();
@@ -189,63 +201,71 @@ public class MobControl : MonoBehaviour, OrderedStart
 			{
 				brain_type = SharedCreature.brain_type_t.aggressive;
 			}
+			else if (text5 == "aggressive_perks")
+			{
+				brain_type = SharedCreature.brain_type_t.aggressive_perks;
+			}
+			else if (text5 == "ascendant")
+			{
+				brain_type = SharedCreature.brain_type_t.ascendant;
+			}
 			else if (text5 == "neutral")
 			{
 				brain_type = SharedCreature.brain_type_t.neutral;
 			}
 		}
-		float walk_speed_ = CreatureStruct.DEFAULT_WALK_SPEED;
+		float walk_speed_ = CreatureStruct_.DEFAULT_CREATURE_WALK_SPEED;
 		if (mobFile.Entries.ContainsKey("walk_speed"))
 		{
 			string text6 = mobFile.Entries["walk_speed"].Trim();
 			if (!string.IsNullOrWhiteSpace(text6))
 			{
-				walk_speed_ = ((!(text6 == "DEFAULT_WALK_SPEED")) ? float.Parse(mobFile.Entries["walk_speed"], Startup.parse_culture) : CreatureStruct.DEFAULT_WALK_SPEED);
+				walk_speed_ = ((!(text6 == "DEFAULT_CREATURE_WALK_SPEED")) ? float.Parse(mobFile.Entries["walk_speed"], Startup.parse_culture) : CreatureStruct_.DEFAULT_CREATURE_WALK_SPEED);
 			}
 		}
-		int hp_regen_ = CreatureStruct.DEFAULT_HP_REGEN;
+		int hp_regen_ = CreatureStruct_.DEFAULT_HP_REGEN;
 		if (mobFile.Entries.ContainsKey("hp_regen"))
 		{
 			string text7 = mobFile.Entries["hp_regen"].Trim();
 			if (!string.IsNullOrWhiteSpace(text7))
 			{
-				hp_regen_ = ((!(text7 == "DEFAULT_HP_REGEN")) ? int.Parse(mobFile.Entries["hp_regen"]) : CreatureStruct.DEFAULT_HP_REGEN);
+				hp_regen_ = ((!(text7 == "DEFAULT_HP_REGEN")) ? int.Parse(mobFile.Entries["hp_regen"]) : CreatureStruct_.DEFAULT_HP_REGEN);
 			}
 		}
-		int hp_max_ = CreatureStruct.DEFAULT_HP_MAX;
+		int hp_max_ = CreatureStruct_.DEFAULT_HP_MAX;
 		if (mobFile.Entries.ContainsKey("hp_max"))
 		{
 			string text8 = mobFile.Entries["hp_max"].Trim();
 			if (!string.IsNullOrWhiteSpace(text8))
 			{
-				hp_max_ = ((!(text8 == "DEFAULT_HP_MAX")) ? int.Parse(mobFile.Entries["hp_max"]) : CreatureStruct.DEFAULT_HP_MAX);
+				hp_max_ = ((!(text8 == "DEFAULT_HP_MAX")) ? int.Parse(mobFile.Entries["hp_max"]) : CreatureStruct_.DEFAULT_HP_MAX);
 			}
 		}
-		int hp_curr_ = CreatureStruct.DEFAULT_HP_CURR;
+		int hp_curr_ = CreatureStruct_.DEFAULT_HP_CURR;
 		if (mobFile.Entries.ContainsKey("hp_curr"))
 		{
 			string text9 = mobFile.Entries["hp_curr"].Trim();
 			if (!string.IsNullOrWhiteSpace(text9))
 			{
-				hp_curr_ = ((!(text9 == "DEFAULT_HP_CURR")) ? int.Parse(mobFile.Entries["hp_curr"]) : CreatureStruct.DEFAULT_HP_CURR);
+				hp_curr_ = ((!(text9 == "DEFAULT_HP_CURR")) ? int.Parse(mobFile.Entries["hp_curr"]) : CreatureStruct_.DEFAULT_HP_CURR);
 			}
 		}
-		float ai_lockon_range_ = CreatureStruct.DEFAULT_AI_LOCKON;
+		float ai_lockon_range_ = CreatureStruct_.DEFAULT_AI_LOCKON;
 		if (mobFile.Entries.ContainsKey("ai_lockon"))
 		{
 			string text10 = mobFile.Entries["ai_lockon"].Trim();
 			if (!string.IsNullOrWhiteSpace(text10))
 			{
-				ai_lockon_range_ = ((!(text10 == "DEFAULT_AI_LOCKON")) ? float.Parse(mobFile.Entries["ai_lockon"], Startup.parse_culture) : CreatureStruct.DEFAULT_AI_LOCKON);
+				ai_lockon_range_ = ((!(text10 == "DEFAULT_AI_LOCKON")) ? float.Parse(mobFile.Entries["ai_lockon"], Startup.parse_culture) : CreatureStruct_.DEFAULT_AI_LOCKON);
 			}
 		}
-		float wander_dist_ = CreatureStruct.DEFAULT_WANDER_DIST;
+		float wander_dist_ = CreatureStruct_.DEFAULT_WANDER_DIST;
 		if (mobFile.Entries.ContainsKey("wander_dist"))
 		{
 			string text11 = mobFile.Entries["wander_dist"].Trim();
 			if (!string.IsNullOrWhiteSpace(text11))
 			{
-				wander_dist_ = ((!(text11 == "DEFAULT_WANDER_DIST")) ? float.Parse(mobFile.Entries["wander_dist"], Startup.parse_culture) : CreatureStruct.DEFAULT_WANDER_DIST);
+				wander_dist_ = ((!(text11 == "DEFAULT_WANDER_DIST")) ? float.Parse(mobFile.Entries["wander_dist"], Startup.parse_culture) : CreatureStruct_.DEFAULT_WANDER_DIST);
 			}
 		}
 		InventoryItem inventoryItem = null;
@@ -255,7 +275,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 			ExtraInventoryData extraInventoryData = new ExtraInventoryData();
 			if (text12 == "BOSS_HELMET_MODEL")
 			{
-				text12 = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetRandomizedBossEntry("BOSS_HELMET_MODEL");
+				text12 = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetData("BOSS_HELMET_MODEL");
 			}
 			if (mobFile.Entries.ContainsKey("hat_paint"))
 			{
@@ -270,7 +290,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 			ExtraInventoryData extraInventoryData2 = new ExtraInventoryData();
 			if (text13 == "BOSS_ARMOR_MODEL")
 			{
-				text13 = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetRandomizedBossEntry("BOSS_ARMOR_MODEL");
+				text13 = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetData("BOSS_ARMOR_MODEL");
 			}
 			if (mobFile.Entries.ContainsKey("armor_paint"))
 			{
@@ -286,8 +306,8 @@ public class MobControl : MonoBehaviour, OrderedStart
 			if (text14 == "BOSS_WEAPON_MODEL")
 			{
 				BanditCampInstance banditCampInstanceByName = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance"));
-				text14 = banditCampInstanceByName.GetRandomizedBossEntry("BOSS_WEAPON_MODEL");
-				extraInventoryData3.SetShort("dual_wield", (banditCampInstanceByName.GetRandomizedBossEntry("BOSS_WEAPON_DUAL_WIELD") == "1") ? 1 : 0);
+				text14 = banditCampInstanceByName.GetData("BOSS_WEAPON_MODEL");
+				extraInventoryData3.SetShort("dual_wield", (banditCampInstanceByName.GetData("BOSS_WEAPON_DUAL_WIELD") == "1") ? 1 : 0);
 			}
 			if (mobFile.Entries.ContainsKey("hand_paint"))
 			{
@@ -295,13 +315,13 @@ public class MobControl : MonoBehaviour, OrderedStart
 			}
 			inventoryItem3 = new InventoryItem(text14, extraInventoryData3);
 		}
-		int respawn_seconds_ = CreatureStruct.DEFAULT_RESPAWN_SECONDS;
+		int respawn_seconds_ = CreatureStruct_.DEFAULT_RESPAWN_SECONDS;
 		if (mobFile.Entries.ContainsKey("respawn_seconds"))
 		{
 			string text15 = mobFile.Entries["respawn_seconds"].Trim();
 			if (!string.IsNullOrWhiteSpace(text15))
 			{
-				respawn_seconds_ = ((!(text15 == "DEFAULT_RESPAWN_SECONDS")) ? int.Parse(text15) : CreatureStruct.DEFAULT_RESPAWN_SECONDS);
+				respawn_seconds_ = ((!(text15 == "DEFAULT_RESPAWN_SECONDS")) ? int.Parse(text15) : CreatureStruct_.DEFAULT_RESPAWN_SECONDS);
 			}
 		}
 		string skin_mat_ = "";
@@ -309,13 +329,13 @@ public class MobControl : MonoBehaviour, OrderedStart
 		{
 			skin_mat_ = mobFile.Entries["skin_mat"].Trim();
 		}
-		int icon_id_ = CreatureStruct.DEFAULT_ICON_ID;
+		int icon_id_ = CreatureStruct_.DEFAULT_ICON_ID;
 		if (mobFile.Entries.ContainsKey("icon_id"))
 		{
 			string text16 = mobFile.Entries["icon_id"].Trim();
 			if (!string.IsNullOrWhiteSpace(text16))
 			{
-				icon_id_ = ((!(text16 == "DEFAULT_ICON_ID")) ? int.Parse(mobFile.Entries["icon_id"]) : CreatureStruct.DEFAULT_ICON_ID);
+				icon_id_ = ((!(text16 == "DEFAULT_ICON_ID")) ? int.Parse(mobFile.Entries["icon_id"]) : CreatureStruct_.DEFAULT_ICON_ID);
 			}
 		}
 		int spawn_offset_x = 0;
@@ -352,9 +372,18 @@ public class MobControl : MonoBehaviour, OrderedStart
 					creature_name_ = text19;
 					if (text19 == "BOSS_NAME")
 					{
-						creature_name_ = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetRandomizedBossEntry("BOSS_NAME");
+						creature_name_ = BanditCampsControl.Instance.GetBanditCampInstanceByName(item.GetString("bandit_camp_instance")).GetData("BOSS_NAME");
 					}
 				}
+			}
+		}
+		string perk_cast = "";
+		if (mobFile.Entries.ContainsKey("perk_cast"))
+		{
+			string text20 = mobFile.Entries["perk_cast"].Trim();
+			if (!string.IsNullOrWhiteSpace(text20))
+			{
+				perk_cast = text20;
 			}
 		}
 		if (inventoryItem == null)
@@ -369,7 +398,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 		{
 			inventoryItem3 = new InventoryItem("");
 		}
-		return new CreatureStruct(combat_name, list, critterLevel_, critterSize_, brain_type, walk_speed_, hp_regen_, hp_max_, hp_curr_, ai_lockon_range_, wander_dist_, inventoryItem, inventoryItem2, inventoryItem3, creature_name_, respawn_seconds_, skin_mat_, item, rot, icon_id_, chunk_data.zone, chunk_data.X, chunk_data.Z, innerX, innerZ, spawn_offset_x, spawn_offset_z);
+		return new CreatureStruct_(combat_name, list, critterLevel_, critterSize_, brain_type, walk_speed_, hp_regen_, hp_max_, hp_curr_, ai_lockon_range_, wander_dist_, inventoryItem, inventoryItem2, inventoryItem3, creature_name_, respawn_seconds_, skin_mat_, item, rot, icon_id_, chunk_data.zone, chunk_data.X, chunk_data.Z, innerX, innerZ, spawn_offset_x, spawn_offset_z, perk_cast);
 	}
 
 	private static MobFile ReadMobFile(string mob_file_name)
@@ -431,7 +460,6 @@ public class MobControl : MonoBehaviour, OrderedStart
 			}
 			else
 			{
-				component.Deload(true);
 				UnityEngine.Object.Destroy(value);
 			}
 		}
@@ -461,11 +489,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 				continue;
 			}
 			Combatant component = value.GetComponent<Combatant>();
-			if (component.is_dead || value == GameController.Instance.player || !value.activeInHierarchy || (!target_minerals && component.mob_type == Combatant.TYPE_T.mineral) || (!target_local_companions && component.mob_type == Combatant.TYPE_T.creature && value.GetComponent<SharedCreature>().is_local_mob && value.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion) || (!target_ratroaches && component.original_element_item.item_name == "Mob - Ratroach") || (!target_local_wolf_pack && component.mob_type == Combatant.TYPE_T.creature && value.GetComponent<SharedCreature>().is_local_mob && value.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.wolf_pack))
-			{
-				continue;
-			}
-			if (component.WithinHitbox(position, true))
+			if (!InvalidTarget(component, target_minerals, target_local_companions, target_ratroaches, target_local_wolf_pack) && component.WithinHitbox(position, true))
 			{
 				float num2 = Vector3.Distance(value.transform.position, position);
 				if (num2 < num)
@@ -476,15 +500,6 @@ public class MobControl : MonoBehaviour, OrderedStart
 			}
 		}
 		return result;
-	}
-
-	private void FixedUpdate()
-	{
-		if (GameServerConnector.Instance.FullyInGame() && creatures_to_request_next_step.Count != 0)
-		{
-			GameServerSender.Instance.SendTryClaimMobs(creatures_to_request_next_step);
-			creatures_to_request_next_step.Clear();
-		}
 	}
 
 	public void TrySpawnDrop(ItemCountPair drop_pair, Vector3 drop_pos)
@@ -536,13 +551,6 @@ public class MobControl : MonoBehaviour, OrderedStart
 		temp_drop.GetComponent<Collectible>().n_give = drop_pair.count;
 	}
 
-	public void SnapOverhead(RectTransform R, Vector3 pos)
-	{
-		Vector3 vector = Camera.main.WorldToViewportPoint(pos);
-		R.anchorMin = vector;
-		R.anchorMax = vector;
-	}
-
 	public void TryInstantiateMobMiniCluster(string minicreature_type, ChunkData chunk_data, int x, int z, InventoryItem item, int rot, ChunkObj chunkObj)
 	{
 		for (int i = 0; i < 3; i++)
@@ -568,288 +576,52 @@ public class MobControl : MonoBehaviour, OrderedStart
 				spawn_offset_z = 0;
 				break;
 			}
-			TryInstantiateMob(CreatureStruct.GenerateHiveMob(chunk_data, x, z, minicreature_type, item, rot, spawn_offset_x, spawn_offset_z), item, rot, chunkObj);
+			TryInstantiateMob_(CreatureStruct_.GenerateHiveMob(chunk_data, x, z, minicreature_type, item, rot, spawn_offset_x, spawn_offset_z), item, rot, chunkObj, LiteModel.context.creature_mob);
 		}
 	}
 
-	public CreatureStruct ObjToCreatureStruct(GameObject critter)
+	public CreatureStruct_ ObjToCreatureStruct(GameObject critter)
 	{
-		SharedCreature creature = critter.GetComponent<SharedCreature>();
-		Combatant combatant = critter.GetComponent<Combatant>();
-		List<string> parents = new List<string>();
-		foreach (string parent in creature.myCreatureModel.original.creatures_that_made_me) parents.Add(parent);
-		return new CreatureStruct(combatant.combat_name, parents, creature.level, combatant.scale, creature.brain_type, creature.walk_speed, creature.hp_regen, combatant.HP_max, (int)combatant.hp, creature.ai_lockon_range, creature.wander_dist, creature.hat_, creature.body_, creature.hand_, creature.creature_name, combatant.respawn_time, creature.base_skin_material, combatant.original_element_item, combatant.original_element_rot, creature.icon_id, combatant.origin_zone, combatant.origin_chunkX, combatant.origin_chunkZ, combatant.origin_innerX, combatant.origin_innerZ, combatant.spawn_offset_x, combatant.spawn_offset_z);
-	}
-
-	public void TryInstantiateMob(CreatureStruct request, InventoryItem origin_item, int origin_rot, ChunkObj chunkObj)
-	{
-		float x = (float)(request.original_element_chunkX * 10) + (float)request.original_element_innerX + (float)request.spawn_offset_x + 0.5f;
-		float z = (float)(request.original_element_chunkZ * 10) + (float)request.original_element_innerZ + (float)request.spawn_offset_z + 0.5f;
-		foreach (OccupiedSpace item in ChunkControl.Instance.GetBuildablesThatOverlapThisSpace(new Vector3(x, 0f, z)))
+		SharedCreature component = critter.GetComponent<SharedCreature>();
+		int level = component.level;
+		Combatant component2 = critter.GetComponent<Combatant>();
+		List<string> list = new List<string>();
+		foreach (string item in component.myCreatureModel.original.creatures_that_made_me)
 		{
-			if (item.layer != "flooring" && item.layer != "sub_flooring" && item.element.item != origin_item)
-			{
-				return;
-			}
+			list.Add(item);
 		}
-		if (origin_item.GetString("is_killGoal_mob") == "true")
-		{
-			string @string = origin_item.GetString("associated_quest_name");
-			short @short = origin_item.GetShort("associated_quest_step");
-			if (QuestControl.Instance.GetQuestProgress(@string) < @short || QuestControl.Instance.killGoal_mobs_killed.Contains(request.combat_name))
-			{
-				return;
-			}
-		}
-		else if (origin_item.HasActiveRespawn("mob_spawn"))
-		{
-			chunkObj.AddRespawnWatcher(request.original_element_innerX, request.original_element_innerZ, origin_item, origin_rot, "mob_spawn");
-			return;
-		}
-		if ((!(origin_item.GetString("bandit_camp_instance") != "") || !BanditCampsControl.Instance.GetBanditCampInstanceByName(origin_item.GetString("bandit_camp_instance")).flag_destroyed) && !active_combatants.ContainsKey(request.combat_name))
-		{
-			if (!GameServerConnector.Instance.FullyInGame())
-			{
-				SpawnLocalMob(request, new Vector3(x, 0f, z) + Vector3.up * 1.5f);
-			}
-			else
-			{
-				creatures_to_request_next_step.Add(request);
-			}
-		}
-	}
-
-	public GameObject SpawnLocalMob(CreatureStruct creature, Vector3 curr_pos)
-	{
-		GameObject hybridLite = CreatureMorpher.Instance.GetHybridLite(creature.creatures);
-		GameObject gameObject = CreateGenericCreature(creature_type_t.local_mob, hybridLite, curr_pos, creature.combat_name, creature.critterLevel, creature.critterSize, creature.walk_speed, creature.hp_curr, creature.hp_max, creature.hp_regen, creature.brain_type, creature.original_element_zone, creature.original_element_chunkX, creature.original_element_chunkZ, creature.original_element_innerX, creature.original_element_innerZ, creature.ai_lockon_range, creature.wander_dist, creature.creature_name, creature.hat_, creature.body_, creature.hand_, creature.respawn_seconds, creature.skin_mat, creature.original_element_item, creature.original_element_rot, creature.icon_id, true, creature.spawn_offset_x, creature.spawn_offset_z);
-		my_claimed_creatures.Add(creature.combat_name);
-		gameObject.GetComponent<SharedCreature>().ai_lockon_range = creature.ai_lockon_range;
-		gameObject.GetComponent<SharedCreature>().wander_dist = creature.wander_dist;
-		if (BreedControl.Instance.state_t != BreedControl.state.none)
-		{
-			ChunkControl.Instance.enable_on_accept.Add(gameObject);
-			gameObject.SetActive(false);
-		}
-		return gameObject;
-	}
-
-	public void SpawnNetMob(CreatureStruct creature, Vector3 curr_pos, string combat_id)
-	{
-		GameObject morph = CreatureMorpher.Instance.GetHybridLite(creature.creatures);
-		GameObject obj = CreateGenericCreature(creature_type_t.network_mob, morph, curr_pos, combat_id, creature.critterLevel, creature.critterSize, creature.walk_speed, creature.hp_curr, creature.hp_max, creature.hp_regen, creature.brain_type, creature.original_element_zone, creature.original_element_chunkX, creature.original_element_chunkZ, creature.original_element_innerX, creature.original_element_innerZ, creature.ai_lockon_range, creature.wander_dist, creature.creature_name, creature.hat_, creature.body_, creature.hand_, creature.respawn_seconds, creature.skin_mat, creature.original_element_item, creature.original_element_rot, creature.icon_id, false, creature.spawn_offset_x, creature.spawn_offset_z);
-		obj.name = "Net Mob";
+		CreatureBrain component3 = critter.GetComponent<CreatureBrain>();
+		string perk_cast = ((component3 != null) ? component3.perk_to_cast : "");
+		return new CreatureStruct_(component2.combat_name, list, level, component2.scale, component.brain_type, component.walk_speed_, component.hp_regen, component2.HP_max, (int)component2.hp, component.ai_lockon_range, component.wander_dist, component.hat_, component.body_, component.hand_, component.creature_name, component2.respawn_time, component.base_skin_material, component2.original_element_item, component2.original_element_rot, component.icon_id, component2.origin_zone, component2.origin_chunkX, component2.origin_chunkZ, component2.origin_innerX, component2.origin_innerZ, component2.spawn_offset_x, component2.spawn_offset_z, perk_cast);
 	}
 
 	public GameObject SpawnCompanion(Vector3 pos, ActiveCompanion companion)
 	{
-		List<string> creatures = new List<string>();
-		creatures.Add(companion.creature_A);
-		creatures.Add(companion.creature_B);
-		int icon = CompanionController.WaitIconIdToStateIconId(companion.wait_icon);
-		GameObject morph = CreatureMorpher.Instance.GetHybridLite(creatures, null);
-		morph.GetComponent<LiteModel>().animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
-		GameObject obj = CreateGenericCreature(creature_type_t.local_companion, morph, pos, companion.combat_name, companion.level, 1f, 0.053549998f, 1, 1, 0, SharedCreature.brain_type_t.companion, "", 0, 0, 0, 0, 3.8f, 0f, companion.companion_name, companion.hat_, companion.body_, companion.hand_, 0, "", new InventoryItem(""), 0, icon, true, 0, 0);
-		obj.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
-		int hp = obj.GetComponent<Combatant>().HP_max;
-		obj.GetComponent<Combatant>().hp = hp;
-		obj.name = "Companion-Obj";
-		companion.obj = obj;
-		obj.GetComponent<CreatureBrainCompanion>().companion_struct = companion;
-		return obj;
+		List<string> list = new List<string>();
+		list.Add(companion.creature_A);
+		list.Add(companion.creature_B);
+		int icon_id = CompanionController.WaitIconIdToStateIconId(companion.wait_icon);
+		GameObject gameObject = CreateGenericCreature_(list, creature_type_t.local_companion, pos, companion.combat_name, companion.level, 1f, MovementInteractionControl.player_walk_speed_BASE * 1.05f, 1, 1, 0, SharedCreature.brain_type_t.companion, "", 0, 0, 0, 0, 3.8f, 0f, companion.companion_name, companion.hat_, companion.body_, companion.hand_, 0, "", new InventoryItem(""), 0, icon_id, 0, 0, "", LiteModel.context.creature_companion);
+		gameObject.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
+		int hP_max = gameObject.GetComponent<Combatant>().HP_max;
+		gameObject.GetComponent<Combatant>().hp = hP_max;
+		gameObject.name = "Companion-Obj";
+		companion.obj = gameObject;
+		gameObject.GetComponent<CreatureBrainCompanion>().companion_struct = companion;
+		return gameObject;
 	}
 
-	public void SpawnOtherPlayer(OnlinePlayer player, OnlinePlayerData playerdata)
+	public void SpawnMainPlayer(List<string> parent_creatures, Vector3 position, string combat_name)
 	{
-		GameObject morph = CreatureMorpher.Instance.GetHybridLite(playerdata.creatures);
-		player.obj = CreateGenericCreature(creature_type_t.network_player, morph, playerdata.at, player.username_lower, playerdata.level, 1f, 0.051f, playerdata.hp, playerdata.hp_max, playerdata.hp_regen, (SharedCreature.brain_type_t)2, "", 0, 0, 0, 0, 0f, 0f, "", playerdata.hat_, playerdata.body_, playerdata.hand_, 0, "", new InventoryItem(""), 0, 0, false, 0, 0);
-		SharedCreature creature = player.obj.GetComponent<SharedCreature>();
-		creature.SetMoveTo(playerdata.to);
-		creature.SnapSpotterRotation(playerdata.rot);
-		if (playerdata.sitting_in_chair != "") creature.TrySitInChairObj(playerdata.sitting_in_chair);
-		if (WindowControl.Instance.ShouldRecreateOverheads()) creature.CreateMultiplayerDisplay(player.username_punctuated, creature.level);
-	}
-
-	public void SpawnMainPlayer(GameObject morph, Vector3 position, string combat_name)
-	{
-		GameController instance = GameController.Instance;
-		instance.player = CreateGenericCreature(creature_type_t.local_player, morph, position + Vector3.up * SharedCreature.H, combat_name, GameController.Instance.playerLevel, 1f, 0.051f, 1, 1, 0, SharedCreature.brain_type_t.local_player, "", 0, 0, 0, 0, 0f, 0f, "", new InventoryItem(""), new InventoryItem(""), new InventoryItem(""), 0, "", new InventoryItem(""), 0, 0, true, 0, 0);
+		GameController.Instance.player = CreateGenericCreature_(parent_creatures, creature_type_t.local_player, position, combat_name, GameController.Instance.playerLevel, 1f, MovementInteractionControl.player_walk_speed_BASE, 1, 1, 0, SharedCreature.brain_type_t.local_player, "", 0, 0, 0, 0, 0f, 0f, "", new InventoryItem(""), new InventoryItem(""), new InventoryItem(""), 0, "", new InventoryItem(""), 0, 0, 0, 0, "", LiteModel.context.creature_player);
 		GameController.Instance.player.GetComponent<SharedCreature>().ReCalcHpMaxAndHpRegen();
 		int hP_max = GameController.Instance.player.GetComponent<Combatant>().HP_max;
 		GameController.Instance.player.GetComponent<Combatant>().hp = hP_max;
 		GameController.Instance.player.name = "PlayerObject";
 		if (PlayerData.Instance.GetGlobalShort("dev_mode") == 1)
 		{
-			float num = GameController.Instance.player.GetComponent<SharedCreature>().walk_speed;
-			GameController.Instance.player.GetComponent<SharedCreature>().walk_speed = num * ConsoleControl.auto_sprint_speed;
+			GameController.Instance.player.GetComponent<SharedCreature>().walk_speed_ = MovementInteractionControl.player_walk_speed_BASE * ConsoleControl.auto_sprint_speed;
 		}
-	}
-
-	private GameObject CreateGenericCreature(creature_type_t creature_type, GameObject morph, Vector3 curr_pos, string combat_name, int critterLevel, float critterSize, float walk_speed, int hp_curr, int hp_max, int hp_regen, SharedCreature.brain_type_t brain_type, string origin_zone, int origin_chunkX, int origin_chunkZ, int origin_innerX, int origin_innerZ, float ai_lockon_range, float wander_dist, string creature_name, InventoryItem hat, InventoryItem body, InventoryItem hand, int respawn_secs, string skin_mat, InventoryItem original_element_item, int original_element_rot, int icon_id, bool is_local_mob, int spawn_offset_x, int spawn_offset_z)
-	{
-		GameObject original;
-		switch (creature_type)
-		{
-		case creature_type_t.local_mob:
-		case creature_type_t.local_player:
-		case creature_type_t.local_companion:
-			original = GameController.Instance.type_creature;
-			break;
-		case creature_type_t.network_mob:
-		case creature_type_t.network_player:
-			original = GameServerInterface.Instance.prefab_online_player;
-			break;
-		default:
-			return null;
-		}
-		GameObject gameObject = UnityEngine.Object.Instantiate(original);
-		gameObject.GetComponent<SharedCreature>().Init();
-		gameObject.GetComponent<Combatant>().Init();
-		gameObject.GetComponent<SharedCreature>().myCreatureModel = morph.GetComponent<LiteModel>();
-		morph.transform.SetParent(gameObject.transform.Find("model goes here"));
-		morph.transform.localPosition = Vector3.zero;
-		morph.transform.localRotation = Quaternion.identity;
-		gameObject.GetComponent<SharedCreature>().SetMoveTo(curr_pos);
-		gameObject.GetComponent<SharedCreature>().myCreatureModel.StartAnimation(0);
-		gameObject.GetComponent<SharedCreature>().default_size = critterSize;
-		gameObject.GetComponent<SharedCreature>().UpdateSize();
-		if (creature_type == creature_type_t.network_mob || creature_type == creature_type_t.local_mob)
-		{
-			if (critterSize >= 2f)
-			{
-				gameObject.GetComponent<SharedCreature>().myCreatureModel.animation_choppiness = GraphicsControl.Instance.SpecialAnimationChoppiness();
-			}
-			else if (critterSize < 0.5f)
-			{
-				gameObject.GetComponent<SharedCreature>().myCreatureModel.animation_choppiness = 8;
-			}
-		}
-		gameObject.GetComponent<Combatant>().combat_name = combat_name;
-		if (!active_combatants.ContainsKey(combat_name))
-		{
-			active_combatants.Add(combat_name, gameObject);
-		}
-		gameObject.transform.position = curr_pos;
-		gameObject.GetComponent<SharedCreature>().SnapSpotterRotation(gameObject.transform.rotation);
-		gameObject.GetComponent<SharedCreature>().walk_speed = walk_speed;
-		gameObject.GetComponent<SharedCreature>().level = ((critterLevel < 2) ? 1 : critterLevel);
-		gameObject.GetComponent<Combatant>().HP_max = hp_max;
-		gameObject.GetComponent<Combatant>().hp = hp_curr;
-		gameObject.GetComponent<SharedCreature>().hp_regen = hp_regen;
-		gameObject.GetComponent<SharedCreature>().StartRegenHealth();
-		gameObject.GetComponent<Combatant>().respawn_time = respawn_secs;
-		gameObject.GetComponent<SharedCreature>().brain_type = brain_type;
-		SharedCreature component = gameObject.GetComponent<SharedCreature>();
-		if (is_local_mob)
-		{
-			component.is_local_mob = true;
-			CreatureBrain creatureBrain = null;
-			switch (brain_type)
-			{
-			case SharedCreature.brain_type_t.local_player:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainLocalPlayer>());
-				break;
-			case SharedCreature.brain_type_t.aggressive:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainAggressive>());
-				break;
-			case SharedCreature.brain_type_t.neutral:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainNeutral>());
-				break;
-			case SharedCreature.brain_type_t.fearful:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainFearful>());
-				break;
-			case SharedCreature.brain_type_t.companion:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainCompanion>());
-				break;
-			case SharedCreature.brain_type_t.guard:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainGuard>());
-				break;
-			case SharedCreature.brain_type_t.wolf_pack:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainWolfPack>());
-				break;
-			case SharedCreature.brain_type_t.ghost:
-				creatureBrain = gameObject.AddComponent<CreatureBrain>();
-				creatureBrain.SetDefaultBrain(gameObject.AddComponent<CreatureBrainGhost>());
-				break;
-			}
-			if (creatureBrain != null)
-			{
-				creatureBrain.custom_brain.Init();
-				creatureBrain.RestartThinking();
-			}
-		}
-		else
-		{
-			component.is_local_mob = false;
-		}
-		if (creature_type < creature_type_t.network_player && creature_type != creature_type_t.local_player)
-		{
-			gameObject.GetComponent<Combatant>().SetOrigin(origin_zone, origin_chunkX, origin_chunkZ, origin_innerX, origin_innerZ);
-			gameObject.GetComponent<Combatant>().original_element_item = original_element_item;
-			gameObject.GetComponent<Combatant>().original_element_rot = original_element_rot;
-			gameObject.GetComponent<Combatant>().spawn_offset_x = spawn_offset_x;
-			gameObject.GetComponent<Combatant>().spawn_offset_z = spawn_offset_z;
-			gameObject.GetComponent<SharedCreature>().ai_lockon_range = ai_lockon_range;
-			gameObject.GetComponent<SharedCreature>().wander_dist = wander_dist;
-			LiteModel myCreatureModel = gameObject.GetComponent<SharedCreature>().myCreatureModel;
-			if (myCreatureModel.original.creatures_that_made_me.Count >= 2)
-			{
-				Color creature_name_col = ((icon_id == 2 || icon_id == 3) ? CompanionController.Instance.GetTextColorFromIcon(icon_id) : Instance.GetOverheadNameColor(myCreatureModel.original.creatures_that_made_me[0] + myCreatureModel.original.creatures_that_made_me[1]));
-				if (creature_name == "[TRANSLATE]")
-				{
-					bool num = myCreatureModel.original.creatures_that_made_me[0] == myCreatureModel.original.creatures_that_made_me[1];
-					creature_name = myCreatureModel.original.creatures_that_made_me_TRANSLATED[0];
-					if (!num)
-					{
-						creature_name = creature_name + " " + myCreatureModel.original.creatures_that_made_me_TRANSLATED[1];
-					}
-					if (critterSize < 0.9f)
-					{
-						creature_name = "Tiny " + creature_name;
-					}
-					else if (critterSize >= 2f && critterSize < 3f)
-					{
-						creature_name = "Big " + creature_name;
-					}
-					else if (critterSize >= 3f)
-					{
-						creature_name = "Giant " + creature_name;
-					}
-				}
-				gameObject.GetComponent<SharedCreature>().AssignOverheadName(creature_name, creature_name_col);
-				gameObject.GetComponent<SharedCreature>().icon_id = icon_id;
-				gameObject.GetComponent<SharedCreature>().RedrawLevelDisplay();
-			}
-		}
-		if (!Startup.StringNullOrWhitespace(skin_mat))
-		{
-			gameObject.GetComponent<SharedCreature>().base_skin_material = skin_mat;
-			gameObject.GetComponent<SharedCreature>().UpdateSkinMaterial();
-		}
-		if (hat.item_name != "")
-		{
-			gameObject.GetComponent<SharedCreature>().hat_ = hat;
-		}
-		if (body.item_name != "")
-		{
-			gameObject.GetComponent<SharedCreature>().body_ = body;
-		}
-		if (hand.item_name != "")
-		{
-			gameObject.GetComponent<SharedCreature>().hand_ = hand;
-		}
-		if (hat.item_name != "" || body.item_name != "" || hand.item_name != "")
-		{
-			gameObject.GetComponent<SharedCreature>().OnEquipmentChanged();
-		}
-		return gameObject;
 	}
 
 	public static void PlaceMob(int x, int z, ChunkData chunk_data, float depth, bool on_converter = false)
@@ -934,7 +706,7 @@ public class MobControl : MonoBehaviour, OrderedStart
 		foreach (KeyValuePair<string, GameObject> active_combatant in active_combatants)
 		{
 			GameObject value = active_combatant.Value;
-			if ((keep_player && GameController.Instance.player != null && value == GameController.Instance.player) || (value.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature && value.GetComponent<SharedCreature>().is_local_mob && value.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion) || (keep_net_players && GameServerInterface.Instance.nearby_players.ContainsKey(active_combatant.Key)))
+			if ((keep_player && GameController.Instance.player != null && value == GameController.Instance.player) || (value.GetComponent<Combatant>().mob_type == Combatant.TYPE_T.creature && value.GetComponent<SharedCreature>().is_local_mob && value.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion))
 			{
 				continue;
 			}
@@ -943,11 +715,6 @@ public class MobControl : MonoBehaviour, OrderedStart
 		foreach (string item in list)
 		{
 			GameObject gameObject = active_combatants[item];
-			SharedCreature component = gameObject.GetComponent<SharedCreature>();
-			if (component != null && component.is_local_mob)
-			{
-				gameObject.GetComponent<SharedCreature>().Deload(send_deloads);
-			}
 			gameObject.GetComponent<Combatant>().Delete();
 			UnityEngine.Object.Destroy(gameObject);
 		}
@@ -1010,5 +777,328 @@ public class MobControl : MonoBehaviour, OrderedStart
 			return SharedCreature.brain_type_t.neutral;
 		}
 		return SharedCreature.brain_type_t.fearful;
+	}
+
+
+	private string BuildTranslatedOverheadName(LiteModel model, float critterSize)
+	{
+		if (model == null || model.original == null || model.original.creatures_that_made_me == null || model.original.creatures_that_made_me_TRANSLATED == null || model.original.creatures_that_made_me.Count < 2 || model.original.creatures_that_made_me_TRANSLATED.Count < 2)
+		{
+			return "???";
+		}
+		string text = ((!(model.original.creatures_that_made_me[0] == model.original.creatures_that_made_me[1])) ? (model.original.creatures_that_made_me_TRANSLATED[0] + " " + model.original.creatures_that_made_me_TRANSLATED[1]) : model.original.creatures_that_made_me_TRANSLATED[0]);
+		if (critterSize < 0.9f)
+		{
+			return "Tiny " + text;
+		}
+		if (critterSize >= 3f)
+		{
+			return "Giant " + text;
+		}
+		if (critterSize >= 2f)
+		{
+			return "Big " + text;
+		}
+		return text;
+	}
+
+
+	private IEnumerator RefreshOverheadNameWhenReady(SharedCreature sharedCreature, LiteModel model, float critterSize, Color creatureCol)
+	{
+		while (model != null && !model.visuals_ready)
+		{
+			yield return null;
+		}
+		if (!(sharedCreature == null) && !(model == null))
+		{
+			sharedCreature.AssignOverheadName(BuildTranslatedOverheadName(model, critterSize), creatureCol);
+			sharedCreature.RedrawCreatureText();
+		}
+	}
+
+
+	public bool HasMobFile(string item_name)
+	{
+		return item_name.Contains("Mob - ") && item_name != "Mob - Tiny" && item_name != "Mob - Normal" && item_name != "Mob - Big" && item_name != "Mob - Giant";
+	}
+
+
+	public bool InvalidTarget(Combatant combatant, bool target_minerals, bool target_local_companions, bool target_ratroaches, bool target_local_wolf_pack)
+	{
+		if (combatant.is_dead || combatant.gameObject == GameController.Instance.player || !combatant.gameObject.activeInHierarchy)
+		{
+			return true;
+		}
+		if (!target_minerals && combatant.mob_type == Combatant.TYPE_T.mineral)
+		{
+			return true;
+		}
+		if (!target_local_companions && combatant.mob_type == Combatant.TYPE_T.creature && combatant.gameObject.GetComponent<SharedCreature>().is_local_mob && combatant.gameObject.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.companion)
+		{
+			return true;
+		}
+		if (!target_ratroaches && combatant.original_element_item.item_name == "Mob - Ratroach")
+		{
+			return true;
+		}
+		if (!target_local_wolf_pack && combatant.mob_type == Combatant.TYPE_T.creature && combatant.gameObject.GetComponent<SharedCreature>().is_local_mob && combatant.gameObject.GetComponent<SharedCreature>().brain_type == SharedCreature.brain_type_t.wolf_pack)
+		{
+			return true;
+		}
+		return false;
+	}
+
+
+	public void SnapOverheadGeneric(RectTransform r, Vector3 worldPos, float up_shift = 0f, bool distance_scale = true)
+	{
+		Canvas gui_canvas = WindowControl.Instance.gui_canvas;
+		RectTransform rect = (RectTransform)gui_canvas.transform;
+		Camera main = Camera.main;
+		Camera worldCamera = gui_canvas.worldCamera;
+		if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.third_person && distance_scale)
+		{
+			float num = Vector3.Distance(worldPos, CameraAnglesControl.Instance.follow_position);
+			if (num > 10f)
+			{
+				r.anchoredPosition = Vector2.one * 999f;
+				return;
+			}
+			float num2 = Mathf.Clamp01((num - 4f) / 6f);
+			r.localScale = (num2 * -0.5f + 1f) * Vector3.one;
+		}
+		Vector3 vector = main.WorldToScreenPoint(worldPos);
+		if (vector.z > 0f)
+		{
+			Vector2 localPoint;
+			if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, vector, worldCamera, out localPoint))
+			{
+				localPoint.y += up_shift;
+				r.anchoredPosition = localPoint;
+			}
+		}
+		else
+		{
+			r.anchoredPosition = Vector2.one * 999f;
+		}
+	}
+
+
+	public void SnapOverheadCreature(float raw_creature_scale, Vector3 torso_pos, RectTransform r, float top_down_up_shift_typical)
+	{
+		float num = ((raw_creature_scale <= 1f) ? 1f : ((raw_creature_scale - 1f) * 0.5f + 1f));
+		Vector3 worldPos = Vector3.zero;
+		float up_shift = 0f;
+		if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.third_person)
+		{
+			worldPos = torso_pos + Vector3.up * 0.75f * num;
+		}
+		else if (CameraAnglesControl.Instance.curr_camera_mode_ == CameraAnglesControl.camera_mode.top_down)
+		{
+			worldPos = torso_pos;
+			up_shift = num * top_down_up_shift_typical;
+		}
+		SnapOverheadGeneric(r, worldPos, up_shift);
+	}
+
+
+	public void TryInstantiateMob_(CreatureStruct_ request, InventoryItem origin_item, int origin_rot, ChunkObj chunkObj, LiteModel.context model_context)
+	{
+		int original_element_chunkX = request.original_element_chunkX;
+		int original_element_chunkZ = request.original_element_chunkZ;
+		int original_element_innerX = request.original_element_innerX;
+		int original_element_innerZ = request.original_element_innerZ;
+		float x = (float)(original_element_chunkX * 10) + (float)original_element_innerX + (float)request.spawn_offset_x + 0.5f;
+		float z = (float)(original_element_chunkZ * 10) + (float)original_element_innerZ + (float)request.spawn_offset_z + 0.5f;
+		foreach (OccupiedSpace item in ChunkControl.Instance.GetBuildablesThatOverlapThisSpace(new Vector3(x, 0f, z)))
+		{
+			if (item.layer != "flooring" && item.layer != "sub_flooring" && !(item.element.item == origin_item))
+			{
+				return;
+			}
+		}
+		if (origin_item.GetString("is_killGoal_mob") == "true")
+		{
+			string @string = origin_item.GetString("associated_quest_name");
+			int @short = origin_item.GetShort("associated_quest_step");
+			if (QuestControl.Instance.GetQuestProgress(@string) < @short)
+			{
+				return;
+			}
+			if (QuestControl.Instance.killGoal_mobs_killed.Contains(request.combat_name))
+			{
+				return;
+			}
+		}
+		else if (origin_item.HasActiveRespawn("mob_spawn"))
+		{
+			chunkObj.AddRespawnWatcher(request.original_element_innerX, request.original_element_innerZ, origin_item, origin_rot, "mob_spawn");
+			return;
+		}
+		string string2 = origin_item.GetString("bandit_camp_instance");
+		if (string2 != "" && BanditCampsControl.Instance.GetBanditCampInstanceByName(string2).flag_destroyed)
+		{
+			return;
+		}
+		if (!active_combatants.ContainsKey(request.combat_name))
+		{
+			SpawnLocalMob_(request, new Vector3(x, 0f, z) + Vector3.up * 1.5f, model_context);
+		}
+	}
+
+
+	public GameObject SpawnLocalMob_(CreatureStruct_ creature, Vector3 curr_pos, LiteModel.context model_context)
+	{
+		GameObject gameObject = CreateGenericCreature_(creature.creatures, creature_type_t.local_mob, curr_pos, creature.combat_name, creature.critterLevel, creature.critterSize, creature.walk_speed_, creature.hp_curr, creature.hp_max, creature.hp_regen, creature.brain_type, creature.original_element_zone, creature.original_element_chunkX, creature.original_element_chunkZ, creature.original_element_innerX, creature.original_element_innerZ, creature.ai_lockon_range, creature.wander_dist, creature.creature_name, creature.hat_, creature.body_, creature.hand_, creature.respawn_seconds, creature.skin_mat, creature.original_element_item, creature.original_element_rot, creature.icon_id, creature.spawn_offset_x, creature.spawn_offset_z, creature.perk_cast, model_context);
+		gameObject.GetComponent<SharedCreature>().ai_lockon_range = creature.ai_lockon_range;
+		gameObject.GetComponent<SharedCreature>().wander_dist = creature.wander_dist;
+		if (BreedControl.Instance.state_t != 0)
+		{
+			ChunkControl.Instance.enable_on_accept.Add(gameObject);
+			gameObject.SetActive(false);
+		}
+		return gameObject;
+	}
+
+
+	private GameObject CreateGenericCreature_(List<string> parent_strings, creature_type_t creature_type, Vector3 curr_pos, string combat_name, int critterLevel, float critterSize, float walk_speed, int hp_curr, int hp_max, int hp_regen, SharedCreature.brain_type_t brain_type, string origin_zone, int origin_chunkX, int origin_chunkZ, int origin_innerX, int origin_innerZ, float ai_lockon_range, float wander_dist, string creature_name, InventoryItem hat, InventoryItem body, InventoryItem hand, int respawn_secs, string skin_mat, InventoryItem original_element_item, int original_element_rot, int icon_id, int spawn_offset_x, int spawn_offset_z, string perk_cast, LiteModel.context model_context)
+	{
+		GameObject gameObject = CreatureMorpher.Instance.GetHybridLite_(parent_strings, model_context, false, false);
+		if (creature_type != creature_type_t.local_mob && creature_type != creature_type_t.local_player && creature_type != creature_type_t.local_companion)
+		{
+			return null;
+		}
+		GameObject gameObject2 = UnityEngine.Object.Instantiate(GameController.Instance.type_creature);
+		SharedCreature component = gameObject2.GetComponent<SharedCreature>();
+		component.Init();
+		gameObject2.GetComponent<Combatant>().Init();
+		component.myCreatureModel = gameObject.GetComponent<LiteModel>();
+		gameObject.transform.SetParent(gameObject2.transform.Find("model goes here"));
+		CreatureMorpherUtils.Instance.SetLocalHeight(gameObject, Vector3.zero);
+		gameObject.transform.localRotation = Quaternion.identity;
+		component.SetMoveTo(curr_pos);
+		component.myCreatureModel.StartAnimation(0);
+		component.default_size = critterSize;
+		component.UpdateSize();
+		Combatant component2 = gameObject2.GetComponent<Combatant>();
+		component2.combat_name = combat_name;
+		if (!active_combatants.ContainsKey(combat_name))
+		{
+			active_combatants.Add(combat_name, gameObject2);
+		}
+		gameObject2.transform.position = curr_pos;
+		component.SnapSpotterRotation(gameObject2.transform.rotation);
+		component.walk_speed_ = walk_speed;
+		component.level = ((critterLevel < 2) ? 1 : critterLevel);
+		component2.HP_max = hp_max;
+		component2.hp = hp_curr;
+		component.hp_regen = hp_regen;
+		component.StartRegenHealth();
+		component2.respawn_time = respawn_secs;
+		component.brain_type = brain_type;
+		component.is_local_mob = true;
+		switch (brain_type)
+		{
+		case SharedCreature.brain_type_t.local_player:
+			AddCreatureBrain<CreatureBrainLocalPlayer>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.aggressive:
+			AddCreatureBrain<CreatureBrainAggressive>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.neutral:
+			AddCreatureBrain<CreatureBrainNeutral>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.fearful:
+			AddCreatureBrain<CreatureBrainFearful>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.companion:
+			AddCreatureBrain<CreatureBrainCompanion>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.guard:
+			AddCreatureBrain<CreatureBrainGuard>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.wolf_pack:
+			AddCreatureBrain<CreatureBrainWolfPack>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.ghost:
+			AddCreatureBrain<CreatureBrainGhost>(gameObject2, null);
+			break;
+		case SharedCreature.brain_type_t.aggressive_perks:
+			AddCreatureBrain<CreatureBrainAggressivePerks>(gameObject2, perk_cast);
+			break;
+		case SharedCreature.brain_type_t.ascendant:
+			AddCreatureBrain<CreatureBrainAscendant>(gameObject2, perk_cast);
+			break;
+		}
+		if (creature_type != creature_type_t.local_player)
+		{
+			component2.SetOrigin(origin_zone, origin_chunkX, origin_chunkZ, origin_innerX, origin_innerZ);
+			component2.original_element_item = original_element_item;
+			component2.original_element_rot = original_element_rot;
+			component2.spawn_offset_x = spawn_offset_x;
+			component2.spawn_offset_z = spawn_offset_z;
+			component.ai_lockon_range = ai_lockon_range;
+			component.wander_dist = wander_dist;
+			LiteModel model = component.myCreatureModel;
+			if (model.original.creatures_that_made_me.Count > 1)
+			{
+				Color creature_name_col = (((icon_id & -2) == 2) ? CompanionController.Instance.GetTextColorFromIcon(icon_id) : Instance.GetOverheadNameColor(model.original.creatures_that_made_me[0] + model.original.creatures_that_made_me[1]));
+				string creature_name2 = creature_name;
+				if (creature_name == "[TRANSLATE]")
+				{
+					creature_name2 = (model.visuals_ready ? BuildTranslatedOverheadName(model, critterSize) : "???");
+				}
+				component.AssignOverheadName(creature_name2, creature_name_col);
+				component.icon_id = icon_id;
+				component.RedrawLevelDisplay();
+				if (creature_name == "[TRANSLATE]" && !model.visuals_ready)
+				{
+					StartCoroutine(RefreshOverheadNameWhenReady(component, model, critterSize, creature_name_col));
+				}
+			}
+		}
+		if (!Startup.StringNullOrWhitespace(skin_mat))
+		{
+			component.base_skin_material = skin_mat;
+			component.UpdateSkinMaterial();
+		}
+		if (hat != null)
+		{
+			if (hat.item_name != "")
+			{
+				component.hat_ = hat;
+			}
+			if (body != null)
+			{
+				if (body.item_name != "")
+				{
+					component.body_ = body;
+				}
+				if (hand != null)
+				{
+					if (hand.item_name != "")
+					{
+						component.hand_ = hand;
+					}
+					if (hat.item_name != "" || body.item_name != "" || hand.item_name != "")
+					{
+						component.OnEquipmentChanged();
+					}
+				}
+			}
+		}
+		return gameObject2;
+	}
+
+	private void AddCreatureBrain<T>(GameObject creature, string perk_cast) where T : MonoBehaviour, CreatureBrainInterface
+	{
+		CreatureBrain creatureBrain = creature.AddComponent<CreatureBrain>();
+		T default_brain = creature.AddComponent<T>();
+		if (perk_cast != null)
+		{
+			creatureBrain.perk_to_cast = perk_cast;
+		}
+		creatureBrain.SetDefaultBrain(default_brain);
+		creatureBrain.custom_brain.Init();
+		creatureBrain.RestartThinking();
 	}
 }

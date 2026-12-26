@@ -12,11 +12,11 @@ public class screenshot_pair
 
 	public bool obj_created;
 
-	public string paint_str;
+	public string paint_str = "";
 
-	public string stamp_str;
+	public string stamp_str = "";
 
-	public string paint_layout_item;
+	public string paint_layout_item = "";
 
 	public Color glowCol;
 

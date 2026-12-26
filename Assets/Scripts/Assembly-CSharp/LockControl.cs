@@ -8,7 +8,8 @@ public class LockControl : MonoBehaviour, OrderedStart
 		create_password = 1,
 		unlock_container = 2,
 		unlock_house = 3,
-		unlock_musicbox = 4
+		unlock_musicbox = 4,
+		unlock_gate = 5
 	}
 
 	public static LockControl Instance;
@@ -43,7 +44,7 @@ public class LockControl : MonoBehaviour, OrderedStart
 			{
 				return;
 			}
-			WindowPrefabsControl.Instance.GetTextLegacy("Locked_screen", "entry" + lock_iterator).text = input.ToString() ?? "";
+			WindowPrefabsControl.Instance.GetText("Locked_screen", "entry" + lock_iterator).text = input.ToString() ?? "";
 			lock_iterator++;
 			if (lock_iterator != 5)
 			{
@@ -52,18 +53,18 @@ public class LockControl : MonoBehaviour, OrderedStart
 			string text = "";
 			for (int i = 0; i < 5; i++)
 			{
-				text += WindowPrefabsControl.Instance.GetTextLegacy("Locked_screen", "entry" + i).text;
+				text += WindowPrefabsControl.Instance.GetText("Locked_screen", "entry" + i).text;
 			}
 			if (curr_lockscreen_context == lock_context.create_password)
 			{
 				lock_screen_open = false;
-				WindowControl.Instance.CloseMiniwindow(true);
+				WindowControl.Instance.CloseMiniwindow(true, true);
 				PopupControl.Instance.ShowMessage(GameController.Instance.interacting_element_item.item_name + " locked with password : <color=#00ff00>" + text + "</color>");
 				ExtraInventoryData extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
 				extraDataCopy.SetString("password", text);
 				ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy), true);
 			}
-			else if ((!GameServerConnector.Instance.FullyInGame() || incorrect_unlocks_this_session < 20) && GameController.Instance.interacting_element_item.GetString("password") == text)
+			else if (GameController.Instance.interacting_element_item.GetString("password") == text)
 			{
 				OnCorrectPassword();
 			}
@@ -79,7 +80,7 @@ public class LockControl : MonoBehaviour, OrderedStart
 		lock_iterator = 0;
 		for (int i = 0; i < 5; i++)
 		{
-			WindowPrefabsControl.Instance.GetTextLegacy("Locked_screen", "entry" + i).text = "";
+			WindowPrefabsControl.Instance.GetText("Locked_screen", "entry" + i).text = "";
 		}
 	}
 
@@ -101,12 +102,21 @@ public class LockControl : MonoBehaviour, OrderedStart
 			MusicBoxControl.Instance.OpenMusicBox(GameController.Instance.interacting_element_item, new Vector3((float)(GameController.Instance.interacting_element_innerX + GameController.Instance.interacting_element_chunkX * 10) + 0.5f, 0f, (float)(GameController.Instance.interacting_element_innerZ + GameController.Instance.interacting_element_chunkZ * 10) + 0.5f));
 			break;
 		case lock_context.unlock_house:
-			WindowControl.Instance.CloseMiniwindow(true);
+			WindowControl.Instance.CloseMiniwindow(true, true);
 			TransitionControl.Instance.BeginEnterHouseTransition("shack" + GameController.Instance.interacting_element_item.GetLong("shack_id"));
 			break;
 		case lock_context.unlock_container:
 			inventory_ctr.Instance.TryOpenWorldContainer(GameController.Instance.interacting_element_item, GameController.Instance.interacting_element_rot, GameController.Instance.interacting_element_innerX, GameController.Instance.interacting_element_innerZ, GameController.Instance.interacting_element_chunkX, GameController.Instance.interacting_element_chunkZ);
 			break;
+		case lock_context.unlock_gate:
+		{
+			WindowControl.Instance.CloseMiniwindow(true, true);
+			string gateNextState = GameController.Instance.GetGateNextState(new Vector3((float)(GameController.Instance.interacting_element_innerX + GameController.Instance.interacting_element_chunkX * 10) + 0.5f, 0f, (float)(GameController.Instance.interacting_element_innerZ + GameController.Instance.interacting_element_chunkZ * 10) + 0.5f), GameController.Instance.interacting_element_rot);
+			ExtraInventoryData extraDataCopy = GameController.Instance.interacting_element_item.GetExtraDataCopy();
+			extraDataCopy.SetString("is_open", gateNextState);
+			ConstructionControl.Instance.PlayerReplaceInteracting(new InventoryItem(GameController.Instance.interacting_element_item.item_name, extraDataCopy), true);
+			break;
+		}
 		}
 		lock_screen_open = false;
 	}
@@ -119,7 +129,7 @@ public class LockControl : MonoBehaviour, OrderedStart
 		WindowControl.Instance.HideMiniwindowHeaders();
 		WindowPrefabsControl.Instance.CreateScreen("Locked_screen", WindowPrefabsControl.build_into_t.mini_window);
 		lock_iterator = 0;
-		WindowPrefabsControl.Instance.GetTextLegacy("Locked_screen", "header").text = header_text;
+		WindowPrefabsControl.Instance.GetText("Locked_screen", "header").text = header_text;
 		lock_screen_open = true;
 	}
 
@@ -131,9 +141,5 @@ public class LockControl : MonoBehaviour, OrderedStart
 		}
 		WindowPrefabsControl.Instance.DestroyScreen("Locked_screen");
 		lock_screen_open = false;
-		if (GameServerConnector.Instance.FullyInGame())
-		{
-			GameServerSender.Instance.SendReleaseInteractingObject();
-		}
 	}
 }

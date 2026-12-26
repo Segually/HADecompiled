@@ -60,11 +60,11 @@ public class Interactable : MonoBehaviour
 		{
 			if (overhead_model_snap == null)
 			{
-				MobControl.Instance.SnapOverhead((RectTransform)overhead_icon.transform, base.transform.position);
+				MobControl.Instance.SnapOverheadGeneric((RectTransform)overhead_icon.transform, base.transform.position, 0f, true);
 			}
 			else
 			{
-				MobControl.Instance.SnapOverhead((RectTransform)overhead_icon.transform, overhead_model_snap.GetLimbWorldPosition(0) + Vector3.up * 0.75f);
+				MobControl.Instance.SnapOverheadCreature(overhead_model_snap.transform.localScale.x, overhead_model_snap.GetLimbWorldPosition(0), (RectTransform)overhead_icon.transform, 25f);
 			}
 		}
 	}
@@ -87,37 +87,39 @@ public class Interactable : MonoBehaviour
 
 	public void RedrawOverheadIcon()
 	{
-		if (overhead_icon != null || !WindowControl.Instance.ShouldRecreateOverheads())
+		if (!WindowControl.Instance.ShouldRecreateOverheads())
 		{
 			return;
+		}
+		if (overhead_icon != null)
+		{
+			Object.Destroy(overhead_icon);
 		}
 		overhead_icon = Object.Instantiate(GameController.Instance.type_NPC_overhead);
-		overhead_icon.transform.SetParent(MobControl.Instance.gameObject.transform);
+		overhead_icon.transform.SetParent(WindowControl.Instance.overheads_folder.transform);
 		overhead_icon.transform.SetAsFirstSibling();
 		overhead_icon.transform.localPosition = Vector3.zero;
-		overhead_icon.transform.localScale = Vector3.one * 0.75f;
+		overhead_icon.transform.localScale = Vector3.one;
 		overhead_icon.transform.localRotation = Quaternion.identity;
-		Transform transform = overhead_icon.transform;
-		Vector2 vector = Vector2.one * 10f;
-		((RectTransform)overhead_icon.transform).anchorMax = vector;
-		((RectTransform)transform).anchorMin = vector;
-		GameController.Instance.possible_destroy.Add(overhead_icon);
+		((RectTransform)overhead_icon.transform).anchoredPosition = Vector2.one * 999f;
+		GameplayGUIControl.Instance.destroy_on_hide_GUI.Add(overhead_icon);
 		bool flag = icon2_spr == null;
-		Transform transform2 = overhead_icon.transform.Find("StateDisplay");
+		Transform transform = overhead_icon.transform.Find("scale").Find("StateDisplay");
 		if (flag)
 		{
-			transform2.GetComponent<Image>().sprite = icon_spr;
+			transform.GetComponent<Image>().sprite = icon_spr;
 			return;
 		}
-		transform2.gameObject.SetActive(false);
-		overhead_icon.transform.Find("StateDisplay2-1").gameObject.SetActive(true);
-		overhead_icon.transform.Find("StateDisplay2-1").GetComponent<Image>().sprite = icon_spr;
-		overhead_icon.transform.Find("StateDisplay2-2").gameObject.SetActive(true);
-		overhead_icon.transform.Find("StateDisplay2-2").GetComponent<Image>().sprite = icon2_spr;
+		transform.gameObject.SetActive(false);
+		overhead_icon.transform.Find("scale").Find("StateDisplay2-1").gameObject.SetActive(true);
+		overhead_icon.transform.Find("scale").Find("StateDisplay2-1").GetComponent<Image>().sprite = icon_spr;
+		overhead_icon.transform.Find("scale").Find("StateDisplay2-2").gameObject.SetActive(true);
+		overhead_icon.transform.Find("scale").Find("StateDisplay2-2").GetComponent<Image>().sprite = icon2_spr;
 	}
 
-	public void CustomStart(ChunkData chunk_data, int x, int z, string item_name)
+	public void CustomStart(ChunkData chunk_data, int x, int z, InventoryItem item)
 	{
+		string name = item.item_name;
 		active_obj_str = chunk_data.zone + "," + chunk_data.X + "," + chunk_data.Z + "," + x + "," + z;
 		origin_zone = chunk_data.zone;
 		origin_chunkX = chunk_data.X;
@@ -126,11 +128,14 @@ public class Interactable : MonoBehaviour
 		origin_innerZ = z;
 		if (!ChunkControl.Instance.active_interactibles.ContainsKey(active_obj_str))
 		{
-			ChunkControl.Instance.active_interactibles.Add(active_obj_str, base.gameObject);
+			if (!(name == "Companion" && item.GetString("companion_mode") == "guard"))
+			{
+				ChunkControl.Instance.active_interactibles.Add(active_obj_str, base.gameObject);
+			}
 		}
 		else
 		{
-			if (item_name == "Companion" || item_name == "DEBUG-npc")
+			if (name == "Companion" || name == "DEBUG-npc")
 			{
 				GameObject gameObject = ChunkControl.Instance.active_interactibles[active_obj_str];
 				if (gameObject != null)
@@ -146,7 +151,7 @@ public class Interactable : MonoBehaviour
 					}
 				}
 			}
-			if (item_name == "Chair" || item_name == "Metal Chair" || item_name == "Park Bench" || item_name == "Stump Chair" || item_name == "Bed" || item_name == "Sofa Chair" || item_name == "Throne")
+			else if (name == "Chair" || name == "Metal Chair" || name == "Park Bench" || name == "Stump Chair" || name == "Bed" || name == "Sofa Chair" || name == "Throne")
 			{
 				GameObject gameObject2 = ChunkControl.Instance.active_interactibles[active_obj_str];
 				if (gameObject2 != null)
@@ -164,11 +169,54 @@ public class Interactable : MonoBehaviour
 				}
 			}
 		}
-		this.item_name = item_name;
-		if (!(item_name == "Music Box"))
+		this.item_name = name;
+		if (name == "Music Box")
 		{
-			return;
+			PlayMusicBoxSong();
 		}
+	}
+
+	private IEnumerator DelayedAutoPlayMusic()
+	{
+		yield return new WaitForSeconds(0.02f);
+		if (MusicBoxControl.Instance.song_instances.ContainsKey(active_obj_str) && MusicBoxControl.Instance.song_instances[active_obj_str].is_playing)
+		{
+			MusicBoxControl.Instance.AutoplaySong(active_obj_str);
+		}
+	}
+
+	public void Delete()
+	{
+		if (!deleted)
+		{
+			if (ChunkControl.Instance.active_interactibles.ContainsKey(active_obj_str))
+			{
+				ChunkControl.Instance.active_interactibles.Remove(active_obj_str);
+			}
+			if (overhead_icon != null)
+			{
+				Object.Destroy(overhead_icon);
+			}
+			if (item_name == "Music Box")
+			{
+				MusicBoxControl.Instance.box_deloaded(active_obj_str);
+			}
+			deleted = true;
+		}
+	}
+
+	private void OnDestroy()
+	{
+		Delete();
+		if (overhead_icon != null)
+		{
+			Object.Destroy(overhead_icon);
+		}
+	}
+
+
+	public void PlayMusicBoxSong()
+	{
 		if (!MusicBoxControl.Instance.song_instances.ContainsKey(active_obj_str))
 		{
 			MusicBoxControl.song_struct song_struct;
@@ -199,57 +247,6 @@ public class Interactable : MonoBehaviour
 		if (base.gameObject.activeInHierarchy)
 		{
 			StartCoroutine(DelayedAutoPlayMusic());
-		}
-	}
-
-	private IEnumerator DelayedAutoPlayMusic()
-	{
-		yield return new WaitForSeconds(0.02f);
-		if (MusicBoxControl.Instance.song_instances.ContainsKey(active_obj_str) && MusicBoxControl.Instance.song_instances[active_obj_str].is_playing)
-		{
-			MusicBoxControl.Instance.AutoplaySong(active_obj_str, base.transform.position);
-		}
-	}
-
-	public void Delete()
-	{
-		if (!deleted)
-		{
-			if (ChunkControl.Instance.active_interactibles.ContainsKey(active_obj_str))
-			{
-				ChunkControl.Instance.active_interactibles.Remove(active_obj_str);
-			}
-			if (overhead_icon != null)
-			{
-				GameController.Instance.possible_destroy.Remove(overhead_icon);
-				Object.Destroy(overhead_icon);
-			}
-			if (item_name == "Music Box")
-			{
-				MusicBoxControl.Instance.box_deloaded(active_obj_str);
-			}
-			deleted = true;
-		}
-	}
-
-	private void OnDestroy()
-	{
-		if (!deleted)
-		{
-			if (ChunkControl.Instance.active_interactibles.ContainsKey(active_obj_str))
-			{
-				ChunkControl.Instance.active_interactibles.Remove(active_obj_str);
-			}
-			if (overhead_icon != null)
-			{
-				GameController.Instance.possible_destroy.Remove(overhead_icon);
-				Object.Destroy(overhead_icon);
-			}
-			if (item_name == "Music Box")
-			{
-				MusicBoxControl.Instance.box_deloaded(active_obj_str);
-			}
-			deleted = true;
 		}
 	}
 }

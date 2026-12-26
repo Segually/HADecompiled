@@ -96,7 +96,7 @@ public class Collectible : MonoBehaviour
 		else if (corresponding_inventory_object == "Fossil")
 		{
 			ExtraInventoryData extraInventoryData = new ExtraInventoryData();
-			extraInventoryData.SetString("fossil_monster", CreatureMorpher.Instance.GetRandomCreature());
+			extraInventoryData.SetString("fossil_monster", CreatureMorpherUtils.Instance.GetRandomCreature());
 			inventoryItem = new InventoryItem("Fossil", extraInventoryData);
 		}
 		else if (corresponding_inventory_object == "Egg")

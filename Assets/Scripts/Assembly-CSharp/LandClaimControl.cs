@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -58,7 +59,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 
 	private void RedrawLandClaimPlayers()
 	{
-		WindowPrefabsControl.Instance.GetObject("LandClaim", "player1").transform.Find("text").GetComponent<Text>().text = curr_land_claim_player_0 + " (owner)";
+		WindowPrefabsControl.Instance.GetObject("LandClaim", "player1").transform.Find("text").GetComponent<TextMeshProUGUI>().text = curr_land_claim_player_0 + " (owner)";
 		if (curr_land_claim_player_1 == "")
 		{
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").gameObject.SetActive(true);
@@ -68,7 +69,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		{
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "player2").gameObject.SetActive(true);
-			WindowPrefabsControl.Instance.GetObject("LandClaim", "player2").transform.Find("text").GetComponent<Text>().text = curr_land_claim_player_1;
+			WindowPrefabsControl.Instance.GetObject("LandClaim", "player2").transform.Find("text").GetComponent<TextMeshProUGUI>().text = curr_land_claim_player_1;
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "player2").transform.Find("delete").gameObject.SetActive(IsCurrLandClaimMine());
 		}
 		if (curr_land_claim_player_2 == "")
@@ -80,7 +81,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		{
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "player3").gameObject.SetActive(true);
-			WindowPrefabsControl.Instance.GetObject("LandClaim", "player3").transform.Find("text").GetComponent<Text>().text = curr_land_claim_player_2;
+			WindowPrefabsControl.Instance.GetObject("LandClaim", "player3").transform.Find("text").GetComponent<TextMeshProUGUI>().text = curr_land_claim_player_2;
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "player3").transform.Find("delete").gameObject.SetActive(IsCurrLandClaimMine());
 		}
 	}
@@ -92,10 +93,10 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 			switch (slot)
 			{
 			case 1:
-				WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<InputField>().SetTextWithoutNotify("");
+				WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<TMP_InputField>().SetTextWithoutNotify("");
 				break;
 			case 2:
-				WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<InputField>().SetTextWithoutNotify("");
+				WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<TMP_InputField>().SetTextWithoutNotify("");
 				break;
 			}
 			ModifyCurrent(slot, "");
@@ -108,8 +109,8 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		{
 			return;
 		}
-		string text = WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<InputField>().text;
-		WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<InputField>().SetTextWithoutNotify("");
+		string text = WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<TMP_InputField>().text;
+		WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<TMP_InputField>().SetTextWithoutNotify("");
 		if (!IsCurrLandClaimMine())
 		{
 			PopupControl.Instance.ShowMessage("Cannot edit\nThis land claim is owned by <color=#17d8ff>" + curr_land_claim_player_0 + "</color>");
@@ -126,8 +127,8 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		{
 			return;
 		}
-		string text = WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<InputField>().text;
-		WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<InputField>().SetTextWithoutNotify("");
+		string text = WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<TMP_InputField>().text;
+		WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<TMP_InputField>().SetTextWithoutNotify("");
 		if (!IsCurrLandClaimMine())
 		{
 			PopupControl.Instance.ShowMessage("Cannot edit\nThis land claim is owned by <color=#17d8ff>" + curr_land_claim_player_0 + "</color>");
@@ -151,7 +152,6 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 			array[i] = ConstructionControl.GenerateCacheKey();
 		}
 		ModifyLandClaimTimer(player_zone, interacting_element_chunkX, interacting_element_chunkZ, interacting_element_innerX, interacting_element_innerZ, slot, new_username, array);
-		GameServerSender.Instance.SendChangeLandClaimUser(player_zone, interacting_element_chunkX, interacting_element_chunkZ, interacting_element_innerX, interacting_element_innerZ, slot, new_username, array);
 		ChunkData chunkData = ChunkControl.Instance.GetChunkData(ChunkControl.Instance.GetChunkString(player_zone, interacting_element_chunkX, interacting_element_chunkZ));
 		GetLandClaimPlayers(chunkData, player_zone + "," + interacting_element_chunkX + "," + interacting_element_chunkZ + "," + interacting_element_innerX + "," + interacting_element_innerZ);
 		RedrawLandClaimPlayers();
@@ -159,54 +159,6 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 
 	public bool IsFarEnoughAwayFromEnemyLandClaims(string zone, int chunkX, int chunkZ, string username_lower)
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			return true;
-		}
-		if (GameServerConnector.Instance.is_host || GameServerConnector.Instance.is_moderator)
-		{
-			return true;
-		}
-		for (int i = -1; i < 2; i++)
-		{
-			for (int j = -1; j < 2; j++)
-			{
-				string chunkString = ChunkControl.Instance.GetChunkString(zone, chunkX + i, chunkZ + j);
-				ChunkData chunkData = null;
-				bool flag = false;
-				if (ChunkControl.Instance.IsChunkFullyLoadedOrMidload(chunkString))
-				{
-					chunkData = ChunkControl.Instance.GetChunkData(chunkString);
-				}
-				else if (GameServerConnector.Instance.is_host && PlayerData.Instance.GetSlotShort("exists", ChunkControl.GetChunkFilename(chunkString), chunkString) == 1)
-				{
-					chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX + i, chunkZ + j);
-					flag = true;
-				}
-				if (chunkData == null)
-				{
-					continue;
-				}
-				bool flag2 = false;
-				bool flag3 = false;
-				foreach (KeyValuePair<string, LandClaimChunkTimer> item in chunkData.land_claim_chunk_timers_)
-				{
-					flag2 = true;
-					if (item.Value.land_claim_user0.ToLower() == username_lower || item.Value.land_claim_user1.ToLower() == username_lower || item.Value.land_claim_user2.ToLower() == username_lower)
-					{
-						flag3 = true;
-					}
-				}
-				if (flag)
-				{
-					chunkData.SaveLandClaimChunkTimersToDisk(chunkString);
-				}
-				if (flag2 && !flag3)
-				{
-					return false;
-				}
-			}
-		}
 		return true;
 	}
 
@@ -225,7 +177,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 					chunkData.ModifyLandClaimTimer(land_claim_str, user_index, new_username);
 					chunkData.mp_cache_key = mp_cache_keys[(i + 1) * 3 + (j + 1)];
 				}
-				else if (GameServerConnector.Instance.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
+				else if (GameController.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
 				{
 					ChunkData chunkData2 = ChunkControl.Instance.HostGetChunk(zone, chunkX + i, chunkZ + j);
 					chunkData2.ModifyLandClaimTimer(land_claim_str, user_index, new_username);
@@ -251,84 +203,16 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 
 	public bool AllowedToBuild(string zone, int chunkX, int chunkZ)
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			return true;
-		}
-		if (GameServerConnector.Instance.is_host)
-		{
-			return true;
-		}
-		if (GameServerConnector.Instance.is_moderator)
-		{
-			return true;
-		}
-		Dictionary<string, LandClaimChunkTimer> landClaimChunkTimersAt = GetLandClaimChunkTimersAt(zone, chunkX, chunkZ);
-		if (landClaimChunkTimersAt == null)
-		{
-			return false;
-		}
-		string globalString = PlayerData.Instance.GetGlobalString("username_lower");
-		string text = "";
-		foreach (KeyValuePair<string, LandClaimChunkTimer> item in landClaimChunkTimersAt)
-		{
-			if (item.Value.land_claim_user0.ToLower() == globalString || item.Value.land_claim_user1.ToLower() == globalString || item.Value.land_claim_user2.ToLower() == globalString)
-			{
-				return true;
-			}
-			text = item.Value.land_claim_user0;
-		}
-		if (text == "")
-		{
-			return true;
-		}
-		if (text == "ME")
-		{
-			text = GameServerConnector.Instance.server_name.Replace("(private)", "");
-		}
-		PopupControl.Instance.ShowMessage("<color=#aaaaaa>You cannot build here.</color>\n<color=#fff75c>" + text + "</color> built a <color=#63d8ff>Land Claim</color> nearby, and owns this land.");
-		return false;
+		return true;
 	}
 
 	public bool LandOwnedByMe(string zone, int chunkX, int chunkZ)
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			return !GameServerConnector.Instance.MidConnect();
-		}
-		if (GameServerConnector.Instance.is_host)
-		{
-			return true;
-		}
-		Dictionary<string, LandClaimChunkTimer> landClaimChunkTimersAt = GetLandClaimChunkTimersAt(zone, chunkX, chunkZ);
-		if (landClaimChunkTimersAt == null)
-		{
-			return false;
-		}
-		string globalString = PlayerData.Instance.GetGlobalString("username_lower");
-		foreach (KeyValuePair<string, LandClaimChunkTimer> item in landClaimChunkTimersAt)
-		{
-			if (item.Value.land_claim_user0.ToLower() == globalString || item.Value.land_claim_user1.ToLower() == globalString || item.Value.land_claim_user2.ToLower() == globalString)
-			{
-				return true;
-			}
-		}
-		return false;
+		return true;
 	}
 
 	public bool IsCurrLandClaimMine()
 	{
-		if (!GameServerConnector.Instance.FullyInGame())
-		{
-			if (GameServerConnector.Instance.MidConnect())
-			{
-				return false;
-			}
-		}
-		else if (!GameServerConnector.Instance.is_host)
-		{
-			return curr_land_claim_player_0.ToLower() == PlayerData.Instance.GetGlobalString("username_punctuated");
-		}
 		if (curr_land_claim_player_0 == "ME")
 		{
 			return true;
@@ -350,16 +234,16 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		if (land_claim_item_name == "Old Land Claim")
 		{
 			land_screen_context = land_screen_context_t.open_expired;
-			WindowPrefabsControl.Instance.GetTextLegacy("LandClaim", "range-text").text = "-";
-			WindowPrefabsControl.Instance.GetTextLegacy("LandClaim", "expire-text").text = "<color=#FF5A6A>EXPIRED</color>";
+			WindowPrefabsControl.Instance.GetText("LandClaim", "range-text").text = "-";
+			WindowPrefabsControl.Instance.GetText("LandClaim", "expire-text").text = "<color=#FF5A6A>EXPIRED</color>";
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "player1").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add1").gameObject.SetActive(true);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add1").transform.Find("Placeholder").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").transform.Find("Placeholder").gameObject.SetActive(false);
 			WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").transform.Find("Placeholder").gameObject.SetActive(false);
-			WindowPrefabsControl.Instance.GetObject("LandClaim", "add1").GetComponent<InputField>().interactable = false;
-			WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<InputField>().interactable = false;
-			WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<InputField>().interactable = false;
+			WindowPrefabsControl.Instance.GetObject("LandClaim", "add1").GetComponent<TMP_InputField>().interactable = false;
+			WindowPrefabsControl.Instance.GetObject("LandClaim", "add2").GetComponent<TMP_InputField>().interactable = false;
+			WindowPrefabsControl.Instance.GetObject("LandClaim", "add3").GetComponent<TMP_InputField>().interactable = false;
 		}
 		else
 		{
@@ -373,7 +257,6 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 	{
 		if (land_screen_context != land_screen_context_t.none)
 		{
-			GameServerSender.Instance.SendReleaseInteractingObject();
 		}
 		WindowPrefabsControl.Instance.DestroyScreen("LandClaim");
 		land_screen_context = land_screen_context_t.none;
@@ -381,7 +264,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 
 	public void RedrawTimeRemaining()
 	{
-		Text textLegacy = WindowPrefabsControl.Instance.GetTextLegacy("LandClaim", "expire-text");
+		TextMeshProUGUI textLegacy = WindowPrefabsControl.Instance.GetText("LandClaim", "expire-text");
 		if (!GameController.Instance.interacting_element_item.HasActiveOrExpiredRespawn("landclaim_spawn"))
 		{
 			textLegacy.text = "???";
@@ -416,7 +299,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 		else
 		{
 			textLegacy.text = "0 seconds";
-			WindowControl.Instance.CloseMiniwindow(true);
+			WindowControl.Instance.CloseMiniwindow(true, true);
 		}
 	}
 
@@ -449,7 +332,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 				{
 					ChunkControl.Instance.GetChunkData(chunkString).AddLandClaimChunkTimer(land_claim_str, builder_player, "", "", chunkString, when_to_respawn, false);
 				}
-				else if (GameServerConnector.Instance.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
+				else if (GameController.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
 				{
 					ChunkData chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX + i, chunkZ + j);
 					chunkData.AddLandClaimChunkTimer(land_claim_str, builder_player, "", "", chunkString, when_to_respawn, false);
@@ -472,7 +355,7 @@ public class LandClaimControl : MonoBehaviour, OrderedStart
 				{
 					ChunkControl.Instance.GetChunkData(chunkString).RemoveLandClaimChunkTimers(land_claim_str);
 				}
-				else if (GameServerConnector.Instance.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
+				else if (GameController.ShouldSaveLocally() && PlayerData.Instance.GetSlotShort("exists", chunkFilename, chunkString) == 1)
 				{
 					ChunkData chunkData = ChunkControl.Instance.HostGetChunk(zone, chunkX + i, chunkZ + j);
 					chunkData.RemoveLandClaimChunkTimers(land_claim_str);

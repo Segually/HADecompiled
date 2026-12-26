@@ -333,7 +333,7 @@ public class VendingMachineControl : MonoBehaviour
 		clicked_vending_machine_index = index;
 		main_window.SetActive(false);
 		WindowPrefabsControl.Instance.CreateScreen("INVENTORY-pickItem", WindowPrefabsControl.build_into_t.mini_window);
-		WindowPrefabsControl.Instance.GetTextLegacy("INVENTORY-pickItem", "saveload_text").text = TranslationControl.Instance.TranslateGeneral("Select an item from your inventory to add", "VendingMachines");
+		WindowPrefabsControl.Instance.GetText("INVENTORY-pickItem", "saveload_text").text = TranslationControl.Instance.TranslateGeneral("Select an item from your inventory to add", "VendingMachines");
 		inventory_ctr.Instance.LayOutInvSlots(false, false, inventory_ctr.slots_positionings.show_15_centered, false, inventory_ctr.Instance.NumPlayerPages(), false, "", inventory_ctr.fusion_button.hide);
 		inventory_ctr.Instance.RedrawInventorySlots();
 		pick_item_screen_open = true;
